@@ -8,6 +8,15 @@ Goal: a new team member with GitHub org access can run any single OmInsights ser
 - AWS account: `119623945317`
 - AWS region: `ap-south-1`
 
+Install the baseline local toolchain:
+
+| Tool | Use |
+|------|-----|
+| Python 3.11 | Python services and shared package |
+| Node.js 20+ | Current Angular/CDK tooling. Do not use older Node 18 for the Angular 21 UI. |
+| AWS CLI | CodeArtifact and AWS verification |
+| Docker | Lambda/container packaging checks |
+
 Confirm GitHub access:
 
 ```bash
