@@ -1,0 +1,407 @@
+# Document Processing PoA Production Readiness Runbook
+
+Status: Production deployment readiness contract for the first real document
+Last updated: 2026-05-07
+Audience: founder, infra owner, future AI agents, release reviewers
+Scope: OmInsights document upload, File Processing, MongoDB retrieval corpus, MCP search, and production infra gates
+
+This document is the operational bridge between the document-processing feature docs and a real PoA production deploy. It does not replace the feature requirements or provider alignment docs. It extracts the critical deployment gates that must be true before the first real legal document enters production.
+
+Primary references:
+
+- [Document Processing End-to-End Requirements](../features/DOCUMENT_PROCESSING_END_TO_END_REQUIREMENTS.md)
+- [Document Processing Provider Alignment](../features/DOCUMENT_PROCESSING_PROVIDER_ALIGNMENT.md)
+- [Document Processing MVP Hardening Design](../features/DOCUMENT_PROCESSING_MVP_HARDENING_DESIGN.md)
+- [File Processing Current State](../../om-insights-file-processing/FILE_PROCESSING_CURRENT_STATE.md)
+- [Beta Readiness Prep Checklist](./BETA_READINESS_PREP_CHECKLIST.md)
+
+## 1. Executive Decision
+
+The code path is close to PoA-ready. The remaining gate is the deployment contract:
+
+```text
+Fresh production database + correct vector index + private network path + secrets + queues + alarms + smoke proof.
+```
+
+Do not open real-document production usage until Tier 1 is complete and the PoA smoke test passes.
+
+## 2. Non-Negotiable Alignment
+
+| Rule | Production Meaning |
+|------|--------------------|
+| BS owns the user-facing document lifecycle | UI calls BS; BS stores metadata/raw files and triggers FP; UI never calls FP |
+| FP is a worker, not a public upload API | Router validates; Worker parses/chunks/embeds/stores; no user auth surface in FP |
+| MongoDB is the current retrieval corpus | MCP reads `business-service.document_chunks`; S3 Vectors is not primary today |
+| `completed` must mean retrieval-ready for default mode | MongoDB primary chunk write is fatal; secondary vector stores are non-fatal |
+| `knowledge_base` mode is different | It intentionally completes with `chunks_count=0` after parsed reference text is stored |
+| Embedding provider changes are cross-service changes | FP writes vectors; MCP embeds queries. Provider/model/dimensions must match |
+| Prod corpus starts clean | Do not migrate local/M0/demo chunks into production |
+| Real legal documents should not leave the approved boundary | Prod parser/provider decisions must be explicit; no accidental LlamaParse due to a secret being present |
+
+## 3. Production Provider Posture
+
+The current code is deployed-safe for the current OpenAI path:
+
+| Area | Current Code Support |
+|------|----------------------|
+| FP embedding default | OpenAI `text-embedding-3-small`, 1536 dimensions |
+| FP prod guardrail | `REQUIRED_EMBEDDING_PROVIDER=openai` in FP CDK |
+| FP prod parser default | `PARSER_PROVIDER=basic_text` in FP CDK |
+| MCP embedding default | OpenAI `text-embedding-3-small` |
+| Vector index name | `vector_index` |
+
+If PoA production starts with OpenAI, create a 1536-dimensional Atlas Vector Search index and keep FP and MCP OpenAI-aligned.
+
+If PoA production starts with Bedrock, change FP and MCP together before the first real document, create a fresh 1024-dimensional `vector_index`, and keep the production database empty until that alignment is verified.
+
+Do not upload real production documents with one provider and plan to switch later without a reindex event.
+
+## 4. Tier 1 Gates Before First Real Document
+
+| Gate | Owner | Current Code Support | Required PoA Action | Evidence |
+|------|-------|----------------------|---------------------|----------|
+| Fresh production MongoDB | Infra | Code reads `MONGODB_URI` / `ominsights/prod/mongodb-uri` | Create M10+ Atlas production cluster; no local/M0 data migration | Atlas cluster URL, tier, region, backup status |
+| Mongo private network path | Infra | Lambdas run in VPC private subnets | Configure Atlas VPC peering and route tables, or approved private endpoint strategy | Lambda test can connect to Atlas without public `0.0.0.0/0` |
+| Lambda outbound dependencies | Infra | Network stack has S3 endpoint; Parkable stack owns NAT, Secrets Manager endpoint, Bedrock endpoint | Keep Parkable stack active for NAT/endpoints, or add required endpoints elsewhere | Router can send SQS; Worker can read Secrets Manager and call provider |
+| Standard and text indexes | BS + Infra | `om-insights-business-service/scripts/setup_mongodb_indexes.py` creates document and chunk indexes | Run setup script against production database | `document_chunks` has `content_text_search` text index |
+| Vector search index | MCP + Infra | `om-insights-mcp-servers/scripts/create_vector_index.py` is provider/dimension aware | Run against production cluster with final provider dimensions | Atlas Search index `vector_index` is READY |
+| S3 documents bucket | Infra | Storage stack creates `ominsights-documents-prod`, versioned, encrypted, public blocked | Deploy storage stack and verify bucket | SSM `/ominsights/prod/infra/documents-bucket-name` exists |
+| SQS queues and DLQs | Infra | Messaging stack creates input queue, worker FIFO queue, DLQs | Deploy messaging stack before FP | SSM queue URLs/ARNs exist; DLQs attached |
+| SQS visibility timeout | Infra | Prod config sets input 180s, worker 1800s | Verify queue attributes after deploy | Worker `VisibilityTimeout >= 300`, expected `1800` |
+| Secrets | Infra + Ops | Secrets stack creates placeholders only | Overwrite placeholders with real values before service deploy | Secrets are not `REPLACE_ME` |
+| Alarm subscriber | Ops | Observability stack supports `alarm_email` context/config and DLQ alarms | Deploy with subscriber or add SNS subscription | Confirm SNS subscription and email confirmation |
+| FP service stack | FP + Infra | FP CDK consumes shared SSM params and deploys Router/Worker/Reindex Docker Lambdas | Deploy after shared infra and secrets exist | Lambdas have env vars and event sources |
+| BS trigger config | BS + Infra | BS sends SQS only when `settings.is_production` and queue URL exists | Set `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` from shared SSM/export | Upload route queues a message |
+| MCP embedding match | MCP + Infra | MCP supports OpenAI/Bedrock through env; no startup mismatch guard yet | Set MCP provider/model/dims to match FP and vector index | MCP query embedding dimensions match stored chunks |
+| Synthetic upload-search-delete | Release owner | Code supports upload, status, chunks, search, delete cleanup | Run full smoke test before users | Test document completed, searchable, and fully deleted |
+
+Tier 1 is not optional. If any item is not done, the system may still deploy, but it is not ready for the first real document.
+
+## 5. Tier 2 Gates Before Beta Users
+
+| Gate | Why | Lean Owner |
+|------|-----|------------|
+| MCP mismatch guard | Prevents query-time provider drift from silently returning bad retrieval | MCP |
+| Stuck-processing runbook/query | DLQ messages can leave docs in `uploaded` or `processing` until operator recovery | BS + FP |
+| CloudWatch FP dashboard panels | Lambda duration, errors, throttles, DLQ depth, and concurrency need one screen | Infra |
+| S3 lifecycle policy | Raw and processed files should not accumulate cost forever | Infra |
+| Atlas connection monitoring | Lambda concurrency is safe now, but production should watch `connections.current` | Ops |
+| Synthetic canary cadence | Upload/search/delete proof should run manually first, then scheduled when real usage begins | Ops |
+
+## 6. Tier 3 Deferred Until Measured Need
+
+| Work | Defer Until |
+|------|-------------|
+| Presigned S3 upload | Beta evidence shows real files exceed the current upload limit |
+| Processing latency custom metrics | First 100 real documents provide baseline volumes |
+| Embedding cost dashboard | First month of real usage |
+| Reindex trigger | Before any provider/model/chunking migration |
+| Queue sharding beyond `business_id` | Same-business bulk uploads become user-visible lag |
+| Atlas Search `$search` index | MCP actually uses Atlas `$search`; current MCP uses `$vectorSearch`, Mongo `$text`, regex fallback, overview |
+
+## 7. Deployment Order
+
+Use this order so service stacks do not read missing SSM parameters or missing secrets.
+
+```text
+1. Create Atlas M10+ production cluster
+2. Configure Atlas network access and AWS routing
+3. Deploy shared network/storage/parkable/messaging/secrets/observability
+4. Overwrite Secrets Manager placeholders
+5. Run MongoDB standard/text index setup
+6. Run Atlas Vector Search index setup
+7. Deploy MCP/CE with embedding config aligned to FP
+8. Deploy File Processing
+9. Deploy Business Service with queue URL
+10. Deploy or point UI to production BS
+11. Run synthetic upload-search-delete smoke test
+12. Only then allow real PoA users
+```
+
+Current shared infra stack names:
+
+| Stack | Purpose |
+|-------|---------|
+| `OmInsightsNetwork-prod` | VPC, subnets, security groups, S3 gateway endpoint |
+| `OmInsightsStorage-prod` | documents/assets S3 buckets |
+| `OmInsightsParkable-prod` | NAT Gateway, internal ALB, Secrets Manager endpoint, Bedrock runtime endpoint, Redis |
+| `OmInsightsMessaging-prod` | document input queue, worker FIFO queue, DLQs |
+| `OmInsightsObservability-prod` | alarm topic, Bedrock spend alarm, DLQ alarms, overview dashboard |
+| `OmInsightsSecrets-prod` | placeholder secrets and SSM model/provider parameters |
+| `OmInsightsFileProcessingStack` | FP Router, Worker, Reindex Docker Lambdas |
+
+Example shared infra deploy shape:
+
+```bash
+cd om-insights-infra
+cdk deploy OmInsightsNetwork-prod OmInsightsStorage-prod OmInsightsParkable-prod \
+  OmInsightsMessaging-prod OmInsightsSecrets-prod OmInsightsObservability-prod \
+  --context env=prod --context alarm_email=<operator-email>
+```
+
+Example FP deploy shape:
+
+```bash
+cd om-insights-file-processing/infra
+cdk deploy OmInsightsFileProcessingStack
+```
+
+Do not treat these commands as final production credentials instructions. Secrets must be written through approved secure workflows, never pasted into docs.
+
+## 8. MongoDB Index Setup
+
+### 8.1 Standard and Text Indexes
+
+Run the Business Service index script against the production database after the production `MONGODB_URI` is set.
+
+```bash
+cd om-insights-business-service
+MONGODB_URI=<prod-uri-from-secret> \
+MONGODB_DATABASE=business-service \
+python -m scripts.setup_mongodb_indexes
+```
+
+The script currently creates, among many other service indexes:
+
+| Collection | Index |
+|------------|-------|
+| `documents` | `document_id` unique |
+| `documents` | `business_id`, `processing_status`, `business_id + created_at` |
+| `document_chunks` | `business_id` |
+| `document_chunks` | `document_id` |
+| `document_chunks` | `business_id + document_id + chunk_index` |
+| `document_chunks` | text index `content_text_search` on `content`, `document_filename`, `heading` |
+
+### 8.2 Vector Search Index
+
+Run the MCP vector-index script against the same production database. The index name must remain `vector_index` unless MCP code changes.
+
+Current OpenAI production path:
+
+```bash
+cd om-insights-mcp-servers
+MONGODB_URI=<prod-uri-from-secret> \
+BUSINESS_DATABASE=business-service \
+EMBEDDING_PROVIDER=openai \
+EMBEDDING_DIMENSIONS=1536 \
+VECTOR_INDEX_NAME=vector_index \
+python -m scripts.create_vector_index
+```
+
+Bedrock-first production path:
+
+```bash
+cd om-insights-mcp-servers
+MONGODB_URI=<prod-uri-from-secret> \
+BUSINESS_DATABASE=business-service \
+EMBEDDING_PROVIDER=bedrock \
+BEDROCK_DIMENSIONS=1024 \
+VECTOR_INDEX_NAME=vector_index \
+python -m scripts.create_vector_index
+```
+
+Acceptance:
+
+- Atlas index name is `vector_index`.
+- `numDimensions` equals the production embedding model dimensions.
+- Filter fields include `business_id`, `document_id`, `embedding_provider`, and `embedding_model`.
+- Index status is READY before the first real upload.
+
+## 9. Secrets and SSM Contract
+
+`OmInsightsSecrets-prod` creates placeholders. Placeholders are not usable production secrets.
+
+| Name | Required For |
+|------|--------------|
+| `ominsights/prod/mongodb-uri` | BS, FP, MCP, CE database access |
+| `ominsights/prod/openai-api-key` | Required only when OpenAI is the approved prod embedding/provider path |
+| `ominsights/prod/llamaparse-api-key` | Do not use for real legal prod unless explicitly approved |
+| `ominsights/prod/jwt-secret` | BS auth |
+| `ominsights/prod/ce-api-key` | BS to CE auth if configured |
+| `/ominsights/prod/file-processing/embedding-model-id` | FP `OPENAI_EMBEDDING_MODEL` in current CDK |
+| `/ominsights/prod/context-engine/mcp-embedding-provider` | MCP/CE alignment input |
+
+Before first real document:
+
+- No service secret value may remain `REPLACE_ME`.
+- FP and MCP embedding provider/model/dimensions must match the vector index.
+- If `PARSER_PROVIDER=basic_text`, LlamaParse secret presence must not change prod parser selection.
+
+## 10. Network Contract
+
+The current AWS network design is cost-aware:
+
+- `OmInsightsNetwork-prod` creates VPC/subnets/security groups and an S3 Gateway endpoint.
+- `OmInsightsParkable-prod` owns NAT Gateway, Secrets Manager VPC endpoint, Bedrock runtime VPC endpoint, internal ALB, and Redis.
+
+This matters for document processing:
+
+| Dependency | Needs |
+|------------|-------|
+| S3 documents bucket | S3 Gateway endpoint is enough |
+| Secrets Manager | Parkable Secrets Manager endpoint or NAT |
+| Bedrock runtime | Parkable Bedrock runtime endpoint or NAT |
+| OpenAI API | NAT Gateway; there is no VPC endpoint |
+| LlamaParse API | NAT Gateway; there is no VPC endpoint |
+| SQS send from Router Lambda | NAT Gateway or an SQS interface endpoint |
+| Atlas over VPC peering | Peering routes and Atlas access list entry |
+| Atlas public endpoint | NAT Gateway and restricted Atlas IP allowlist |
+
+PoA gate:
+
+- If production uses OpenAI embeddings, `OmInsightsParkable-prod` NAT must be active.
+- If production uses Bedrock embeddings, Secrets Manager and Bedrock endpoints must be active.
+- If Router Lambda sends to SQS without NAT, add an SQS VPC endpoint before relying on a no-NAT posture.
+- Do not use Atlas `0.0.0.0/0` for real legal production data.
+
+## 11. PoA Smoke Test
+
+Use a synthetic non-client document. Do not use privileged real legal material for the first infrastructure proof.
+
+### 11.1 API Upload Proof
+
+1. Upload a small PDF/DOCX through Business Service API.
+2. Confirm the BS response shape is stable and document appears in Mongo `documents`.
+3. Confirm the production input queue receives and drains a message.
+4. Confirm Router Lambda logs validation success.
+5. Confirm Worker Lambda logs parse, chunk, embed, primary Mongo store, reference write, and status update.
+
+Mongo checks:
+
+```javascript
+db.documents.findOne({ document_id: "<doc-id>" })
+db.document_chunks.countDocuments({ document_id: "<doc-id>" })
+db.document_chunks.find(
+  { document_id: "<doc-id>" },
+  { embedding: 0, content: 0 }
+).limit(3)
+```
+
+Required document assertions:
+
+- `processing_status` is `completed`.
+- `chunks_count > 0` for default mode.
+- `processing_error` is empty/null.
+- `document_chunks` count equals `chunks_count`.
+- Every sampled chunk has `embedding_provider`, `embedding_model`, and `embedding_dimensions`.
+- No chunk has an empty `embedding`.
+
+### 11.2 Retrieval Proof
+
+Run MCP document search against a phrase known to appear in the uploaded test document.
+
+Pass criteria:
+
+- Vector search returns the uploaded document when vector index is expected.
+- Text/regex fallback alone is not enough to sign off vector readiness.
+- Search result is scoped to the correct `business_id`.
+- Document-scoped search works when `document_id` is provided.
+
+### 11.3 Delete Proof
+
+Delete the test document through BS/UI.
+
+Mongo/S3 pass criteria:
+
+- `documents` no longer contains the document.
+- `document_chunks` count for `document_id` is zero.
+- Raw S3 object is deleted.
+- Processed `extracted.md` / `metadata.json` artifacts are deleted or absent.
+- MCP search no longer returns the deleted document.
+
+### 11.4 Re-Upload Proof
+
+Upload the same file name and same byte size twice as two separate documents.
+
+Pass criteria:
+
+- Both documents receive distinct SQS messages.
+- Both process independently.
+- Neither stays stuck in `uploaded`.
+
+This proves the dedup key is document/action based, not filename/size based.
+
+## 12. DLQ and Stuck Processing
+
+Current shared infra:
+
+- Input DLQ exists.
+- Worker DLQ exists.
+- DLQ alarms exist in `OmInsightsObservabilityStack`.
+- Alarm topic supports email subscription through `alarm_email`.
+
+Remaining operator contract:
+
+| Scenario | Expected Operator Action |
+|----------|--------------------------|
+| Input DLQ has messages | Inspect message, find document, either requeue or mark failed |
+| Worker DLQ has messages | Inspect worker error, mark document failed or manually reprocess |
+| Document `uploaded` > 30 min | Check input queue/DLQ and trigger logs |
+| Document `processing` > 30 min | Check worker queue/DLQ and Worker Lambda logs |
+
+Suggested query for stuck documents:
+
+```javascript
+db.documents.find({
+  processing_status: { $in: ["uploaded", "processing"] },
+  updated_at: { $lt: new Date(Date.now() - 30 * 60 * 1000) }
+})
+```
+
+Before beta users, either keep this as a manual runbook or add a small recovery script. Do not build an admin recovery UI before measured need.
+
+## 13. Hidden Deploy-Day Risks
+
+| Risk | Current Reality | Mitigation |
+|------|-----------------|------------|
+| Private Lambda cannot reach public APIs | FP Lambdas run in private subnets; OpenAI/LlamaParse/SQS public calls need NAT unless endpoints exist | Keep Parkable NAT active or add required interface endpoints |
+| SQS visibility too short | Prod config sets worker queue visibility to 1800s | Verify queue attribute after deploy |
+| Secrets still placeholders | Secrets stack creates dummy values | Overwrite and test before service deploy |
+| Atlas TLS failure | FP uses `certifi.where()`; Docker must include certifi | Verify Lambda Mongo connection before uploads |
+| Wrong vector dimensions | Atlas vector index dimension is fixed per index | Create index only after provider decision |
+| Mixed provider corpus | FP and MCP can be configured independently | Use prod fail-fast guardrails and smoke search |
+| DLQ alarms with no receiver | Topic exists; subscriber may be missing | Add/confirm email or Slack subscription |
+| Docker image cold start | FP uses Docker Lambda image | Accept for beta or add provisioned concurrency later |
+| CDK runtime warning | Current synth can warn about Node 20 deprecation | Upgrade local/deploy Node before serious prod operations |
+
+## 14. Go / No-Go
+
+### Go
+
+Proceed to first real document only when:
+
+- Tier 1 table is complete.
+- Provider/model/dimensions are explicitly chosen.
+- `vector_index` is READY with matching dimensions.
+- FP and MCP embedding configs match.
+- Synthetic upload-search-delete passes.
+- Alarm subscriber is confirmed.
+
+### No-Go
+
+Do not process real legal production documents if:
+
+- Production MongoDB is shared with local/dev data.
+- Atlas vector index is missing or has the wrong dimensions.
+- Secrets are placeholders.
+- FP can call a parser/provider that violates the approved prod data boundary.
+- SQS DLQ alarms have no receiver.
+- The smoke test cannot prove search and delete.
+
+## 15. Remaining Work Queue
+
+| Priority | Work | Status |
+|----------|------|--------|
+| P1 before first real doc | Execute Tier 1 infra gates | External setup, not code |
+| P1 before first real doc | Run smoke upload-search-delete | Pending deployment |
+| P2 before beta users | MCP startup mismatch guard | Not implemented |
+| P2 before beta users | Stuck-processing operator runbook/script | Manual query documented here |
+| P2 before beta users | Richer FP dashboard panels | DLQ dashboard exists; service panels deferred |
+| P3 after measured need | Presigned upload | Product decision after file-size evidence |
+| P3 before any provider migration | Reindex trigger/runbook | Deferred until migration |
+
+## 16. Changelog
+
+| Date | What | Why |
+|------|------|-----|
+| 2026-05-07 | Created PoA production readiness runbook for Document Processing | Code hardening is largely complete, but first-real-document readiness depends on Atlas, AWS networking, secrets, indexes, alarms, and smoke proof being executed in the right order |

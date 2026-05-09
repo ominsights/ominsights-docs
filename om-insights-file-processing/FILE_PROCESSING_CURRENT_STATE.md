@@ -1,0 +1,463 @@
+# File Processing Service — Current State
+
+> **Observed:** 2026-05-07
+> **Status:** Observational current-state document — not target architecture
+> **Supersedes:** Historical root README content, root `ARCHITECTURE.md`, and root `FILE_PROCESSING_DESIGN_DECISION.md` for current-runtime decisions. Historical copies were removed after extracting the current runtime truth here; the repo root now has a minimal runtime README.
+> **Central question this document answers:** What does each File Processing state actually guarantee today, and where are those guarantees weaker than they appear?
+
+---
+
+## Non-Goals
+
+This document does not:
+- Prescribe target architecture or a new status model
+- Recommend implementation changes (those belong in tickets/backlog)
+- Replace a future FP playbook if one is promoted to `.ai-playbooks/`
+- Serve as a design doc or migration roadmap
+
+## How To Use This Document
+
+**For agents:** Before touching any FP code, read Section 6 (Verified Gaps) and Section 12 (Anti-Pattern Learning and Next-on-Touch). If your change touches a gap area, fix the scoped gap when doing so is responsible and proportional (Fix-on-Touch Law per AGENTS.md). If the full fix is larger than the current task, creates avoidable risk, or distracts from the user's requested outcome, document the deferral and leave a concrete next-on-touch standard. If you discover a new gap, add it to Section 6 with evidence and update the Changelog.
+
+**For humans:** This is the single source of truth for "what FP does today." If you find a claim here that doesn't match runtime, the doc is wrong — update it. The doc improves every time someone touches it (Eventual Perfectness).
+
+---
+
+## 1. Service Identity
+
+**What FP is:** A pure async document processing worker. It receives work, processes it, writes results. It has no auth, no user-facing API surface, no CORS, no rate limiting at the HTTP layer, and no AI reasoning logic.
+
+**What FP owns:**
+- Downloading raw files from S3 (or local disk in dev)
+- Parsing documents to clean Markdown text
+- Chunking text into RAG-ready segments
+- Generating vector embeddings for chunks
+- Writing chunks + embeddings to MongoDB `document_chunks`
+- Writing reference files (extracted text + metadata) to S3
+- Updating document status in MongoDB `documents`
+
+**What FP does NOT own:**
+- User auth, file type/size validation, or upload (Business Service)
+- Document metadata creation or lifecycle initiation (Business Service)
+- Plan/quota enforcement before upload (Business Service)
+- Vector similarity search at query time (MCP Server)
+- AI orchestration, prompt assembly, or answer generation (Context Engine)
+
+**Architectural law:** UI → BS → FP. FP is never called directly by the UI. BS owns the user-facing contract and document lifecycle. FP is a worker triggered by BS.
+
+---
+
+## 2. Status Lifecycle — What Each State Actually Guarantees Today
+
+| Status | Who Sets It | What It Guarantees | Evidence |
+|--------|-------------|-------------------|----------|
+| `uploaded` | Business Service | File bytes stored (S3 or local), document metadata record exists in MongoDB, processing not yet started | `api/v1/user/routes.py` upload_document() |
+| `processing` | FP Gate (prod only) | In prod: Router gate accepted the message, validated no duplicates/limits/rate, and marked document before forwarding to worker queue. In local dev, this status is normally not set because the worker is called directly; documents move from `uploaded` to `completed` or `failed`. | `gate.py` _mark_processing(), `app.py` (local bypass) |
+| `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB vector-store write succeeded, reference files written to S3/local processed storage, status updated. Secondary vector stores may fail non-fatally. | `pipeline.py` process(), _write_to_vector_stores() |
+| `completed` (knowledge_base mode) | FP Worker pipeline | Parsed and reference files written to S3. Zero chunks by design — KB mode only needs extracted text, not vector chunks. | `pipeline.py` process(), knowledge_base branch |
+| `failed` | FP Worker pipeline | Pipeline threw an exception, error message recorded in `processing_error` field, document is not usable for retrieval. | `pipeline.py` _fail(), outer except block |
+
+### The Central Contract
+
+**`completed` has mode-specific meaning.**
+
+- For default mode: after the P1 trust fix, `completed` means the authoritative MongoDB retrieval-store write succeeded. If MongoDB write fails, the pipeline re-raises and marks the document `failed`.
+- For knowledge_base mode: `completed` correctly means "parsed text exists" — no chunks are expected.
+- There is no status that distinguishes "parsed but not searchable" from "fully indexed and retrievable."
+
+---
+
+## 3. Runtime Flow
+
+### Production (SQS Two-Lambda Split)
+
+```
+BS upload_document()
+  → stores file to S3
+  → creates document record (status=uploaded)
+  → sends SQS message to Input Queue
+      │
+      ▼
+Router Lambda (256MB, 30s timeout, concurrency 10)
+  → parses SQS record
+  → validates message format (Pydantic)
+  → Gate checks: duplicate, file size, storage limits, S3 exists, rate limit
+  → marks document status=processing
+  → forwards to Worker SQS FIFO queue (MessageGroupId=business_id)
+      │
+      ▼
+Worker Lambda (1024MB, 5min timeout, concurrency 5)
+  → parses SQS record
+  → validates message format (Pydantic)
+  → builds DocumentProcessingContext
+  → runs pipeline: download → parse → chunk → embed → store → reference → status
+  → returns batch item failures for SQS partial retry
+```
+
+**Evidence:** `router_handler.py`, `worker_handler.py`, `file_processing_stack.py`
+
+### Local Development (HTTP Direct to Worker)
+
+```
+BS upload_document()
+  → stores file to local disk (start_all.sh defaults LOCAL_UPLOAD_DIR to
+    /Users/yaswanthmuppala/Om_Projects/om-insights-business-service/uploads/documents)
+  → creates document record (status=uploaded)
+  → POST http://localhost:8002/process (background thread, fire-and-forget)
+      │
+      ▼
+FP FastAPI app (app.py, port 8002)
+  → validates request body (ProcessRequest model)
+  → wraps as fake SQS record
+  → calls WorkerService.process_record() directly
+```
+
+Local also exposes `POST /gate-check`, which dry-runs `DocumentGate` without forwarding to Worker SQS or mutating the document status. This is a confidence harness for duplicate, file-size, storage, existence, and rate-limit checks; it is not the default local processing path.
+
+**Evidence:** `app.py`, `document_processing_trigger.py` (_FP_URL = "http://localhost:8002/process")
+
+### Key Difference
+
+Local `/process` exercises the Worker pipeline directly. Local `/gate-check` exercises the Router/Gate validation path as a dry-run. Production remains BS → SQS → Router Lambda → Worker Lambda.
+
+For a component-by-component local vs production map, use `FILE_PROCESSING_LOCAL_VS_PROD.md`. Important environment nuance: `app.py` sets `ENVIRONMENT=local` by default before importing the worker container, but `worker_container.py` itself defaults missing `ENVIRONMENT` to `dev`, not local. If the worker container is imported outside `app.py` before `ENVIRONMENT=local` is set, it will build managed/prod-style adapters instead of local adapters.
+
+---
+
+## 4. Pipeline Steps (What Actually Executes)
+
+All steps are in `pipeline.py` `DocumentProcessor.process()`:
+
+| Step | What Happens | Failure Behavior |
+|------|-------------|-----------------|
+| 1. Download | `s3_adapter.get_object(bucket, key)` — local reads from disk, prod reads from S3 | Exception → pipeline fails, document marked `failed` |
+| 2. Parse | LlamaParse (if API key configured) or BasicTextParser (PyMuPDF/python-docx/chardet) | Exception → pipeline fails |
+| 3. Chunk | `DocumentChunker.chunk()` — header-based with fallback to paragraph then recursive | Empty result → pipeline fails with "no chunks" |
+| 4. Embed | `embedder.embed_batch(texts)` — contextual embedding with document metadata prepended | Exception → pipeline fails |
+| 5. Vector Store | Iterates configured stores, with `vector_stores[0]` as primary and index 1+ as secondary | Primary failure re-raises and marks document `failed`; secondary failures log and continue; empty store list logs and continues |
+| 6. S3 Reference | Writes `extracted.md` and `metadata.json` to `processed/{business_id}/{document_id}/` | Exception → pipeline fails |
+| 7. Status Update | `documents.update_one({"_id": doc_id}, {"$set": {"status": "completed"}})` | Exception → pipeline fails |
+
+**Knowledge_base mode:** Steps 3-5 are skipped entirely. Only parse, reference write, and status update execute.
+
+**Evidence:** `pipeline.py` process(), _write_to_vector_stores()
+
+---
+
+## 5. Configuration Truth — What Config Says vs What Runtime Does
+
+| Concern | Config/YAML Says | Runtime Actually Does | Evidence |
+|---------|-----------------|----------------------|----------|
+| Embedding provider | `embedding.provider: openai`; `embedding.model: text-embedding-3-small` | OpenAI `text-embedding-3-small` by default; env overrides can select Bedrock or another configured model | `document_worker_config.yaml`, `worker_container.py` _create_embedder() |
+| Embedding dimensions | `embedding.dimensions: 1536` | 1536 for the current OpenAI default | `document_worker_config.yaml`, `openai_embedder.py` |
+| Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `openai_embedder.py`, `worker_container.py` |
+| Parser provider | `parser.provider: auto` | Local/dev auto mode preserves current behavior: use LlamaParse when credentials exist, otherwise BasicText. Prod CDK pins `PARSER_PROVIDER=basic_text` so real legal docs do not leave AWS because a LlamaParse secret exists. | `document_worker_config.yaml`, `worker_container.py` _select_parser(), `file_processing_stack.py` common_env |
+| LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 300s Worker Lambda timeout. | `document_worker_config.yaml`, `llamaparse_parser.py` |
+| Embedding guardrail | `guardrails.required_embedding_provider` empty by YAML default | Active prod CDK sets `REQUIRED_EMBEDDING_PROVIDER=openai` to match current deployed OpenAI runtime; switch it with FP/MCP during a deliberate fresh-prod Bedrock cutover. | `document_worker_config.yaml`, `worker_container.py` validate_worker_configuration(), `file_processing_stack.py` common_env |
+| S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. MongoDBVectorStore is the only active store locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `worker_container.py` _create_vector_stores(), `s3_vectors_store.py` enabled flag |
+| Vertical parsing instruction | Defined in `verticals_config.yaml` (legal has detailed instruction) | **Never injected.** Parser is constructed once at container cold start from global `llamaparse.*` config. Pipeline never reads `vertical_config.parsing.parsing_instruction` and passes it to the parser. | `worker_container.py` llamaparse_parser provider, `vertical_loader.py` _build_parsing() |
+| Subscription tier limits | Defined in `verticals_config.yaml` (free/pro/enterprise) | **Never enforced.** Gate only uses vertical-based limits. `get_subscription_tier_limits()` exists but is never called. | `verticals_config.yaml` subscription_tiers section, `gate.py` _get_limits() |
+| Database name | `mongodb.database: ominsights` (worker config default) | Prod CDK overrides to `business-service` via `MONGODB_DATABASE` env var | `file_processing_stack.py` common_env |
+
+### Why This Matters
+
+The embedding truth is the most dangerous drift. FP writes chunks with OpenAI 1536d embeddings. MCP `document_search` must use the same model for query-time embedding. This works today because both happen to use OpenAI. If either side changes independently, retrieval breaks silently — cosine similarity between different embedding spaces is meaningless.
+
+---
+
+## 6. Verified Gaps (Silent Correctness Drift)
+
+### Closed 2026-05-06: Vector Store Write Failure → False `completed`
+
+**Previous behavior:** `_write_to_vector_stores()` iterated all stores. If MongoDB chunk write threw, the exception was caught, logged, and swallowed. Pipeline proceeded to Step 6 and Step 7. Document was marked `completed` with `chunks_count=N`.
+
+**Current behavior:** `vector_stores[0]` is the primary retrieval store. If it throws, the exception is re-raised so the outer pipeline marks the document `failed` and records `processing_error`. Secondary stores remain non-fatal.
+
+**Impact:** Default-mode `completed` now means the authoritative MongoDB chunk write succeeded and FP did not store empty/mismatched embedding vectors. It still does not prove MCP query-time embedding/model alignment, cache freshness, or delete cleanup.
+
+**Evidence:** `pipeline.py` _write_to_vector_stores(), _validate_embeddings(); `file_processor/tests/test_pipeline_vector_store_contract.py`.
+
+---
+
+### Gap 2: Vertical Parsing Instructions — Defined But Not Wired
+
+**What happens:** `verticals_config.yaml` defines detailed `parsing_instruction` for legal (and a default). `VerticalConfigLoader` loads it. But `_build_parsing()` in the loader doesn't include `parsing_instruction` in the `VerticalParsing` dataclass. The parser is constructed once at container init from global config, not per-document.
+
+**Impact:** All documents are parsed with the same global LlamaParse settings regardless of vertical. Legal-specific extraction rules (preserve clause numbering, keep signature blocks, etc.) are not applied.
+
+**Evidence:** `verticals_config.yaml` legal.parsing.parsing_instruction, `vertical_loader.py` VerticalParsing dataclass (no parsing_instruction field), `worker_container.py` llamaparse_parser provider.
+
+---
+
+### Gap 3: Subscription Tier Limits — Defined But Not Enforced in FP
+
+**What happens:** `verticals_config.yaml` defines free/pro/enterprise tiers with different storage and document limits. `VerticalConfigLoader.get_subscription_tier_limits()` exists. Neither the gate nor the pipeline ever calls it.
+
+**Impact:** FP gate enforces vertical-level limits only. A free-tier user gets the same FP processing limits as a pro user. This is acceptable because BS enforces plan limits via `check_entitlement()` before triggering FP — but the FP-side defensive enforcement is absent.
+
+**Evidence:** `verticals_config.yaml` subscription_tiers, `gate.py` _get_limits() (only calls get_limits_for_vertical, never get_subscription_tier_limits).
+
+---
+
+### Closed 2026-05-06: `datetime.utcnow()` Used Throughout
+
+**Previous behavior:** Multiple files used deprecated `datetime.utcnow()` instead of `datetime.now(timezone.utc)`.
+
+**Closed locations:**
+- `pipeline.py` _update_status(), _write_reference_to_s3()
+- `models/document.py` DocumentProcessingResult.processed_at
+- `storage/mongodb_store.py` store_vectors() created_at
+- `ingestion/gate.py` _mark_processing()
+
+**Current behavior:** The reviewed FP code no longer contains `datetime.utcnow()`. Touched timestamp paths use timezone-aware UTC.
+
+---
+
+### Closed 2026-05-06: Hardcoded `"legal"` Fallback in Gate
+
+**Previous behavior:** `gate.py` used `vertical = message.vertical or "legal"`. The pipeline fallback had already moved to neutral `default`, but the production gate still had the domain-specific fallback.
+
+**Current behavior:** `gate.py` now uses `vertical = message.vertical or "all"`, matching the `DocumentProcessingMessage` neutral default.
+
+**Impact:** Empty or missing vertical no longer leaks legal-specific behavior into the FP shell.
+
+**Evidence:** `gate.py` validate_and_route(), `pipeline.py` _write_to_vector_stores().
+
+---
+
+### Gap 6: Reindex Lambda Deployed With No Trigger
+
+**What happens:** CDK stack creates a `ReindexLambda` (1024MB, 15-min timeout, same worker handler) but attaches no SQS event source or EventBridge rule.
+
+**Impact:** The Lambda exists in AWS but is never invoked. It's presumably for manual/admin-triggered reindexing but has no wiring.
+
+**Evidence:** `file_processing_stack.py` ReindexLambda construct (no add_event_source call).
+
+---
+
+### Closed 2026-05-06: Local Gate Confidence Path
+
+**Previous behavior:** `app.py` only called `WorkerService.process_record()` directly. No RouterService, no DocumentGate, no duplicate/limit/rate/existence checks were locally exercisable.
+
+**Current behavior:** `POST /process` remains the fast worker-direct local path. `POST /gate-check` runs `DocumentGate.validate_and_route(..., mark_processing=False)` so developers can verify gate behavior locally without SQS forwarding or status mutation.
+
+**Evidence:** `app.py` gate_check(); `gate.py` mark_processing flag; `test_gate_contract.py`.
+
+---
+
+### Gap 8: Worker Retry Classification Is Mostly Bypassed
+
+**What happens:** `WorkerService` has retry classification for typed processing exceptions, and `worker_handler.py` only returns SQS batch item failures when a result has `status="failed"` and `retryable=true`. But `DocumentProcessor.process()` catches broad exceptions internally, updates the document to `failed`, and returns `DocumentProcessingResult(status="failed")` without a `retryable` field.
+
+**Impact:** Many transient pipeline failures may not be retried by SQS even though the handler has a partial-retry contract. The failure is visible in document status, but queue-level recovery is weaker than the handler shape implies.
+
+**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `worker_handler.py` batchItemFailures logic.
+
+---
+
+### Gap 9: Historical Orphan/Stuck Data Needs Admin Recovery
+
+**What happens:** Browser/Mongo QA on 2026-05-07 found current uploads and deletes behaving correctly, but a manual Mongo audit also found older residue: seven orphan chunk document IDs with no matching `documents` record and one 22-day-old document stuck in `processing`.
+
+**Impact:** This is not evidence that the current upload/delete path is broken; the new UI/Mongo test confirmed current delete removes records, chunks, raw files, and processed artifacts. It is evidence that production needs an admin cleanup/recovery task for historical or DLQ/stuck states.
+
+**Evidence:** Manual Mongo audit on `business-service.documents` and `business-service.document_chunks`; see `DOCUMENT_PROCESSING_END_TO_END_REQUIREMENTS.md` changelog entry dated 2026-05-07.
+
+---
+
+## 7. Stale Artifacts (Dangerous for Future Agents)
+
+| File | Why It's Dangerous | What It Claims vs Reality |
+|------|-------------------|--------------------------|
+| Historical root `README.md` | Removed after extraction because it described a different product | Claimed: "Om-insights-backend" processes sales/inventory data, uses DynamoDB, EFS, has Context Engine module inside FP, S3 upload events trigger routing. Reality: FP is a document RAG pipeline triggered by SQS from BS. |
+| Historical root `ARCHITECTURE.md` | Removed after extraction because it presented aspirational migration target as current architecture | Claimed: S3 Vectors is primary store, Bedrock Titan 1024d is the embedder, chunk files written to S3 per-chunk. Reality: MongoDB is primary, OpenAI 1536d is the embedder, no per-chunk S3 files. |
+| Historical root `FILE_PROCESSING_DESIGN_DECISION.md` | Removed after extraction because its choices were not followed | Recommended: LlamaIndex orchestration, S3 Vectors primary, Bedrock Titan. Actual: Custom pipeline, MongoDB primary, OpenAI embeddings. |
+| `DOCUMENT_UPLOAD_FLOW.md` | Still useful as a flow companion, but partially superseded by this current-state doc | It now carries a current-state warning and updated embedding/storage notes, but this current-state doc remains authoritative when the two conflict. |
+| `template.yaml` (repo root) | SAM template — unclear if active or superseded by CDK | CDK stack in `infra/` appears to be the active deployment mechanism. |
+| `pipeline.py` code comments | Some comments still reference the deleted root `ARCHITECTURE.md` | Treat those comments as stale historical pointers; use this current-state doc for runtime decisions. |
+
+**All three major historical docs were removed after current truth was extracted into this file.**
+
+---
+
+## 8. Boundary Contracts
+
+### BS → FP Message Contract
+
+**Model:** `DocumentProcessingMessage` in `file_processor/models/document.py`
+
+| Field | Type | Source | Notes |
+|-------|------|--------|-------|
+| schema_version | str | BS | "1.0.0" |
+| action | str | BS | "parse" / "reindex" / "delete" |
+| document_id | str | BS (MongoDB _id) | |
+| user_id | str | BS (JWT sub) | |
+| business_id | str | BS (JWT business_id) | |
+| filename | str | BS (original upload name) | |
+| mime_type | str | BS (content_type) | |
+| s3_bucket | str | BS config | |
+| s3_key | str | BS (storage_key) | Format: `documents/{business_id}/{document_id}.{ext}` |
+| file_size | int | BS (len(content)) | |
+| vertical | str | BS (user profile) | Default: "all" |
+| metadata | dict? | BS (user tags) | Optional |
+| processing_mode | str | BS | "default" / "knowledge_base" |
+| idempotency_key | str? | BS | `{document_id}:{action}` for SQS FIFO dedup; same filename+size re-uploads must remain distinct documents |
+
+### FP → MongoDB Chunk Schema
+
+**Collection:** `document_chunks` in the `business-service` database (prod)
+
+| Field | Type | Notes |
+|-------|------|-------|
+| _id | str | `chunk_{document_id}_{chunk_index:04d}` |
+| document_id | str | Links to `documents._id` |
+| user_id | str | Owner |
+| business_id | str | Tenant isolation for MCP search |
+| chunk_index | int | Order in document (0-based) |
+| content | str | Actual text |
+| content_length | int | Character count |
+| start_char | int | Position in source text |
+| end_char | int | Position in source text |
+| page_number | int? | Source page (from PAGE_BREAK markers) |
+| heading | str? | Section heading |
+| embedding | list[float] | 1536-dim OpenAI vector (prod) |
+| embedding_provider | str | Provider used for stored vectors, e.g. `openai` today; required for mixed-corpus detection |
+| embedding_model | str | "text-embedding-3-small" (prod) |
+| embedding_dimensions | int | Actual stored vector dimensions for default-mode chunks |
+| document_filename | str | Original filename |
+| document_type | str? | From metadata |
+| vertical | str | User's vertical |
+| created_at | datetime | When chunk was written |
+
+### FP → S3 Reference Layout
+
+```
+processed/{business_id}/{document_id}/
+├── extracted.md       # Full parsed text (Markdown)
+└── metadata.json      # Processing metadata (doc_id, chunks_count, model, timestamp)
+```
+
+### BS Upload Constraints (Front Door)
+
+| Constraint | Value | Evidence |
+|------------|-------|----------|
+| Max file size | 10MB by current settings default | `routes.py` reads `get_settings().max_file_size_mb` |
+| Allowed MIME types | application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, text/plain | `routes.py` allowed_types list |
+| Allowed extensions | .pdf, .doc, .docx, .txt | `routes.py` allowed_extensions list |
+
+**Mismatch:** FP legal vertical config allows 100MB and broader format intent. BS currently defaults to 10MB through settings and the UI modal has a matching client-side cap. The front door is stricter than FP's own vertical config. This is acceptable for now but will block legal users uploading large court bundles unless beta file-size needs are measured and the transport evolves.
+
+---
+
+## 9. Component Map
+
+| File | Responsibility |
+|------|---------------|
+| `app.py` | Local FastAPI entrypoint (port 8002), wraps WorkerService and exposes dry-run `/gate-check` |
+| `file_processor/src/router_handler.py` | Router Lambda handler (thin — delegates to RouterService) |
+| `file_processor/src/worker_handler.py` | Worker Lambda handler (thin — delegates to WorkerService) |
+| `file_processor/services/router_service.py` | Gate validation orchestration |
+| `file_processor/services/worker_service.py` | Pipeline orchestration, error classification |
+| `file_processor/ingestion/gate.py` | DocumentGate — duplicate, size, storage, S3, rate checks |
+| `file_processor/processing/pipeline.py` | DocumentProcessor — the 7-step pipeline |
+| `file_processor/processing/openai_embedder.py` | OpenAI embedding adapter (active in prod) |
+| `file_processor/parsing/llamaparse_parser.py` | LlamaParse parser (primary) |
+| `file_processor/parsing/basic_text_parser.py` | PyMuPDF/python-docx fallback parser |
+| `file_processor/chunking/document_chunker.py` | Header-based + paragraph + recursive chunking |
+| `file_processor/storage/mongodb_store.py` | MongoDBVectorStore — primary chunk storage |
+| `file_processor/storage/local_storage_adapter.py` | Local disk adapter (dev only) |
+| `file_processor/config/verticals_config.yaml` | Vertical-specific limits, parsing, chunking, vectors |
+| `file_processor/config/processing_lambdas_config/` | Worker and Router YAML configs |
+| `file_processor/config/vertical_loader.py` | VerticalConfigLoader — loads and caches vertical settings |
+| `file_processor/di/worker_container.py` | Worker DI container (heavy — parser, chunker, embedder, stores) |
+| `file_processor/di/router_container.py` | Router DI container (lightweight — gate, SQS, MongoDB) |
+| `file_processor/core/` | Protocol definitions (processor, parser, chunker, embedder, gate) |
+| `file_processor/exceptions/` | Typed exception hierarchy |
+| `file_processor/models/document.py` | Pydantic models (message, context, chunk, result, gate) |
+| `infra/stacks/file_processing_stack.py` | CDK stack (Router + Worker + Reindex Lambdas) |
+
+---
+
+## 10. Verification Performed
+
+| Check | Result |
+|-------|--------|
+| `python3 -m compileall -q app.py file_processor` | Pass — no syntax errors |
+| `python3 -m pytest file_processor/tests/ -v` | Pass — vector-store trust, embedding/parser config, provider guardrail, metadata, and gate dry-run tests passed |
+| CDK stack review | Confirms Docker-based Lambdas, OpenAI env var, business-service DB |
+| BS trigger review | Confirms HTTP local / SQS prod split |
+| MCP document_search review | Confirms MongoDB `document_chunks` as retrieval source |
+| Config vs env var review | Confirms worker config defaults to OpenAI and env overrides remain available |
+| Browser upload QA + Mongo polling (2026-05-07) | Pass — real Chrome upload showed `uploaded -> chunks inserted -> completed`; final Mongo state had `status=completed`, `chunks_count=4`, four chunks, raw local file, `extracted.md`, and `metadata.json` |
+| Browser delete QA + Mongo/local artifact check (2026-05-07) | Pass — UI delete removed the QA document records, `document_chunks`, raw local files, and processed local folders |
+| Manual Mongo consistency audit (2026-05-07) | Current completed docs had no chunk-count mismatches and all sampled embeddings were 1536d OpenAI; historical residue remains: 7 orphan chunk doc IDs and 1 stale `processing` document |
+
+---
+
+## 11. Lean Scalable Strategy Frame
+
+This section records the agreed sequencing lens for future work. It is not implementation law and does not replace a future `.ai-playbooks/` promotion.
+
+### Keep The Boundary, Improve The Transport
+
+The durable invariant is **UI → Business Service owns auth, metadata, tenant scope, and document lifecycle**. File bytes do not have to pass through Business Service forever. Presigned S3 upload is the scalable version of the current architecture, not a new UI → FP architecture. UI must still never call FP directly.
+
+### Harden State Guarantees Before Adding Richer States
+
+The highest-leverage runtime hardening is to make the active retrieval store write part of the default-mode completion contract. For the current runtime, that means MongoDB `document_chunks` must succeed before a default-mode document can be marked `completed`. S3 Vectors can remain secondary/non-fatal until it is explicitly promoted to an authoritative retrieval store.
+
+### Align Config Truth Before Provider Migration
+
+Current production behavior and MCP retrieval are OpenAI-aligned. The immediate scalable step is to make configuration/docs reflect that reality so future provider changes are deliberate reindex events, not accidental embedding-space drift.
+
+### Defer Product-Dependent Upload Work Until Beta File Sizes Are Known
+
+The BS upload front door is currently 10MB. If beta legal users upload court bundles or long evidence PDFs, presigned S3 upload becomes MVP foundation. If early users mainly upload small contracts, this can remain a near-term enhancement.
+
+### P0 / P1 / Deferred Split
+
+| Tier | Scope | Rationale |
+|------|-------|-----------|
+| P0 | Current-state doc, stale-doc quarantine, minimal README | Prevents future-agent drift without runtime risk |
+| P1 | Completed: MongoDB primary store failure is fatal for default-mode completion; worker config aligns with OpenAI runtime reality; parser/provider guardrails are explicit | Closes trust drift with small, reviewable changes |
+| P2 | Partially completed: local gate dry-run path exists; stored chunk metadata includes provider/dimensions | Improves confidence and future Bedrock readiness without flipping runtime providers |
+| Deferred | Presigned upload, FP playbook promotion, steering updates, vertical parser injection, subscription-tier defensive gate enforcement, automated DLQ recovery | Requires product timing or broader governance decision |
+
+---
+
+## 12. Anti-Pattern Learning and Next-on-Touch
+
+This section converts the verified gaps into a lean improvement loop. It does not authorize broad rewrites, and it is not a ceremony checklist. It tells future agents what not to copy, what to fix when touched, and what standard the touched area should move toward when the fix is proportional to the task.
+
+| Anti-pattern | Why It Matters | Current State | Next-on-Touch Standard |
+|--------------|----------------|---------------|------------------------|
+| Stale repo-root docs presented as runtime truth | Future agents build against ghost architecture instead of live code | Root stale docs have been quarantined; root README is now minimal and points here | Keep service roots minimal. Long-form FP truth belongs under `ominsights-docs/om-insights-file-processing/` unless explicitly promoted to `.ai-playbooks/` |
+| Status says `completed` before retrieval readiness is guaranteed | Users and downstream systems trust a state that may be false | Closed for the current MongoDB primary path: primary write failure is fatal; secondary stores remain explicitly non-fatal | Keep default-mode `completed` tied to the authoritative retrieval store. If the authoritative store changes, update tests and docs in the same pass |
+| Config says one embedding reality while runtime uses another | Mixed embedding spaces silently break search | Closed for FP worker defaults: YAML now names OpenAI `text-embedding-3-small`/1536; env overrides remain supported | Config, env, stored metadata, and MCP query embeddings must agree. Provider changes require a deliberate reindex plan |
+| Vertical-specific config exists but is not wired | Agents assume vertical behavior works because YAML says it exists | Legal parsing instruction is loaded from YAML but not passed into parsing | Do not add more vertical parsing promises until the parser receives per-document or per-vertical instructions |
+| Defensive limits are defined but unused | Plan and tier drift can reappear if BS and FP assumptions diverge | BS enforces plan checks before upload; FP gate only enforces vertical limits | Keep BS as user-facing quota owner; add FP tier checks only as defensive processing safeguards, not as a second product-policy source |
+| Local dev bypasses the gate by default | Gate correctness is hard to test before deployment | `/process` still calls worker directly for fast iteration; `/gate-check` now dry-runs the production gate without SQS or status mutation | Use `/gate-check` or gate tests before changing duplicate, file-size, storage, existence, or rate-limit behavior |
+| Broad exception handling hides retry classification | Failed work may not get the retry/dead-letter behavior the code shape implies | Worker service has retry branches, but `DocumentProcessor.process()` converts most exceptions to failed results | Error handling should preserve retryable vs non-retryable failure semantics through the worker boundary |
+| Vertical fallback defaults to `legal` | Core FP behavior leaks a domain-specific default | Closed for gate and pipeline fallback; missing vertical now resolves to `all` in gate and `default` in pipeline index fallback | Keep all future fallback behavior neutral; domain-specific behavior must come from explicit message/config |
+| Timestamp debt is copied forward | Naive datetimes spread into records and comparisons | Touched FP timestamp paths now use timezone-aware UTC; any untouched future timestamp code must keep that standard | Use timezone-aware UTC timestamps (`datetime.now(timezone.utc)`) when touching timestamp code |
+| Upload transport limit is mistaken for processing capacity | Legal users may hit BS upload limits before FP's larger file gate matters | BS route reads configured size default; UI still has a 10MB client cap; FP legal gate allows larger files | Keep UI -> BS -> FP ownership. If beta files exceed 10MB, evolve the transport to presigned S3 upload instead of exposing FP directly |
+| Local storage path drift | BS writes raw bytes and FP reads raw bytes from different process working directories if local paths are relative | Closed for the shared local runner: `start_all.sh` sets `FILE_STORAGE_TYPE=local` and an absolute shared `LOCAL_UPLOAD_DIR` | Keep local/prod storage split explicit. Production S3 belongs in CDK/env; local raw artifacts belong in one shared local directory |
+| Historical orphan/stuck document state | Old chunks or stuck documents can confuse support/debugging even after current code is fixed | Manual audit found older orphan chunks and one stale `processing` document | Add a bounded admin cleanup/recovery script before production hardening signoff; do not hand-delete from app code or hide the residue in docs |
+
+---
+
+## Changelog
+
+| Date | What | Why |
+|------|------|-----|
+| 2026-05-06 | Initial current-state observation | FP had no authoritative documentation; stale docs were actively misleading |
+| 2026-05-06 | Tightened status guarantees, stale-doc warnings, retry gap, and lean strategy frame | Principal-engineer review found current-state precision and sequencing gaps |
+| 2026-05-06 | Added anti-pattern learning and next-on-touch standards | Global agent strategy now treats FP as a compounding improvement surface instead of a frozen legacy pattern to copy |
+| 2026-05-06 | Clarified proportional fix-on-touch guidance | FP governance should guide real engineering judgment without forcing over-restrictive process or unnecessary rewrites |
+| 2026-05-06 | Recorded P1 trust-fix implementation | Primary MongoDB vector-store failures are now fatal, FP embedding config reflects OpenAI runtime truth, and touched timestamp debt was removed |
+| 2026-05-06 | Closed neutral vertical fallback debt | Production gate now falls back to `all` instead of `legal`, matching the vertical-agnostic shell contract |
+| 2026-05-06 | Recorded provider guardrails, parser selection, stored embedding metadata, and local gate-check | Captures the implementation path for future Bedrock/prod readiness without changing current OpenAI runtime behavior |
+| 2026-05-07 | Recorded local storage alignment from live QA | Browser/API testing found local BS uploads were trying S3 and FP/BS local paths could diverge; `start_all.sh` now keeps local raw artifacts on one absolute shared path |
+| 2026-05-07 | Recorded browser/Mongo upload and delete QA plus historical residue | Real Chrome upload proved the async state transition and UI polling need; Mongo audit found no current chunk-count drift but did find older orphan/stuck data needing an admin recovery task |
+| 2026-05-07 | Closed processing dedup, invalid embedding, provider timeout, and prod FP guardrail gaps | BS trigger dedup is now per document/action, FP fails empty/mismatched embeddings before storage, LlamaParse/OpenAI calls have explicit timeouts below Worker Lambda timeout, and prod CDK pins OpenAI/basic-text runtime guardrails |
+| 2026-05-07 | Added local-vs-production environment reference | Documents the adapter swaps, trigger split, config switches, and missing-ENVIRONMENT default so future local/prod debugging does not rely on memory |

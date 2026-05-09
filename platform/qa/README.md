@@ -1,0 +1,16 @@
+# OmInsights QA Evidence
+
+Historical QA reports were consolidated on 2026-05-09. Keep only the most recent merge/signoff report as a template and extract durable lessons into `../LESSONS_LEARNED.md` or the relevant playbook.
+
+## Current Reference
+
+| Report | Use |
+|---|---|
+| [MERGE_TO_MAIN_REPORT_2026_05_08.md](./MERGE_TO_MAIN_REPORT_2026_05_08.md) | Latest merge-to-main signoff template and production-readiness evidence format. |
+
+## Rules
+
+- New QA evidence may be added here with date-stamped filenames when it supports a release decision.
+- Do not keep long-lived piles of screenshots or one-off QA transcripts here.
+- If a QA report discovers a durable engineering rule, extract it into `platform/LESSONS_LEARNED.md` or the appropriate `.ai-playbooks/` file.
+- Treat QA reports as historical evidence, not current implementation law.
