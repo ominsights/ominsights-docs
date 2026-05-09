@@ -1,0 +1,405 @@
+# Document Upload & Processing Flow — Local vs Production
+
+> Side-by-side reference for the complete document lifecycle.
+> Last updated: March 2026
+> **Status:** Partially superseded. Use `FILE_PROCESSING_CURRENT_STATE.md` as the authoritative current-runtime truth.
+
+## Current-State Warning
+
+This document is useful as a flow companion, but parts of it predate the May 2026 runtime verification. In particular, the current production stack sets `EMBEDDING_PROVIDER=openai`, S3 Vectors is disabled/stubbed unless explicitly enabled, and MCP `document_search` reads MongoDB `business-service.document_chunks`. Treat any claims about Bedrock being the active production embedder, S3 Vectors being active, or MCP reading S3 Vectors as historical unless re-verified in live code and infra.
+
+---
+
+## 1. High-Level Flow
+
+```
+LOCAL:
+┌──────────────┐     ┌──────────────────┐  HTTP POST  ┌──────────────────────┐
+│  Angular UI  │────▶│ Business Service  │────────────▶│  File Processing     │
+│  (upload)    │     │  (port 8005)      │             │  (port 8002)         │
+└──────────────┘     └──────────────────┘             └──────────────────────┘
+
+PRODUCTION:
+┌──────────────┐     ┌──────────────────┐     ┌────────────┐     ┌────────────┐     ┌──────────────┐
+│  Angular UI  │────▶│ Business Service  │────▶│ Input SQS  │────▶│  Router    │────▶│ Worker SQS   │
+│  (upload)    │     │  (Lambda)         │     │            │     │  Lambda    │     │  (FIFO)      │
+└──────────────┘     └──────────────────┘     └────────────┘     │  (gate)    │     └──────┬───────┘
+                                                                  └────────────┘            │
+                                                                                            ▼
+                                                                                   ┌──────────────┐
+                                                                                   │   Worker     │
+                                                                                   │   Lambda     │
+                                                                                   │  (pipeline)  │
+                                                                                   └──────────────┘
+```
+
+---
+
+## 2. Step-by-Step: What Happens When a User Uploads
+
+### Step 0 — UI sends file
+
+| | Local | Production |
+|---|---|---|
+| Endpoint | `POST /api/v1/businesses/me/documents` | Same |
+| Auth | JWT Bearer token | Same |
+| Validation | PDF/DOC/DOCX/TXT, max 10 MB | Same |
+| Code | `api/v1/user/routes.py → upload_document()` | Same |
+
+The Angular UI sends a multipart form upload. The route reads the file bytes, validates type and size, then hands off to `DocumentService.upload_document()`.
+
+---
+
+### Step 1 — Business Service stores the raw file
+
+| | Local | Production |
+|---|---|---|
+| Storage backend | Local disk | AWS S3 |
+| Config flag | `FILE_STORAGE_TYPE=local` | `FILE_STORAGE_TYPE=s3` |
+| Storage path | `{LOCAL_UPLOAD_DIR}/documents/{business_id}/{doc_id}.pdf` | `s3://ominsights-documents/documents/{business_id}/{doc_id}.pdf` |
+| URL returned | `/uploads/documents/{business_id}/{doc_id}.pdf` | `https://ominsights-documents.s3.ap-south-1.amazonaws.com/documents/...` |
+| Code | `DocumentService._upload_to_local()` | `DocumentService._upload_to_s3()` |
+
+The `DocumentService` in BS checks `settings.file_storage_type` and routes to either local disk or S3. The raw file is stored as-is (no processing yet).
+
+---
+
+### Step 2 — Business Service creates MongoDB document record
+
+| | Local | Production |
+|---|---|---|
+| Database | `business-service` (Atlas) | `business-service` (Atlas) |
+| Collection | `documents` | `documents` |
+| Initial status | `"uploaded"` | `"uploaded"` |
+
+**Same in both modes.** The document record is:
+
+```json
+{
+  "_id": "doc_a1b2c3d4e5f6",
+  "document_id": "doc_a1b2c3d4e5f6",
+  "business_id": "biz_xxx",
+  "filename": "contract.pdf",
+  "storage_key": "documents/biz_xxx/doc_a1b2c3d4e5f6.pdf",
+  "mime_type": "application/pdf",
+  "size_bytes": 45000,
+  "url": "/uploads/documents/...",
+  "status": "uploaded",
+  "created_at": "2026-03-21T...",
+  "updated_at": "2026-03-21T..."
+}
+```
+
+---
+
+### Step 3 — Business Service triggers File Processing
+
+| | Local | Production |
+|---|---|---|
+| Mechanism | HTTP POST to FP service (background thread) | SQS → Router Lambda → SQS → Worker Lambda |
+| Code (BS side) | `document_processing_trigger.py → httpx.post("http://localhost:8002/process")` | BS publishes to Input SQS queue |
+| Code (FP side) | `app.py → POST /process → WorkerService.process_record()` | Router validates → forwards to Worker SQS → Worker Lambda processes |
+| Latency | ~5-30s (parsing + embedding) | ~500ms-2s (SQS + Router + SQS + Worker cold start) + processing |
+
+**Local mode**: BS sends an HTTP POST to FP running on port 8002 in a background thread. BS has zero knowledge of FP internals — it just sends the same JSON payload it would put on SQS. The upload response returns immediately to the user.
+
+**Production mode** (two-Lambda architecture):
+
+```
+BS → SQS (Input Queue) → Router Lambda → SQS (Worker Queue) → Worker Lambda
+         batch=10              256 MB, 30s       FIFO            1024 MB, 5min
+```
+
+1. BS publishes an SQS message to the Input Queue
+2. **Router Lambda** (lightweight gate) picks it up and runs validation:
+   - Duplicate detection (already processing/completed?)
+   - File size within vertical limits
+   - Storage quota not exceeded
+   - Document count limit OK
+   - File exists in S3
+   - Rate limiting (max concurrent per user)
+3. If all checks pass → forwards message to Worker SQS (FIFO, grouped by `business_id`)
+4. If checks fail → message is skipped/rejected (logged, not forwarded)
+5. **Worker Lambda** picks up from Worker SQS and runs the 7-step pipeline
+
+The Router exists to fail fast and cheap — validation in a 256 MB Lambda instead of wasting a 1024 MB Worker invocation on invalid messages.
+
+The SQS message / fake record body looks like:
+```json
+{
+  "action": "parse",
+  "document_id": "doc_a1b2c3d4e5f6",
+  "user_id": "user_xxx",
+  "business_id": "biz_xxx",
+  "filename": "contract.pdf",
+  "mime_type": "application/pdf",
+  "s3_bucket": "local",
+  "s3_key": "documents/biz_xxx/doc_a1b2c3d4e5f6.pdf",
+  "file_size": 45000,
+  "vertical": "legal"
+}
+```
+
+---
+
+### Step 4 — Pipeline Step 1: Download raw file
+
+| | Local | Production |
+|---|---|---|
+| Adapter | `LocalStorageAdapter` | `S3Adapter` |
+| Selection | `ENVIRONMENT=local` in WorkerContainer | `ENVIRONMENT=dev/prod` |
+| Call | `s3_adapter.get_object(bucket, key)` → reads from disk | `s3_adapter.get_object(bucket, key)` → reads from S3 |
+| Base dir | `LOCAL_UPLOAD_DIR` (BS uploads folder) | N/A (S3 bucket) |
+
+The pipeline code is identical — it calls `self.s3_adapter.get_object()`. The DI container swaps the adapter based on `ENVIRONMENT`.
+
+---
+
+### Step 5 — Pipeline Step 2: Parse document → Markdown
+
+| | Local | Production |
+|---|---|---|
+| Parser | LlamaParse (cloud API) | LlamaParse (cloud API) |
+| Fallback | BasicTextParser (if no API key) | BasicTextParser |
+| Output | Markdown text | Markdown text |
+| Cost | Free tier: 1,000 pages/day | Same (or paid tier) |
+
+**Same in both modes.** LlamaParse is a cloud API — it works identically in local and prod. The parser sends the PDF bytes to LlamaParse's API and gets back clean Markdown.
+
+---
+
+### Step 6 — Pipeline Step 3: Chunk text
+
+| | Local | Production |
+|---|---|---|
+| Chunker | `DocumentChunker` (header-based strategy) | Same |
+| Config | `max_chunk_tokens: 500, overlap_tokens: 50` | Same (from YAML) |
+| Output | List of `DocumentChunk` objects | Same |
+
+**Same in both modes.** Pure Python text processing, no external dependencies.
+
+---
+
+### Step 7 — Pipeline Step 4: Generate embeddings
+
+| | Local | Production |
+|---|---|---|
+| Embedder | `OpenAIEmbedder` (text-embedding-3-small) | `OpenAIEmbedder` via `EMBEDDING_PROVIDER=openai` in the current CDK stack |
+| Dimensions | 1536 | 1536 |
+| Cost | OpenAI embedding pricing | OpenAI embedding pricing |
+| API key | `OPENAI_API_KEY` env var | `OPENAI_API_KEY_SECRET_NAME` / resolved OpenAI API key |
+
+**Same active provider today, same interface.** The pipeline calls `self.bedrock_adapter.embed_batch(texts)` because the field name is historical. The DI container currently provides OpenAI when `EMBEDDING_PROVIDER=openai` is set.
+
+Note: Bedrock/Titan support still exists behind the DI provider switch, but it is not the current production truth. If production changes providers or dimensions later, all affected documents need an explicit reindex.
+
+---
+
+### Step 8 — Pipeline Step 5: Store chunks + embeddings (Vector Store)
+
+| | Local | Production |
+|---|---|---|
+| Primary store | `MongoDBVectorStore` | `MongoDBVectorStore` |
+| Secondary store | None | `S3VectorsStore` registered, but disabled/stubbed by default |
+| Database | `business-service` | `business-service` (see note below) |
+| Collection | `document_chunks` | `document_chunks` |
+| S3 Vectors | Disabled | Disabled unless `S3_VECTORS_ENABLED=true` is explicitly set |
+
+**Local**: Only MongoDB. Chunks with embeddings are written to `document_chunks` collection.
+
+**Production**: MongoDB is the active retrieval store. `S3VectorsStore` is added in non-local mode, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to stub/no-op mode unless explicitly enabled.
+
+Each chunk document in MongoDB looks like:
+```json
+{
+  "_id": "chunk_doc_a1b2c3d4e5f6_0000",
+  "document_id": "doc_a1b2c3d4e5f6",
+  "user_id": "user_xxx",
+  "business_id": "biz_xxx",
+  "chunk_index": 0,
+  "content": "Section 1: Agreement Terms\nThis agreement...",
+  "content_length": 450,
+  "start_char": 0,
+  "end_char": 450,
+  "heading": "Agreement Terms",
+  "embedding": [0.0123, -0.0456, ...],  // 1536 floats with current OpenAI runtime
+  "embedding_model": "text-embedding-3-small",
+  "document_filename": "contract.pdf",
+  "vertical": "legal",
+  "created_at": "2026-03-21T..."
+}
+```
+
+**Database ownership note**: `document_chunks` is intentionally treated as part of the Business Service document data plane. File Processing is the delegated writer, and MCP Server is an approved read-only retrieval consumer. Do not move chunks into `mcp-server` unless a later design proves the migration is worth the churn.
+
+---
+
+### Step 9 — Pipeline Step 6: Write reference files
+
+| | Local | Production |
+|---|---|---|
+| Storage | Local disk (via `LocalStorageAdapter`) | S3 (via `S3Adapter`) |
+| Path | `{LOCAL_UPLOAD_DIR}/processed/{business_id}/{doc_id}/` | `s3://ominsights-documents/processed/{business_id}/{doc_id}/` |
+| Files written | `extracted.md` + `metadata.json` | Same |
+
+Two reference files are saved:
+- `extracted.md` — the full parsed Markdown text (useful for reindex without re-parsing)
+- `metadata.json` — processing metadata (doc_id, chunks_count, embedding_model, timestamp)
+
+---
+
+### Step 10 — Pipeline Step 7: Update document status
+
+| | Local | Production |
+|---|---|---|
+| Database | `business-service.documents` | Same |
+| Status | `"completed"` (or `"failed"`) | Same |
+| Fields updated | `status`, `chunks_count`, `processed_at` | Same |
+
+**Same in both modes.** The pipeline updates the original document record:
+```json
+{
+  "status": "completed",
+  "chunks_count": 12,
+  "processed_at": "2026-03-21T...",
+  "processing_error": null
+}
+```
+
+---
+
+## 3. Where Everything Lives — Storage Map
+
+### Raw Files (original uploads)
+
+| | Local | Production |
+|---|---|---|
+| Location | `~/Om_Projects/om-insights-business-service/uploads/documents/` | `s3://ominsights-documents/` |
+| Path pattern | `documents/{business_id}/{doc_id}.pdf` | Same |
+| Written by | Business Service (`DocumentService`) | Same |
+| Read by | File Processing (pipeline Step 1) | Same |
+
+### Parsed Markdown + Metadata (reference copies)
+
+| | Local | Production |
+|---|---|---|
+| Location | Same local dir as raw files | `s3://ominsights-documents/` |
+| Path pattern | `processed/{business_id}/{doc_id}/extracted.md` | Same |
+| Written by | File Processing (pipeline Step 6) | Same |
+| Purpose | Reindex without re-parsing, debugging | Same |
+
+### Document Records (metadata)
+
+| | Local | Production |
+|---|---|---|
+| Database | `business-service` (MongoDB Atlas) | Same |
+| Collection | `documents` | Same |
+| Written by | Business Service | Same |
+| Updated by | File Processing (status updates) | Same |
+
+### Chunks + Embeddings
+
+| | Local | Production |
+|---|---|---|
+| Primary | `business-service.document_chunks` (MongoDB) | Same |
+| Secondary | None | `S3VectorsStore` present but disabled/stubbed by default |
+| Written by | File Processing (pipeline Step 5) | Same |
+| Queried by | MCP Server (`document_search` tool) reads MongoDB `document_chunks` | Same |
+
+---
+
+## 4. Adapter Swap Summary
+
+The pipeline code (`DocumentProcessor.process()`) is 100% identical between local and prod. Only the infrastructure adapters change, selected by `ENVIRONMENT` env var in `WorkerContainer`:
+
+| Component | Local Adapter | Prod Adapter | Interface |
+|---|---|---|---|
+| File storage | `LocalStorageAdapter` | `S3Adapter` | `get_object()`, `put_object()` |
+| Embeddings | `OpenAIEmbedder` | `OpenAIEmbedder` in the current CDK stack; Bedrock adapter exists behind provider switch | `embed_batch()` |
+| Vector store | `MongoDBVectorStore` only | `MongoDBVectorStore` + disabled/stubbed `S3VectorsStore` by default | `VectorStoreProtocol` |
+| Queue trigger | HTTP POST to FP (port 8002) | SQS → Router Lambda (gate) → SQS → Worker Lambda | N/A (infra-level) |
+| Parsing | LlamaParse (cloud) | LlamaParse (cloud) | `ParserProtocol` |
+| Chunking | `DocumentChunker` | `DocumentChunker` | `ChunkerProtocol` |
+
+---
+
+## 5. Resolved Design Decisions
+
+### 5a. Which database owns `document_chunks`?
+
+**Decision**: Keep `document_chunks` in the `business-service` database as document data-plane records.
+
+**Current state**: Written to `business-service` DB (FP's `MONGODB_DATABASE=business-service`).
+
+**Rationale**: Business Service owns document metadata, lifecycle, projects, and tenant scoping. Chunks are a derived read model of uploaded documents, not executable MCP registry data.
+
+**Approved access pattern**: FP writes chunks to `business-service.document_chunks`. MCP Server reads that collection through a read-only dependency for `document_search`. This keeps document data together while avoiding a disruptive pre-beta data migration.
+
+### 5b. Caching parsed text and embeddings for reindex
+
+**Current state**: `extracted.md` is already saved (Step 6). If we need to reindex (change chunking strategy, re-embed), we can skip LlamaParse and read from `extracted.md`.
+
+**Missing**: Embeddings are not cached separately. If we change chunking but keep the same embedding model, we'd still need to re-embed.
+
+**Suggestion**: Add a `chunks.json` file in Step 6 alongside `extracted.md`:
+```
+processed/{business_id}/{doc_id}/
+├── extracted.md       ← full parsed text (already exists)
+├── metadata.json      ← processing metadata (already exists)
+└── chunks.json        ← chunk text + embeddings (NEW)
+```
+
+This enables:
+- Re-parse skip: Read `extracted.md` instead of calling LlamaParse
+- Re-embed skip: Read `chunks.json` if only metadata changed
+- Full reindex: Only needed if embedding model changes
+
+### 5c. Embedding provider truth
+
+Current local and current production are OpenAI-aligned when the CDK-provided `EMBEDDING_PROVIDER=openai` path is active. The worker YAML still contains Bedrock/Titan defaults, so the important risk is config/runtime drift, not an intentional local/prod dimension split.
+
+**Impact**: If either FP or MCP changes embedding provider/model independently, query vectors and stored vectors move into different embedding spaces and retrieval quality breaks. Any provider/model change should be treated as a reindex event.
+
+**No action needed in this P0 doc pass** — this is tracked in `FILE_PROCESSING_CURRENT_STATE.md` as a P1 config-truth alignment item.
+
+---
+
+## 6. What's Working vs What's Not
+
+This table is a historical readiness snapshot, not a current production health check. It has been lightly updated for the May 2026 embedding/storage truth, but live deployment status still needs direct AWS/runtime verification before release decisions.
+
+| Capability | Local | Prod |
+|---|---|---|
+| Upload via API | ✅ Working | ✅ Working (needs S3 bucket) |
+| Upload via Angular UI | ✅ Ready (needs BS running) | ✅ Ready |
+| File storage | ✅ Local disk | Defined by CDK/SSM; live bucket access not reverified here |
+| Document record in MongoDB | ✅ Working | ✅ Working |
+| Processing trigger | ✅ HTTP to FP (port 8002) | Defined by CDK/BS SQS trigger; live queue path not reverified here |
+| PDF parsing (LlamaParse) | ✅ Working (cloud API) | ✅ Working |
+| Text chunking | ✅ Working | ✅ Working |
+| Embeddings | ✅ OpenAI | ✅ OpenAI in the current CDK stack |
+| MongoDB chunk storage | ✅ Working | ✅ Working |
+| S3 Vectors storage | ⬜ Disabled | ⬜ Registered but disabled/stubbed unless explicitly enabled |
+| Reference file storage | ✅ Local disk | Defined by CDK/SSM; live bucket access not reverified here |
+| Status update | ✅ Working | ✅ Working |
+| MCP Server document_search | ✅ Code path exists, depends on MongoDB/index/API config | ✅ Code path reads MongoDB `document_chunks`, depends on deployed index/API config |
+| Reindex from cache | ⬜ Not built yet | ⬜ Not built yet |
+
+---
+
+## 7. File Reference
+
+| File | Service | Purpose |
+|---|---|---|
+| `api/v1/user/routes.py` | BS | Upload endpoint, triggers processing |
+| `services/document_service.py` | BS | File storage + MongoDB record |
+| `services/document_processing_trigger.py` | BS | Local: direct call to FP |
+| `config/settings.py` | BS | `file_storage_type`, `local_upload_dir` |
+| `file_processor/processing/pipeline.py` | FP | 7-step processing pipeline |
+| `file_processor/di/worker_container.py` | FP | DI: adapter selection by env |
+| `file_processor/storage/local_storage_adapter.py` | FP | Local disk adapter |
+| `file_processor/storage/mongodb_store.py` | FP | MongoDB chunk writer |
+| `file_processor/processing/openai_embedder.py` | FP | Local embeddings |
+| `file_processor/storage/s3_adapter.py` | FP | Prod S3 adapter |
+| `file_processor/storage/s3_vectors_store.py` | FP | Prod S3 Vectors adapter |
+| `document_worker_config.yaml` | FP | Pipeline YAML config |
