@@ -2260,6 +2260,34 @@ Until then, tell the story as disciplined beta validation, not as proven PMF.
 
 The real question is not whether this is impressive technology, but whether it becomes a must-pay workflow for a painful, repeated professional job.
 
+### 16.4 Three Structural Survival Risks
+
+These are not feature gaps. They are survival conditions for the moat thesis to compound. Future agents must treat these as design constraints, not backlog items.
+
+#### Cold Start Friction (Risk A)
+
+The moat requires lawyers to review obligations, link documents, and tag proof. But if the first experience feels like data entry before payoff, the compounding cycle never starts.
+
+**Constraint:** The CNR import itself must surface at least one surprising insight before the lawyer does any manual work. Zero-effort value from provider metadata alone. The obligation review labor should feel like upgrading an already-useful system, not bootstrapping a blank one.
+
+**Test:** If a lawyer pastes a CNR and sees nothing actionable until they link documents and review obligations, the cold start is too heavy.
+
+#### Junior vs. Senior Disconnect (Risk B)
+
+In Indian litigation, the senior counsel decides what tools to adopt and pays. The junior/clerk does the daily file maintenance. If the daily obligation-tagging labor falls to juniors who see no personal time-savings, adoption stalls internally.
+
+**Constraint:** Price to the senior (they hold budget). Design the daily UX so the junior's experience feels like their existing work made visible and trackable, not extra data entry for an AI system. The readiness packet is the senior's consumption surface; the obligation/document/proof workflow is the junior's production surface framed as a task list.
+
+**Test:** If a junior associate describes the product as "extra work I do so the system can generate a report for sir," adoption will die at the firm level.
+
+#### False Negatives (Risk C)
+
+The plan correctly solves hallucinated confidence. But the biggest hidden liability is a false negative: the AI silently fails to extract a critical deadline from a blurry PDF, and the lawyer trusts a "clean" readiness packet. One incident destroys trust permanently.
+
+**Constraint:** The product must never imply completeness. It must report what it could not read alongside what it found. Coverage confidence alongside extraction confidence. "N obligations found. Source coverage: X%. Review the original order for completeness."
+
+**Test:** If a readiness packet can show zero warnings while a linked order PDF had unreadable pages, the false-negative risk is unmitigated.
+
 ## 17. Revision History
 
 | Date | Version | What changed | Why |
@@ -2275,3 +2303,4 @@ The real question is not whether this is impressive technology, but whether it b
 | 2026-05-04 | 1.8 | Added the aha-moment risk register and cross-cutting platform risk posture. | Make the readiness strategy honest about extraction, refresh, uncertainty, provider, privacy, cost, and CE/MCP failure risks before Phase 3. |
 | 2026-05-04 | 1.9 | Added additional operational risks for sparse first imports, stale obligations, related CNRs, CE latency, source conflicts, provider corrections, and document-role mistakes. | Cover early-beta lifecycle and UX trust risks that are not purely AI/provider/platform failures. |
 | 2026-05-07 | 2.0 | Refreshed current truth, added future-agent business validation rules, added business/PMF/GTM risk register, and tightened decision gates around paid beta behavior. | Keep future agents focused on legal matter readiness as a must-pay repeated workflow, not generic legal AI or broad platform ambition. |
+| 2026-05-09 | 2.1 | Added Section 16.4: Three Structural Survival Risks (cold start friction, junior/senior disconnect, false negatives). | These are survival conditions for the moat thesis identified through strategic review. They must be treated as design constraints across all phases, not backlog items. |
