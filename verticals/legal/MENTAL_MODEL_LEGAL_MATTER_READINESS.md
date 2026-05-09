@@ -2,6 +2,8 @@
 
 A techie's guide to understanding the product from the lawyer's shoes.
 
+Last updated: 2026-05-09
+
 ---
 
 ## The World You're Entering
@@ -462,3 +464,264 @@ OmInsights should not just show court data. It should remember the lawyer's matt
 The road data is commodity (anyone can get it). The personalized intelligence over your specific patterns is the moat.
 
 Same here. Court data is commodity. Reviewed matter memory is the moat.
+
+
+---
+
+## Layer 1 Deep Dive: Court Truth (Hardened)
+
+This section captures the complete engineering mental model for Layer 1 after hardening.
+
+### What Layer 1 Is
+
+Layer 1 is the **data import and storage foundation**. It turns a 16-character CNR number into a populated, source-linked, document-rich matter record — with zero AI involved.
+
+```
+INPUT: CNR Number (e.g., APHC010571632023)
+       ↓
+       ONE provider API call
+       ↓
+OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
+```
+
+### The Three Architecture Decisions
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│   DECISION #1: REPLAY ARCHITECTURE                          │
+│                                                             │
+│   Always store the raw provider JSON BEFORE normalizing.    │
+│   90-day TTL. If the provider breaks your parser tomorrow,  │
+│   you fix the adapter and replay — no data loss.            │
+│                                                             │
+│   Collection: vertical_legal_court_imports                   │
+│   Status: LOCKED ✓                                          │
+│                                                             │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   DECISION #2: IDEMPOTENT PIPELINE                          │
+│                                                             │
+│   Import and Refresh are the SAME code path.                │
+│   Normalize → hash → if exists skip, if new append,         │
+│   if different update + fire change signal.                  │
+│   One pipeline to maintain, not two.                        │
+│                                                             │
+│   Status: LOCKED ✓                                          │
+│                                                             │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   DECISION #3: ASYNC PDF DOWNLOAD                           │
+│                                                             │
+│   Confirm returns in <3 seconds (metadata only).            │
+│   PDFs download in background (daemon threads local,        │
+│   SQS worker in production).                                │
+│   Failed downloads self-heal on next refresh.               │
+│                                                             │
+│   Status: LOCKED ✓ (local), SQS deferred for prod deploy   │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### What One CNR Import Produces
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│   MATTER RECORD                                             │
+│   ├── title, parties, court, status, CNR, next_date         │
+│   ├── trust_state: provider_verified                        │
+│   ├── linked_project_id → auto-created project              │
+│   └── import_snapshot_id → raw provider data                │
+│                                                             │
+│   PROJECT (auto-created: "{title} — {CNR}")                 │
+│   ├── Order_2025-02-15.pdf  [auto-downloaded]               │
+│   ├── Order_2025-03-05.pdf  [auto-downloaded]               │
+│   ├── Final_Order_2025-03-08.pdf [auto-downloaded]          │
+│   └── (lawyer uploads more here later)                      │
+│                                                             │
+│   TIMELINE (one row per hearing from history)               │
+│   ├── 2025-02-15: Notice & Record → doc linked ✓           │
+│   ├── 2025-03-05: Notice & Record → doc linked ✓           │
+│   ├── 2025-03-08: Disposed → doc linked ✓                  │
+│   ├── 2025-01-20: Arguments → no order available            │
+│   └── ... (other hearings)                                  │
+│                                                             │
+│   ACTION LEDGER (obligation candidates from order metadata) │
+│   ├── source_order_pdf_status: downloaded / unavailable     │
+│   ├── source_order_document_id: doc_abc (when downloaded)   │
+│   └── review_status: unreviewed (always starts here)        │
+│                                                             │
+│   CHANGE SIGNALS                                            │
+│   ├── "Next date: 2025-06-15"                               │
+│   └── "3 new orders available"                              │
+│                                                             │
+│   RAW SNAPSHOT (90-day TTL)                                 │
+│   └── Full provider JSON for replay/audit                   │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### The Order PDF Reality
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│   WHO PROVIDES THE PDF?                                     │
+│   Court registry staff (bench secretary/reader) uploads     │
+│   into CIS → eCourts portal → provider API → us            │
+│                                                             │
+│   IS THERE A PDF FOR EVERY HEARING?                         │
+│   No. ~30-40% of hearings produce a downloadable order.     │
+│   Most hearings are adjournments with no written order.     │
+│                                                             │
+│   HOW BIG ARE THEY?                                         │
+│   Routine interim: 1-3 pages, 50-200KB                      │
+│   Substantive order: 3-10 pages, 100-500KB                  │
+│   Final judgment: 10-50 pages, 500KB-3MB                    │
+│   Storage per matter: ~1MB (trivial)                        │
+│                                                             │
+│   WHAT'S IN THEM?                                           │
+│   Court name, case number, date, parties present,           │
+│   brief procedural note, DIRECTIONS (the gold),            │
+│   next date, judge signature.                               │
+│                                                             │
+│   RELIABILITY?                                              │
+│   High Courts: 80%+ orders have PDFs                        │
+│   District Courts: 50-70% (varies by court)                 │
+│   Upload lag: 24-72 hours after hearing                     │
+│   URL expiry: 600 seconds (must download immediately)       │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### The Download Pipeline (How It Actually Works)
+
+```
+CONFIRM IMPORT (synchronous, <3 seconds)
+│
+├── 1. Validate snapshot exists and not expired
+├── 2. Check for duplicate CNR
+├── 3. Create matter record
+├── 4. Auto-create project ("{title} — {CNR}")
+├── 5. Store linked_project_id on matter
+├── 6. Create timeline rows from hearing history
+├── 7. Create obligation candidates from order metadata
+├── 8. Create change signals
+├── 9. Return 201 to UI immediately
+│
+└── ASYNC (background, non-blocking)
+    │
+    ├── For each order with a PDF URL:
+    │   ├── Atomic claim: set pdf_status = "downloading"
+    │   │   (prevents race on double-confirm)
+    │   ├── Download PDF (httpx, follow redirects, timeout)
+    │   ├── Validate: %PDF magic bytes + size limit
+    │   ├── Store in project via DocumentService
+    │   ├── Link document to matter (append_document_link)
+    │   ├── Link document to timeline row (by order_id/date)
+    │   ├── Update action ledger: pdf_status = "downloaded"
+    │   ├── Trigger File Processing (parse → chunk → embed)
+    │   └── Log success
+    │
+    ├── If download fails (timeout, 403, 404, corrupt):
+    │   ├── Mark pdf_status = "unavailable" or "failed"
+    │   ├── Log warning (not error — expected for some orders)
+    │   └── Next refresh will retry if URL becomes available
+    │
+    └── If no URL provided by provider:
+        └── Mark pdf_status = "unavailable" immediately
+```
+
+### Refresh: The Self-Healing Loop
+
+```
+MANUAL "CHECK FOR UPDATES" (lawyer clicks button)
+│
+├── Call provider with same CNR
+├── Diff fresh data against stored matter state
+├── For new/changed data:
+│   ├── New hearing → append timeline row
+│   ├── New order metadata → append to ledger
+│   ├── Next date changed → update matter + change signal
+│   ├── Status changed → update matter + change signal
+│   └── Previously unavailable PDF now has URL → download it
+│
+├── Show: "Last checked: just now. 2 changes found."
+└── Self-heal: orders that failed last time get retried
+    (provider returns fresh URLs on each call)
+```
+
+### Edge Cases Handled
+
+```
+✅ Double-confirm (idempotent — returns existing matter)
+✅ URL expired before download starts (mark unavailable, refresh heals)
+✅ Corrupt/non-PDF content from URL (validate magic bytes, reject)
+✅ Provider returns metadata but no URL (mark unavailable from start)
+✅ Same order downloaded twice (atomic claim prevents race)
+✅ Matter already has project (skip creation, reuse existing)
+✅ Provider schema changes (raw snapshot preserved, replay later)
+✅ File Processing not running (doc stored, processing stays "pending")
+✅ Multiple orders on same date (match by order_id, fallback to date+index)
+✅ Matter deletion (soft-delete, project follows existing cleanup pattern)
+```
+
+### What Layer 1 Hands Off to Layer 2
+
+```
+LAYER 1 OUTPUT → LAYER 2 INPUT
+─────────────────────────────────────────────────────
+
+Downloaded order PDFs (chunked by FP)
+  → CE reads chunks to extract court directions
+
+Timeline with temporal context
+  → CE knows "this order was from hearing on 15-Feb"
+
+Obligation candidates (metadata-level)
+  → CE enriches with actual extracted text + source refs
+
+Matter context (parties, court, case type)
+  → CE uses for prompt assembly and domain awareness
+
+Project with all documents
+  → MCP document_search scoped to this project only
+```
+
+### Layer 1 Does NOT
+
+```
+❌ Run any AI / LLM calls
+❌ Extract obligations from order text (Layer 2)
+❌ Generate readiness packets (Layer 3)
+❌ Background poll for updates (manual only)
+❌ Know about other matters
+❌ Touch Context Engine or MCP Server
+❌ Make legal judgments about what orders mean
+```
+
+---
+
+## Layer 1 → Layer 2 Transition Readiness
+
+Layer 1 is **complete for beta**. The handoff to Layer 2 is clean:
+
+```
+LAYER 1 (DONE):
+  "Here are the downloaded order PDFs, chunked and embedded.
+   Here's which hearing each order belongs to.
+   Here are metadata-level obligation candidates.
+   The matter has a project with all documents searchable."
+
+LAYER 2 (NEXT):
+  "I'll read those chunks with CE, extract actual court directions,
+   create source-linked obligation candidates with confidence scores
+   and coverage estimates, and let the lawyer review them."
+```
+
+The critical contract between layers:
+- Layer 1 provides the **data** (documents, timeline, metadata)
+- Layer 2 provides the **intelligence** (what the orders actually direct)
+- Layer 1 never claims to understand order content
+- Layer 2 never claims completeness (coverage confidence, not certainty)

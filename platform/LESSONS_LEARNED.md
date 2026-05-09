@@ -166,3 +166,8 @@ Durable cross-service engineering lessons observed during OmInsights development
 - Date: 2026-05-09
 - Context: Pre-CE review closed the matter-linked document-scope gap by making MCP `document_search` declare and enforce exact `document_ids`. A documented BS scope contract was not enough until MCP enforced it.
 - Rule: For retrieval, UI/BS/CE intent is not a hard boundary unless the lowest retrieval layer enforces it. Document/project/matter scopes must survive into the query filter and be visible in response metadata.
+
+## L-032: Trust surfaces must distinguish facts from changes
+- Date: 2026-05-09
+- Context: Legal CNR import created `next_date_seen` and `orders_seen` change signals for baseline provider facts. The UI then showed "recent court activity" for a disposed case with an old next date and final order, implying new activity when nothing changed.
+- Rule: In trust-sensitive workflows, do not label observed baseline facts as alerts, changes, activity, or signals. Facts belong in matter/timeline/order state; change signals require comparison against prior known state. No information is better than misleading information.
