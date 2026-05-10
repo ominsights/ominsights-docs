@@ -515,10 +515,10 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 │                                                             │
 │   Confirm returns in <3 seconds (metadata only).            │
 │   PDFs download in background (daemon threads local,        │
-│   SQS worker in production).                                │
+│   FIFO SQS + dedicated worker Lambda in production).        │
 │   Failed downloads self-heal on next refresh.               │
 │                                                             │
-│   Status: LOCKED ✓ (local), SQS deferred for prod deploy   │
+│   Status: LOCKED ✓                                          │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -643,10 +643,14 @@ CONFIRM IMPORT (synchronous, <3 seconds)
 │
 └── ASYNC (background, non-blocking)
     │
-    ├── For each order with a PDF URL:
+    ├── For each order with a PDF source:
     │   ├── Atomic claim: set pdf_status = "downloading"
     │   │   (prevents race on double-confirm)
-    │   ├── Download PDF (httpx, follow redirects, timeout)
+    │   ├── Local/dev: daemon worker thread
+    │   ├── Production: FIFO SQS message → dedicated worker Lambda
+    │   ├── Download PDF
+    │   │   Primary: provider order-md endpoint from CNR + filename
+    │   │   Fallback: trusted direct order_url if present
     │   ├── Validate: %PDF magic bytes + size limit
     │   ├── Store in project via DocumentService
     │   ├── Link document to matter (append_document_link)
@@ -655,12 +659,12 @@ CONFIRM IMPORT (synchronous, <3 seconds)
     │   ├── Trigger File Processing (parse → chunk → embed)
     │   └── Log success
     │
-    ├── If download fails (timeout, 403, 404, corrupt):
+    ├── If queue/send/download fails (timeout, 403, 404, corrupt):
     │   ├── Mark pdf_status = "unavailable" or "failed"
     │   ├── Log warning (not error — expected for some orders)
-    │   └── Next refresh will retry if URL becomes available
+    │   └── Next refresh will retry if source becomes available/stale
     │
-    └── If no URL provided by provider:
+    └── If no PDF source provided by provider:
         └── Mark pdf_status = "unavailable" immediately
 ```
 
