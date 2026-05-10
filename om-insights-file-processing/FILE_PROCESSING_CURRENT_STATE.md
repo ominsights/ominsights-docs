@@ -229,6 +229,14 @@ The embedding truth is the most dangerous drift. FP writes chunks with OpenAI 15
 
 **What happens:** CDK stack creates a `ReindexLambda` (1024MB, 15-min timeout, same worker handler) but attaches no SQS event source or EventBridge rule.
 
+### Closed 2026-05-09: Local `/process` Dropped BS Metadata
+
+**Previous behavior:** Business Service sent document `metadata` to File Processing, but the local FastAPI `ProcessRequest` did not accept `metadata` or `processing_mode`. Local worker-direct processing silently discarded matter/project/order context before contextual embedding.
+
+**Current behavior:** Local `/process` accepts the same metadata fields used by the production SQS message. The pipeline also carries safe scalar context fields such as `matter_id`, `project_id`, `document_type`, and `source_order_id` into vector metadata and processed reference metadata.
+
+**Impact:** Legal order PDFs auto-downloaded from court data stay attached to the matter context during local testing and downstream retrieval/debugging.
+
 **Impact:** The Lambda exists in AWS but is never invoked. It's presumably for manual/admin-triggered reindexing but has no wiring.
 
 **Evidence:** `file_processing_stack.py` ReindexLambda construct (no add_event_source call).
