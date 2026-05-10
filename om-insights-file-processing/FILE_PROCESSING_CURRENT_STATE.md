@@ -253,13 +253,15 @@ The embedding truth is the most dangerous drift. FP writes chunks with OpenAI 15
 
 ---
 
-### Gap 8: Worker Retry Classification Is Mostly Bypassed
+### Closed 2026-05-10: Worker Retry Classification Was Mostly Bypassed
 
-**What happens:** `WorkerService` has retry classification for typed processing exceptions, and `worker_handler.py` only returns SQS batch item failures when a result has `status="failed"` and `retryable=true`. But `DocumentProcessor.process()` catches broad exceptions internally, updates the document to `failed`, and returns `DocumentProcessingResult(status="failed")` without a `retryable` field.
+**Previous behavior:** `WorkerService` had retry classification for typed processing exceptions, and `worker_handler.py` only returned SQS batch item failures when a result had `status="failed"` and `retryable=true`. But `DocumentProcessor.process()` caught broad exceptions internally, updated the document to `failed`, and returned `DocumentProcessingResult(status="failed")` without a `retryable` field.
 
-**Impact:** Many transient pipeline failures may not be retried by SQS even though the handler has a partial-retry contract. The failure is visible in document status, but queue-level recovery is weaker than the handler shape implies.
+**Current behavior:** `WorkerService` now classifies failed pipeline results before returning to the Lambda handler. Transient failures such as provider/Mongo timeouts return `retryable=true`; deterministic content failures such as empty parser output, no chunks, or malformed embeddings return `retryable=false`.
 
-**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `worker_handler.py` batchItemFailures logic.
+**Impact:** The document status still records the failure, and the SQS partial-retry contract now receives the retry signal it needs for transient failures.
+
+**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `worker_handler.py` batchItemFailures logic, `test_worker_service_retry_contract.py`.
 
 ---
 
@@ -445,7 +447,7 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | Vertical-specific config exists but is not wired | Agents assume vertical behavior works because YAML says it exists | Legal parsing instruction is loaded from YAML but not passed into parsing | Do not add more vertical parsing promises until the parser receives per-document or per-vertical instructions |
 | Defensive limits are defined but unused | Plan and tier drift can reappear if BS and FP assumptions diverge | BS enforces plan checks before upload; FP gate only enforces vertical limits | Keep BS as user-facing quota owner; add FP tier checks only as defensive processing safeguards, not as a second product-policy source |
 | Local dev bypasses the gate by default | Gate correctness is hard to test before deployment | `/process` still calls worker directly for fast iteration; `/gate-check` now dry-runs the production gate without SQS or status mutation | Use `/gate-check` or gate tests before changing duplicate, file-size, storage, existence, or rate-limit behavior |
-| Broad exception handling hides retry classification | Failed work may not get the retry/dead-letter behavior the code shape implies | Worker service has retry branches, but `DocumentProcessor.process()` converts most exceptions to failed results | Error handling should preserve retryable vs non-retryable failure semantics through the worker boundary |
+| Broad exception handling hides retry classification | Failed work may not get the retry/dead-letter behavior the code shape implies | Closed for worker boundary: failed pipeline results are classified before Lambda batch response | Keep retry semantics visible at handler boundaries; new failure modes must be classified as retryable or non-retryable |
 | Vertical fallback defaults to `legal` | Core FP behavior leaks a domain-specific default | Closed for gate and pipeline fallback; missing vertical now resolves to `all` in gate and `default` in pipeline index fallback | Keep all future fallback behavior neutral; domain-specific behavior must come from explicit message/config |
 | Timestamp debt is copied forward | Naive datetimes spread into records and comparisons | Touched FP timestamp paths now use timezone-aware UTC; any untouched future timestamp code must keep that standard | Use timezone-aware UTC timestamps (`datetime.now(timezone.utc)`) when touching timestamp code |
 | Upload transport limit is mistaken for processing capacity | Legal users may hit BS upload limits before FP's larger file gate matters | BS route reads configured size default; UI still has a 10MB client cap; FP legal gate allows larger files | Keep UI -> BS -> FP ownership. If beta files exceed 10MB, evolve the transport to presigned S3 upload instead of exposing FP directly |
@@ -469,3 +471,4 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-07 | Recorded browser/Mongo upload and delete QA plus historical residue | Real Chrome upload proved the async state transition and UI polling need; Mongo audit found no current chunk-count drift but did find older orphan/stuck data needing an admin recovery task |
 | 2026-05-07 | Closed processing dedup, invalid embedding, provider timeout, and prod FP guardrail gaps | BS trigger dedup is now per document/action, FP fails empty/mismatched embeddings before storage, LlamaParse/OpenAI calls have explicit timeouts below Worker Lambda timeout, and prod CDK pins OpenAI/basic-text runtime guardrails |
 | 2026-05-07 | Added local-vs-production environment reference | Documents the adapter swaps, trigger split, config switches, and missing-ENVIRONMENT default so future local/prod debugging does not rely on memory |
+| 2026-05-10 | Closed worker retry classification gap | Failed pipeline results now preserve retryable/non-retryable semantics for Lambda SQS partial retry handling |

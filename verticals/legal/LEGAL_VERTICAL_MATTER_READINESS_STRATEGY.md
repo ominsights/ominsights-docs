@@ -1,8 +1,8 @@
 # Legal Vertical Matter Readiness Strategy
 
 Status: product strategy, validation thesis, and phased implementation roadmap
-Version: 2.0
-Last updated: 2026-05-07
+Version: 2.2
+Last updated: 2026-05-10
 Audience: OmInsights product, engineering, and AI agents
 Scope: Legal vertical depth across Admin Portal UI, Business Service, Context Engine, MCP tools, document processing, and third-party court-data adapters
 
@@ -263,6 +263,7 @@ Key source clusters:
 - Court data and APIs: [eCourtsIndia API docs](https://ecourtsindia.com/api/docs), [Surepass CNR Search](https://surepass.io/ecourt-cnr-search-api/), [LegalKart API](https://www.legalkart.com/api-services), [Kleopatra Courts API](https://court-api.kleopatra.io/), [LegalIntelli](https://legalintelli.in/).
 - Practice platforms and competitors: [OpenKanoon](https://www.openkanoon.com/), [CourtNetra](https://www.courtnetra.com/), [VakilDesk](https://vakildesk.cloud/), [NyayKavach](https://nyaykavach.com/), [Nowlez eCourts](https://www.nowlez.com/features/ecourts), [LegalFlow](https://legalflow.ltd/), [Vertex Legal](https://vertex.legal/), [Case Bench](https://legaldiary.in/), [LawCentral](https://lawcentral.ai/), [Vaadhan](https://vaadhan.com/), [Order.law](https://order.law/features/case-management).
 - Follow-up competitor validation: [CourtNetra](https://www.courtnetra.com/) publicly claims AI case briefs, compliance deadlines, and WhatsApp-ready updates across Indian courts; [Nowlez](https://www.nowlez.com/) publicly claims case management, real-time eCourts sync, AI legal research, AI drafting with MS Word, alerts, and collaboration; [Vertex Legal](https://vertex.legal/) publicly claims CNR-based eCourts import/sync and case management. These claims make plain hearing prep, alerts, and CNR sync insufficient as a moat.
+- May 2026 product-risk validation: the official [eCourts portal](https://ecourts.gov.in/) exposes cause lists, case status, orders/judgments, and CNR-based SMS status as public infrastructure; [LegalIntelli](https://legalintelli.in/) publicly markets WhatsApp alerts for hearing-date changes, new orders, and status updates across Indian courts. This confirms that court monitoring is commodity. OmInsights differentiation must come from reviewed obligations, proof links, coverage visibility, and matter-scoped memory.
 - Lawyer pain signals: Reddit discussions on manual eCourts tracking, daily cause lists, case status/date confusion, order upload delays, document chaos, and tool adoption friction, including [Indian lawyers overwhelmed by eCourts](https://www.reddit.com/r/Indianlaw/comments/1od0hwk/indian_lawyers_what_practice_management_software/), [daily cause-list workflow](https://www.reddit.com/r/Indianlaw/comments/1re7w61/indian_litigators_i_built_a_tool_to_manage_cause/), [eCourts CAPTCHA/portal pain](https://www.reddit.com/r/Indianlaw/comments/1qdnsz5/annoying_captchas_on_ecourts_websites/), [online status trust checklist](https://www.reddit.com/r/IndiaLaw/comments/1quv65k/my_checklist_before_i_trust_any_online_casestatus/), and [order upload uncertainty](https://www.reddit.com/r/LegalAdviceIndia/comments/1ktfsgp/how_long_after_the_hearing_should_i_wait_to_get/).
 - Official/public infrastructure signals: [eCourt India Services](https://ecourts.gov.in/index.php), eCourts Services app guides, and public commentary that eCourts data can expose case status, cause lists, orders, CNR search, hearing history, and next dates, but not usually full pleadings.
 - AI trust and verification: [Stanford/RegLab legal RAG hallucination paper](https://law.stanford.edu/wp-content/uploads/2024/05/Legal_RAG_Hallucinations.pdf), [AP on fake AI legal citations](https://apnews.com/article/777ace9cc34aa0e56398fd47a1d6b420), [AP on UK judicial warning](https://apnews.com/article/46013a78d78dc869bdfd6b42579411cb), [Lawbot Express](https://lawbotexpress.com/), [Lawsome](https://www.lawsome.ai/), [Veritect](https://veritect.ai/).
@@ -2288,6 +2289,74 @@ The plan correctly solves hallucinated confidence. But the biggest hidden liabil
 
 **Test:** If a readiness packet can show zero warnings while a linked order PDF had unreadable pages, the false-negative risk is unmitigated.
 
+### 16.5 Locked Layer 2 Product Contracts
+
+Layer 2 is the operational-memory layer. It must turn court orders and lawyer records into reviewable obligations without pretending to be official court truth or autonomous legal judgment.
+
+Locked contracts:
+
+1. Timeline source coverage is internal multi-flag state:
+   - `has_order`
+   - `has_note`
+   - `has_linked_docs`
+   A hearing can have all three. UI should show one simple primary indicator and push detail into a drawer.
+
+2. Every readiness packet must show a coverage sentence:
+
+   ```text
+   Based on 3 orders analyzed out of 15 hearings. 2 orders have no PDF.
+   ```
+
+3. Provider `purpose_of_hearing` strings are hints only. They do not create obligation candidates. If there is no order, the product prompts the lawyer to add a note.
+
+4. Hearing notes are user-authored records:
+   - `source_type=user_manual`
+   - `trust_state=user_verified`
+   They are trusted as "your note says," not "the court record says."
+
+5. Layer 2 V1 extracts obligations from linked order PDFs only. Hearing notes are context, not extraction targets, until post-beta.
+
+6. Candidate confidence is label-based and config-driven:
+   - `>=0.75`: candidate
+   - `0.60-0.75`: needs careful review
+   - `<0.60`: cannot determine
+   Numeric confidence should not be shown to lawyers.
+
+7. Obligation state is four-dimensional:
+
+   ```text
+   review_status:    unreviewed | verified | edited | dismissed | cannot_determine
+   lifecycle_status: open | in_progress | completed | superseded
+   proof_status:     no_proof | proof_linked | proof_linked_unprocessed
+   relevance:        our_side | opponent_side | both | unknown
+   ```
+
+8. Matter setup must capture the side represented by the lawyer. CE extracts `responsible_party`; BS maps it against matter `client_role` to relevance. UI groups tasks as `Your side`, `Opposite side`, and `Both/unclear`.
+
+9. Proof linking means lawyer-linked evidence, not automatic compliance. Packet copy must say `proof linked`, not `complied`, unless the lawyer marks lifecycle status as completed.
+
+10. Dismissed candidates are hidden from active views but retained and restorable.
+
+11. `cannot_determine` exists at two levels:
+    - source-level for unreadable/low-coverage documents or pages;
+    - candidate-level for ambiguous legal language.
+
+12. Beta must measure false negatives with a lightweight packet prompt:
+
+    ```text
+    Did we miss anything important?
+    ```
+
+Do not build in Layer 2 V1:
+
+- role-gated senior/junior verification workflow;
+- related-matter graph;
+- automatic supersede detection;
+- proof-content validation;
+- AI feedback loop from review notes;
+- cross-matter intelligence;
+- extraction from hearing notes.
+
 ## 17. Revision History
 
 | Date | Version | What changed | Why |
@@ -2304,3 +2373,4 @@ The plan correctly solves hallucinated confidence. But the biggest hidden liabil
 | 2026-05-04 | 1.9 | Added additional operational risks for sparse first imports, stale obligations, related CNRs, CE latency, source conflicts, provider corrections, and document-role mistakes. | Cover early-beta lifecycle and UX trust risks that are not purely AI/provider/platform failures. |
 | 2026-05-07 | 2.0 | Refreshed current truth, added future-agent business validation rules, added business/PMF/GTM risk register, and tightened decision gates around paid beta behavior. | Keep future agents focused on legal matter readiness as a must-pay repeated workflow, not generic legal AI or broad platform ambition. |
 | 2026-05-09 | 2.1 | Added Section 16.4: Three Structural Survival Risks (cold start friction, junior/senior disconnect, false negatives). Added Layer 1 hardening completion note. | These are survival conditions for the moat thesis identified through strategic review. Layer 1 Court Truth is now fully hardened with replay architecture, idempotent pipeline, async PDF downloads, auto-project binding, and timeline-document linking. |
+| 2026-05-10 | 2.2 | Locked Layer 2 product contracts for source coverage, confidence bands, orthogonal obligation state, proof semantics, relevance grouping, and beta false-negative feedback. | Prevent CE obligation extraction from becoming a noisy AI queue and keep Layer 2 focused on reviewed operational memory for Indian litigation workflows. |

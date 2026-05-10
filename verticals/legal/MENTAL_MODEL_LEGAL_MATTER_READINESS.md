@@ -2,7 +2,7 @@
 
 A techie's guide to understanding the product from the lawyer's shoes.
 
-Last updated: 2026-05-09
+Last updated: 2026-05-10
 
 ---
 
@@ -244,7 +244,7 @@ Month 0          Month 3              Month 6              Month 12
 ─────────────────────────────────────────────────────────────────────
 
 NO MOAT          NARROW MOAT          REAL MOAT            DEEP MOAT
-                                                           
+
 Anyone can        50+ reviewed         Firm-level           Institutional
 import CNR        obligations.         patterns.            memory.
 and show          10+ packets          KB playbooks.        Cross-matter
@@ -725,3 +725,276 @@ The critical contract between layers:
 - Layer 2 provides the **intelligence** (what the orders actually direct)
 - Layer 1 never claims to understand order content
 - Layer 2 never claims completeness (coverage confidence, not certainty)
+
+---
+
+## Layer 2 Deep Dive: Operational Memory (Locked Contracts)
+
+Layer 2 is not "AI extraction" by itself. Layer 2 is the loop that turns available source material into reviewed operational memory.
+
+```
+available source
+  -> AI candidate
+  -> human review
+  -> proof/status
+  -> readiness memory
+```
+
+### What Layer 2 Is
+
+Layer 2 answers:
+
+```
+What did the court or lawyer record require someone to do?
+Has our side reviewed it?
+Is it still open?
+Is proof linked?
+Can the next-hearing packet safely rely on it?
+```
+
+It does not answer:
+
+```
+What is the entire legal strategy?
+What did every hearing mean?
+Did the lawyer truly comply?
+What happened in connected CNRs?
+```
+
+### The Four Independent Obligation Dimensions
+
+Do not collapse these into one status. The clean mental model is:
+
+```
+review_status:    unreviewed | verified | edited | dismissed | cannot_determine
+lifecycle_status: open | in_progress | completed | superseded
+proof_status:     no_proof | proof_linked | proof_linked_unprocessed
+relevance:        our_side | opponent_side | both | unknown
+```
+
+Examples:
+
+```
+verified + open + no_proof + our_side
+  = real direction, still pending, no evidence linked.
+
+verified + completed + proof_linked + our_side
+  = lawyer says it is done and linked evidence exists.
+
+unreviewed + open + no_proof + opponent_side
+  = AI found possible opponent obligation, but it should not pollute our main task list.
+
+cannot_determine + open + no_proof + unknown
+  = keep visible as "needs careful review"; never hide as clean.
+```
+
+### Source Coverage Per Hearing
+
+A timeline row can have multiple source flags:
+
+```
+has_order
+has_note
+has_linked_docs
+```
+
+These are not mutually exclusive. A hearing can have an order PDF, a lawyer note, and linked documents.
+
+UI should stay simple:
+
+```
+Order icon if order exists.
+Note icon if no order but note exists.
+Blank/neutral if only provider metadata exists.
+Detailed source state lives in the drawer/detail view.
+```
+
+The readiness packet must always include a short coverage sentence:
+
+```
+Based on 3 orders analyzed out of 15 hearings. 2 orders have no PDF.
+```
+
+### What Counts As A Source
+
+Strong sources:
+
+- linked court order PDFs;
+- lawyer hearing notes;
+- lawyer-uploaded filings, receipts, affidavits, evidence, correspondence;
+- provider snapshot metadata for dates/status/order availability.
+
+Weak source:
+
+- provider `purpose_of_hearing` strings.
+
+Purpose strings are useful hints for display, but they must not create obligation candidates.
+
+```
+Good: "Purpose: Filing Reply. No order available. Add a hearing note if the court gave specific directions."
+Bad: "Obligation: File reply" created only from the purpose field.
+```
+
+### Hearing Notes
+
+Hearing notes are the lawyer's record.
+
+They are stored as:
+
+```
+source_type = user_manual
+trust_state = user_verified
+```
+
+This means:
+
+- they are trusted as "your note says";
+- they are not official court truth;
+- they can override stale provider data for readiness display;
+- they are context for CE in Layer 2 V1;
+- they are not extraction targets until Phase 2.5/post-beta.
+
+Mobile note capture should remain lightweight:
+
+```
+date: prefilled
+what happened: required free text
+next date: optional
+```
+
+No categories, no mandatory dropdowns, no guilt for adjournment-only hearings.
+
+### Extraction Trust
+
+Layer 2 V1 extracts only from linked order PDFs.
+
+Confidence is config-driven and mapped to labels:
+
+```
+>= 0.75     -> candidate
+0.60-0.75   -> needs careful review
+< 0.60      -> cannot_determine
+```
+
+Never show raw numeric confidence to lawyers.
+
+Every AI candidate must carry:
+
+- source refs;
+- confidence label;
+- source coverage;
+- extraction run ID;
+- model/prompt/tool version where safe;
+- review status;
+- lifecycle status;
+- proof status;
+- relevance.
+
+Editing an AI candidate makes the edited text canonical, while preserving the original AI text in review metadata.
+
+Dismissed candidates disappear from the main task list but remain available in a tucked-away dismissed-items/audit view and can be restored.
+
+### Source-Level Versus Candidate-Level Cannot Determine
+
+Use both:
+
+```
+source-level cannot_determine
+  = the document/page itself was unreadable, regional, scanned, or low-confidence.
+
+candidate-level cannot_determine
+  = the text was readable but the legal language was ambiguous.
+```
+
+This distinction protects against the false-negative trap. The system must say what it could not read, not only what it found.
+
+### Proof Linking
+
+Proof means lawyer-linked evidence, not automatic compliance.
+
+Proof can be:
+
+- filed pleading;
+- e-filing receipt;
+- affidavit of service;
+- payment receipt;
+- court acknowledgment;
+- screenshot;
+- any other document the lawyer chooses.
+
+Rules:
+
+- one document can prove multiple obligations;
+- one obligation can need multiple proof documents;
+- File Processing completion is not required to link proof;
+- packet copy says `proof linked`, not `complied`, unless the lawyer marks lifecycle status as completed.
+
+### Relevance
+
+Matter setup must capture who the lawyer represents:
+
+```
+petitioner | respondent | appellant | accused | complainant | other
+```
+
+CE extracts responsible party as text. BS maps it to:
+
+```
+our_side | opponent_side | both | unknown
+```
+
+UI grouping:
+
+```
+Your side
+Opposite side
+Both / unclear
+```
+
+Opponent obligations are useful context, but they must not flood the main task list.
+
+### Layer 2 V1 Scope
+
+Build:
+
+- extraction from linked order PDFs;
+- source refs, confidence labels, coverage, relevance;
+- review: verify, edit, dismiss, cannot determine;
+- proof linking;
+- packet coverage line;
+- acceptance/edit/dismiss/cannot-determine metrics;
+- beta feedback: "Did we miss anything important?"
+
+Do not build yet:
+
+- role-gated senior/junior workflows;
+- related matter graph;
+- auto-supersede;
+- proof validation;
+- AI learning from review notes;
+- cross-matter intelligence;
+- extraction from hearing notes.
+
+### Layer 2 To Layer 3 Handoff
+
+Layer 2 hands Layer 3 a reviewed working memory:
+
+```
+reviewed obligations
+open/superseded/completed lifecycle
+proof links
+source coverage
+unreviewed/cannot-determine warnings
+our-side versus opponent-side grouping
+```
+
+Layer 3 can then produce a readiness packet without pretending completeness:
+
+```
+Based on 3 orders analyzed out of 15 hearings.
+2 orders have no PDF.
+Latest hearing has no order or note.
+Reply filing: proof linked.
+Deposit direction: no proof linked.
+1 item needs careful review.
+```
