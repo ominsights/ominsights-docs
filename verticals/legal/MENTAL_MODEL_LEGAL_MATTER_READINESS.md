@@ -562,6 +562,37 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Provider Payload Strategy
+
+Layer 1 must not be built around one CNR, one state, one court, or one provider spelling.
+
+Provider fields are treated as **families of aliases**, not a single schema:
+
+```
+Court status:
+  Prefer caseStatus / case_status / statusOfCase / stageOfCase.
+  Treat generic status as transport/provider status unless no court-specific field exists.
+  Disposal fields and decision dates can prove disposed state even when status text is weak.
+
+Timeline:
+  Merge rich business-on-date rows with compact hearing-history rows.
+  businessOnDate = what happened on that hearing date.
+  hearingDate    = next date given from that hearing.
+  purpose        = court/cause-list shorthand, useful but not authoritative.
+  business text  = richest clerk/proceeding note when available.
+
+Orders:
+  Merge interim orders, judgment/final orders, order details, and file records.
+  Prefer stable order identity, date, filename, and stored document id over expiring URLs.
+
+Matter context:
+  Preserve high-value metadata when present:
+  case type statute text, district/state, judge(s), advocates, disposal type,
+  contested status, hearing count, order count, IA/process/FIR/subordinate-court fields.
+```
+
+The normalized payload is a **loss-minimizing working copy**, not blind trust in provider JSON. Raw snapshots stay available for replay while normalized fields stay stable for UI, CE prompts, readiness packets, and tests.
+
 ### The Order PDF Reality
 
 ```
@@ -601,7 +632,7 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 CONFIRM IMPORT (synchronous, <3 seconds)
 │
 ├── 1. Validate snapshot exists and not expired
-├── 2. Check for duplicate CNR
+├── 2. Check for duplicate active CNR
 ├── 3. Create matter record
 ├── 4. Auto-create project ("{title} — {CNR}")
 ├── 5. Store linked_project_id on matter
@@ -642,9 +673,10 @@ MANUAL "CHECK FOR UPDATES" (lawyer clicks button)
 ├── Diff fresh data against stored matter state
 ├── For new/changed data:
 │   ├── New hearing → append timeline row
+│   ├── Richer hearing business text → enrich existing row, no duplicate
 │   ├── New order metadata → append to ledger
 │   ├── Next date changed → update matter + change signal
-│   ├── Status changed → update matter + change signal
+│   ├── Court status changed → update matter + change signal
 │   └── Previously unavailable PDF now has URL → download it
 │
 ├── Show: "Last checked: just now. 2 changes found."
@@ -664,7 +696,9 @@ MANUAL "CHECK FOR UPDATES" (lawyer clicks button)
 ✅ Provider schema changes (raw snapshot preserved, replay later)
 ✅ File Processing not running (doc stored, processing stays "pending")
 ✅ Multiple orders on same date (match by order_id, fallback to date+index)
-✅ Matter deletion (soft-delete, project follows existing cleanup pattern)
+✅ Rich business text appears later or adapter improves (refresh enriches row)
+✅ Provider returns sparse data (do not delete old history from one sparse response)
+✅ Matter deletion (hard-delete matter data + project; 60-day CNR tombstone only)
 ```
 
 ### What Layer 1 Hands Off to Layer 2
