@@ -55,7 +55,7 @@ This document does not:
 |--------|-------------|-------------------|----------|
 | `uploaded` | Business Service | File bytes stored (S3 or local), document metadata record exists in MongoDB, processing not yet started | `api/v1/user/routes.py` upload_document() |
 | `processing` | FP Gate (prod only) | In prod: Router gate accepted the message, validated no duplicates/limits/rate, and marked document before forwarding to worker queue. In local dev, this status is normally not set because the worker is called directly; documents move from `uploaded` to `completed` or `failed`. | `gate.py` _mark_processing(), `app.py` (local bypass) |
-| `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB vector-store write succeeded, reference files written to S3/local processed storage, status updated. Secondary vector stores may fail non-fatally. | `pipeline.py` process(), _write_to_vector_stores() |
+| `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB chunks published into tenant query scope, reference files written to S3/local processed storage, status updated. Secondary vector stores may fail non-fatally. | `pipeline.py` process(), _write_to_vector_stores(), _publish_vector_stores() |
 | `completed` (knowledge_base mode) | FP Worker pipeline | Parsed and reference files written to S3. Zero chunks by design — KB mode only needs extracted text, not vector chunks. | `pipeline.py` process(), knowledge_base branch |
 | `failed` | FP Worker pipeline | Pipeline threw an exception, error message recorded in `processing_error` field, document is not usable for retrieval. | `pipeline.py` _fail(), outer except block |
 
@@ -88,7 +88,7 @@ Router Lambda (256MB, 30s timeout, concurrency 10)
   → forwards to Worker SQS FIFO queue (MessageGroupId=business_id)
       │
       ▼
-Worker Lambda (1024MB, 5min timeout, concurrency 5)
+Worker Lambda (1024MB, 15min timeout, concurrency 5)
   → parses SQS record
   → validates message format (Pydantic)
   → builds DocumentProcessingContext
@@ -153,8 +153,10 @@ All steps are in `pipeline.py` `DocumentProcessor.process()`:
 | Embedding provider | `embedding.provider: openai`; `embedding.model: text-embedding-3-small` | Local/default uses OpenAI for test-data development. Prod-entry CDK/SSM pins Bedrock Titan before the first real corpus. | `document_worker_config.yaml`, `worker_container.py` _create_embedder(), `file_processing_stack.py`, `secrets_stack.py` |
 | Embedding dimensions | `embedding.dimensions: 1536` | Local/default OpenAI uses 1536 dimensions. Prod-entry Bedrock uses 1024 dimensions and the Atlas `vector_index` must match. | `document_worker_config.yaml`, `worker_container.py`, `file_processing_stack.py`, `secrets_stack.py` |
 | Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `openai_embedder.py`, `worker_container.py` |
+| Embedding batch size | `embedding.max_batch_size: 128` | OpenAI local/default requests are split into provider-sized batches. Live near-10MB TXT testing hit OpenAI's request token cap before batching; batching preserves order and avoids one giant embedding request. | `document_worker_config.yaml`, `openai_embedder.py`, `worker_container.py`, `test_openai_embedder.py` |
 | Parser provider | `parser.provider: auto`; `guardrails.allowed_parser_providers` empty by default | Local/dev auto mode preserves current behavior: use LlamaParse when credentials exist, otherwise BasicText. Prod CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` so real legal docs do not leave AWS because a LlamaParse secret exists. | `document_worker_config.yaml`, `worker_container.py` _select_parser(), validate_worker_configuration(), `file_processing_stack.py` common_env |
-| LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 300s Worker Lambda timeout. | `document_worker_config.yaml`, `llamaparse_parser.py` |
+| LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 900s Worker Lambda timeout. | `document_worker_config.yaml`, `llamaparse_parser.py` |
+| Mongo chunk insert batch size | `mongodb.chunk_insert_batch_size: 100` | MongoDB chunk inserts are batched and staged outside tenant query scope, then published only after reference artifacts are durable. | `document_worker_config.yaml`, `mongodb_store.py`, `pipeline.py` |
 | Embedding guardrail | Required provider/model/dimensions empty by YAML default | Prod-entry CDK/SSM now sets `REQUIRED_EMBEDDING_PROVIDER=bedrock`, `REQUIRED_EMBEDDING_MODEL=amazon.titan-embed-text-v2:0`, and `REQUIRED_EMBEDDING_DIMENSIONS=1024` so the first real corpus starts on the final provider contract. Local/default YAML remains OpenAI for test-data development. | `document_worker_config.yaml`, `worker_container.py` validate_worker_configuration(), `file_processing_stack.py` common_env |
 | S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. MongoDBVectorStore is the only active store locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `worker_container.py` _create_vector_stores(), `s3_vectors_store.py` enabled flag |
 | Vertical parsing instruction | Defined in `verticals_config.yaml` (legal has detailed instruction) | **Never injected.** Parser is constructed once at container cold start from global `llamaparse.*` config. Pipeline never reads `vertical_config.parsing.parsing_instruction` and passes it to the parser. | `worker_container.py` llamaparse_parser provider, `vertical_loader.py` _build_parsing() |
@@ -178,6 +180,18 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 **Impact:** Default-mode `completed` now means the authoritative MongoDB chunk write succeeded and FP did not store empty/mismatched embedding vectors. It still does not prove MCP query-time embedding/model alignment, cache freshness, or delete cleanup.
 
 **Evidence:** `pipeline.py` _write_to_vector_stores(), _validate_embeddings(); `file_processor/tests/test_pipeline_vector_store_contract.py`.
+
+---
+
+### Closed 2026-05-12: Partial Chunk Visibility Before `completed`
+
+**Previous behavior:** For large documents, MongoDB chunks were inserted directly under the real `business_id` before reference artifacts were written and before document status was set to `completed`. MCP searches by `business_id`, so a query during processing could retrieve partial chunks from a document that was still `uploaded` or later failed.
+
+**Current behavior:** MongoDBVectorStore stages chunks with `business_id="__indexing__:{business_id}"`, `target_business_id={business_id}`, and `searchable=false`. After reference artifacts are written and the document still exists, FP publishes chunks by moving them to the real `business_id`, setting `searchable=true`, and then marking the document `completed`. Primary publish failure or publish-count mismatch is fatal and rolls back staged chunks.
+
+**Impact:** Default-mode `completed` means the primary chunks have been published into the authoritative tenant scope. In-flight chunks are not visible to MCP's tenant-scoped retrieval path.
+
+**Evidence:** `mongodb_store.py` `store_vectors()` / `publish_vectors()`; `pipeline.py` `_publish_vector_stores()`; `test_mongodb_vector_store.py`; live medium upload QA on 2026-05-12 processed 434 chunks with zero tenant-visible chunks before completion and zero staged chunks after completion; live large upload QA processed 2447 chunks and deleted cleanly.
 
 ---
 
@@ -293,7 +307,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Previous behavior:** Delete cleanup removed metadata, raw files, processed artifacts, and chunks on the normal path. However, if raw S3 purge, processed artifact purge, or chunk cleanup failed, BS could still delete metadata and leave confidential artifacts or searchable orphan chunks behind. Separately, if FP wrote chunks and then failed while writing reference artifacts, the document could be marked `failed` while its chunks remained searchable.
 
-**Current behavior:** BS user delete now fails closed if raw storage purge, processed artifact purge, or `document_chunks` cleanup fails, preserving metadata so the delete can be retried instead of hiding confidential evidence. FP tracks vector/reference writes during processing and rolls back chunks/reference files before marking a document failed when deletion races or generic pre-completion failures happen after writes.
+**Current behavior:** BS user delete now fails closed if raw storage purge, processed artifact purge, or `document_chunks` cleanup fails, preserving metadata so the delete can be retried instead of hiding confidential evidence. Chunk cleanup matches both published chunks (`business_id`) and FP staged chunks (`target_business_id`) so a worker crash between stage and publish does not leave undeleted staged residue. FP tracks vector/reference writes during processing and rolls back chunks/reference files before marking a document failed when deletion races or generic pre-completion failures happen after writes.
 
 **Residual risk:** This is an application-level race defense, not a distributed transaction across documents/chunks/S3. Periodic orphan cleanup is still useful for historical residue and rare failure windows.
 
@@ -310,6 +324,18 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 **Phase guidance:** Treat `chunks.jsonl` as disaster recovery only, not a retrieval store. It must be deleted with the document and remains valid only under the same embedding contract.
 
 **Evidence:** `pipeline.py` `_write_reference_to_s3()`, `_chunks_jsonl()`; `test_pipeline_vector_store_contract.py`; BS processed-prefix delete covers `chunks.jsonl`.
+
+---
+
+### Closed 2026-05-12: Empty Upload Could Stay `uploaded`
+
+**Previous behavior:** BS accepted a zero-byte TXT upload and created document metadata. FP's SQS/local message model rejects `file_size=0`, so the local worker returned a validation failure without the pipeline marking the document `failed`. The document stayed in `uploaded`.
+
+**Current behavior:** BS rejects zero-byte uploads and whitespace-only TXT uploads with `EMPTY_FILE` before storage, metadata creation, trigger, or usage recording.
+
+**Impact:** Empty uploads cannot create zombie document metadata locally or in production.
+
+**Evidence:** `api/v1/user/routes.py` upload boundary check; `test_user_document_upload_route.py`; live E2E QA on 2026-05-12.
 
 ---
 
@@ -545,3 +571,4 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-12 | Added FP playbook pointer and prod-entry gap records | `.ai-playbooks/fp-playbook.md` is now the operating law; `.doc`, in-flight delete, chunk DR artifact, format-scan, and S3 versioned-delete decisions are recorded as phase-gated gaps. |
 | 2026-05-12 | Recorded code-level prod-readiness closures | `.doc` rejection, in-flight delete defense, `chunks.jsonl`, S3 version purge, parser/embedding guardrails, MCP mismatch guard, and per-step duration logs are now live implementation truth; broader format support, scan/quarantine, lifecycle policy, and scheduled canary cadence remain deliberate deferrals. |
 | 2026-05-12 | Closed failure rollback and Bedrock-first prod-entry drift | FP rolls back vector/reference artifacts on generic pre-completion failure, BS delete fails closed if chunk cleanup fails, and prod-entry SSM/CDK now aligns to Bedrock Titan 1024d before first real data. |
+| 2026-05-12 | Recorded live E2E production-readiness fixes | Live local BS/FP/Mongo validation found and closed OpenAI request batching, partial chunk visibility before Ready, primary publish-count enforcement, staged-chunk delete cleanup, empty-upload zombie state, local multipart logging, and Makefile CDK Python drift. |
