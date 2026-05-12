@@ -4,6 +4,8 @@ Status: current implementation contract
 Last updated: 2026-05-12
 Owner: Business Service Legal vertical
 
+Current state: Layer 2 linked-order obligation extraction and Readiness Augmentation V1 are implemented locally behind BS validation. The active configured MCP tool catalog has been reseeded from `om-insights-mcp-servers/.env` and the local MCP cache was invalidated. Any separately serving MCP runtime still needs cache/process refresh and browser QA before release.
+
 ## 1. Boundary
 
 CE and MCP are candidate producers. They do not write matter state, timeline rows, obligations, readiness packet sections, proof links, or review state directly.
@@ -88,6 +90,26 @@ Layer 2 V1 must capture who the lawyer represents on the matter before relevance
 
 Proof linking is lawyer-linked evidence, not compliance certification. Packet copy says `proof linked`, not `complied`, unless `lifecycle_status=completed`.
 
+Obligation Intelligence V1 adds advisory judgment fields to the same extraction call:
+
+```text
+lawyer_action
+obligation_kind
+relevance
+urgency_reason
+non_compliance_risk
+appears_repeated
+likely_already_addressed
+is_obligation
+```
+
+Rules:
+
+- `lawyer_action` is the short task headline for review cards. Cap it at 80 characters, trim at a word boundary, and keep original court wording in `description`.
+- LLM-provided relevance is advisory. Business Service remains authoritative by mapping `responsible_party` against matter `client_role`.
+- `is_obligation=false` and pure disposition facts are rejected; mixed disposition/direction candidates are downgraded for careful review.
+- `likely_already_addressed=true` is not auto-hidden. It downgrades the candidate so the lawyer can decide without duplicate noise becoming trusted fact.
+
 ## 3.3 CE Extraction Prompt Guidance (For Implementation)
 
 Indian court orders have a predictable structure that CE prompts must exploit:
@@ -100,6 +122,8 @@ Indian court orders have a predictable structure that CE prompts must exploit:
 6. **Indian legal prose mixes English with Hindi/regional terms:** "vakalatnama", "affidavit-in-reply", "written statement", "rejoinder", "surrejoinder" are standard terms, not noise.
 7. **Date formats vary:** "within 2 weeks", "by 15.03.2025", "on the next date", "within one month from today" — CE must normalize relative dates against the order date.
 8. **"Peremptory" / "last opportunity" / "positively" signal urgency:** These indicate the court is serious and non-compliance may have consequences. Mark these as high-priority candidates.
+9. **Use matter context for judgment, not authority:** Capped timeline descriptions, existing obligations, order sequence, and party-role guidance help the model identify repeated directions, urgency, likely duplicates, and whose side must act. Business Service still validates every candidate before persistence.
+10. **Disposition is not obligation:** "Appeal dismissed for default without costs" is a lifecycle fact unless the order also directs a party to do something. The prompt must mark pure dispositions as non-obligations, and the validator must reject them.
 
 ## 3.2 Layer 2 Source Coverage Contract
 
@@ -197,6 +221,8 @@ Reject:
 - Source document IDs not linked to the matter.
 - Unparseable dates.
 - Content that claims a verified/lawyer-approved state.
+- Explicit `is_obligation=false`.
+- Pure disposition facts without an actionable party direction.
 
 Downgrade:
 
@@ -204,6 +230,8 @@ Downgrade:
 - Missing source refs.
 - Low/cannot-determine confidence.
 - Model uncertainty language such as "possibly", "unclear", or "cannot determine".
+- Mixed disposition/direction text.
+- `likely_already_addressed=true`.
 
 Accept:
 
@@ -218,7 +246,7 @@ The validator must never silently drop content. Every non-accepted candidate has
 
 `LegalService.get_matter_document_scope(business_id, matter_id)` returns the exact `linked_document_ids` for a matter.
 
-Phase 3 CE/MCP Legal augmentation must use only that list for matter-scoped retrieval. Same-business documents linked to other matters are out of scope for the operation.
+CE/MCP Legal extraction and readiness augmentation must use only that list for matter-scoped retrieval. Same-business documents linked to other matters are out of scope for the operation.
 
 Current Legal Phase 2 behavior:
 
@@ -275,12 +303,15 @@ Current deterministic packets set:
 
 If CE is unavailable or fails in Phase 3, `prepare_readiness_packet_with_ai(..., ce_available=False)` returns deterministic content with `degradation_level = "full"` and an AI-unavailable reason.
 
-Expected Phase 3 behavior:
+Current Readiness Augmentation V1 behavior:
 
-- CE timeout: deterministic packet plus full or partial degradation.
-- CE partial response: persist only candidates that pass validation and mark degraded sections.
-- CE error: no matter mutation, deterministic fallback.
-- CE returns zero candidates: run completes honestly with zero candidates and no fake AI section.
+- Deterministic packet generation remains first and useful without CE/MCP.
+- AI augmentation is a separate structured extraction path using `legal_readiness_augmentation`.
+- The AI scope is limited to `last_order_summary`, `next_hearing_preparation`, and `missing_untrusted_inputs`.
+- Business Service validates and merges AI sections only after source/trust checks.
+- CE timeout/error returns deterministic packet plus explicit degradation.
+- CE partial response persists only sections that pass validation and marks degraded sections.
+- CE returns zero usable sections honestly; no fake AI section is generated.
 
 ## 9. CE/MCP Integration Status
 
@@ -294,6 +325,9 @@ Implemented for the Legal Phase 2 golden path on 2026-05-12:
 6. Release activation requires seeding the target `mcp-server.tools` collection and invalidating or restarting the running MCP tool cache before browser QA.
 7. Extraction source coverage includes `coverage_estimate` where CE/MCP can determine analyzable source coverage; BS preserves it on runs/candidates and UI copy must never imply complete extraction.
 8. Dismissed AI candidates stay out of the active obligation ledger but remain retrievable/restorable through the audit/dismissed-items path.
+9. Obligation Intelligence V1 is active on the same call: capped timeline descriptions and party-role guidance are included in the query; MCP may return advisory judgment fields; Business Service persists only validated fields with provenance.
+10. `lawyer_action` is capped consistently at 80 characters with word-boundary trimming, and original court wording remains available for verification.
+11. Configured MCP seed activation has been run from `om-insights-mcp-servers/.env` against the active `mcp-server` database; local MCP cache invalidation succeeded. Separate deployed MCP runtimes still need cache/process refresh before target browser QA.
 
 Remaining production-scale prerequisites:
 
@@ -324,3 +358,4 @@ Additional Legal Phase 2 golden-path verification on 2026-05-12:
 - Browser QA on matter `APGU000054682016` proved linked order PDF extraction, AI candidate review, exact replay on repeated extraction, no duplicate candidate growth, and transition from pending review to confirmed obligation.
 - Local MCP seed activation was verified for `legal_order_obligation_extraction`, including running `scripts.seed_tools` against `mcp-server` and invalidating the running tool cache.
 - Phase 2 plan cleanup verified that dismissed candidates are restorable, the readiness UI surfaces the beta "Did we miss anything important?" prompt, and `coverage_estimate` is present in the active MCP output schema.
+- Obligation Intelligence V1 focused verification: BS legal import/extraction tests -> 59 passed; MCP legal order tool contract tests -> 2 passed; configured MCP seed and local cache invalidation reran after the `lawyer_action` 80-character schema alignment.

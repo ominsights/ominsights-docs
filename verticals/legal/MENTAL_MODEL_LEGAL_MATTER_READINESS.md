@@ -743,7 +743,7 @@ Project with all documents
 
 ## Layer 1 → Layer 2 Transition Readiness
 
-Layer 1 is **complete for beta**. The handoff to Layer 2 is clean:
+Layer 1 is **complete for beta** and Layer 2's narrow golden path is now built locally. The handoff remains the core product model:
 
 ```
 LAYER 1 (DONE):
@@ -752,10 +752,11 @@ LAYER 1 (DONE):
    Here are metadata-level obligation candidates.
    The matter has a project with all documents searchable."
 
-LAYER 2 (NEXT):
-  "I'll read those chunks with CE, extract actual court directions,
-   create source-linked obligation candidates with confidence scores
-   and coverage estimates, and let the lawyer review them."
+LAYER 2 (BUILT GOLDEN PATH):
+  "I'll read those chunks with CE/MCP, extract actual court directions,
+   create source-linked obligation candidates with confidence labels,
+   coverage estimates, short lawyer-action headlines, and let the lawyer
+   review them."
 ```
 
 The critical contract between layers:
@@ -763,6 +764,7 @@ The critical contract between layers:
 - Layer 2 provides the **intelligence** (what the orders actually direct)
 - Layer 1 never claims to understand order content
 - Layer 2 never claims completeness (coverage confidence, not certainty)
+- Business Service remains the gate: CE/MCP produce candidates, BS validates, and the lawyer confirms/edits/dismisses before a candidate becomes trusted memory
 
 ---
 
@@ -927,6 +929,9 @@ Every AI candidate must carry:
 - lifecycle status;
 - proof status;
 - relevance.
+- original court wording as `description`;
+- short task phrasing as `lawyer_action` when available;
+- advisory urgency/repetition/cost/opponent-side signals when supported by the source.
 
 Editing an AI candidate makes the edited text canonical, while preserving the original AI text in review metadata.
 
@@ -991,9 +996,18 @@ Both / unclear
 
 Opponent obligations are useful context, but they must not flood the main task list.
 
+The card headline should be the lawyer's action, not raw court prose:
+
+```
+Good headline: File written statement by 15 June 2026
+Court wording: Respondent is hereby directed to file the written statement...
+```
+
+If the model emits a pure disposition fact, such as "Appeal dismissed for default without costs", it is not an obligation unless the order also directs a party to act. The validator rejects pure disposition facts and downgrades mixed disposition/direction text.
+
 ### Layer 2 V1 Scope
 
-Build:
+Built locally:
 
 - extraction from linked order PDFs;
 - source refs, confidence labels, coverage, relevance;
@@ -1001,7 +1015,10 @@ Build:
 - proof linking;
 - packet coverage line;
 - acceptance/edit/dismiss/cannot-determine metrics;
-- beta feedback: "Did we miss anything important?"
+- beta feedback: "Did we miss anything important?";
+- capped timeline context and party-role guidance in the extraction query;
+- optional advisory judgment fields: lawyer action, obligation kind, urgency/risk, repetition, likely already addressed, and non-obligation flag;
+- configured MCP seed/catalog activation from `.env` plus local MCP cache invalidation.
 
 Do not build yet:
 
