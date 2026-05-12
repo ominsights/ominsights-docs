@@ -87,4 +87,3 @@ Result: passed. Existing SCSS budget warnings remain for Legal detail, Business 
 ## Final Verdict
 
 The 422 import-confirm failure is fixed. The CNR import, confirm, provider order PDF download, File Processing ingestion, and delete/reimport dedupe path were verified through the browser with real local services. The remaining improvement is UX polling for background PDF status so users do not need to reload after File Processing completes.
-

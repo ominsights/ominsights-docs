@@ -1,7 +1,7 @@
 # QA Work 20: Pre-Release Principal Review
 
-Date: 2026-05-11  
-Owner: Codex  
+Date: 2026-05-11
+Owner: Codex
 Scope: Business Service, Admin Portal UI, Legal vertical, Business Mode boundary, Legal order PDF ingestion, AWS/PoA alignment, and launch hardening docs.
 
 ## Verdict
