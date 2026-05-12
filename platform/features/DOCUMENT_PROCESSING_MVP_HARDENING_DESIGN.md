@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | P1 implemented; P2 delete/local-gate/DLQ visibility partially implemented; future items remain design guidance |
-| Last updated | 2026-05-07 |
+| Last updated | 2026-05-12 |
 | Audience | Engineers, AI agents, maintainers implementing Document Processing hardening |
 | Source requirements | `ominsights-docs/platform/features/DOCUMENT_PROCESSING_END_TO_END_REQUIREMENTS.md` |
 | FP current-state reference | `ominsights-docs/om-insights-file-processing/FILE_PROCESSING_CURRENT_STATE.md` |
@@ -33,7 +33,7 @@ The core MVP promise remains:
 |-------|-------|
 | P1 | Fix false `completed`, align embedding config truth, prevent post-upload trigger zombie documents |
 | P2 | Add delete cleanup, upload-to-search canary, local gate confidence, DLQ/stuck-processing visibility |
-| Future-gated | Presigned upload, reindex trigger, richer status lifecycle, S3 Vectors primary migration, worker queue sharding |
+| Future-gated | Presigned upload, reindex trigger, richer status lifecycle, S3 Vectors primary migration, worker queue sharding, format expansion, contextual retrieval v2 |
 
 ### Non-Goals
 
@@ -496,6 +496,22 @@ These are recognized design needs, but not part of P1/P2 unless product or scale
 | S3 Vectors primary | Retrieval cost/scale demands migration | Promote S3 Vectors to authoritative store only after MCP reads it and canary proves parity |
 | Worker queue sharding | Same-business bulk uploads become bottleneck | Partition FIFO group by measured key such as `business_id/project_id` |
 | Vertical parser/chunker wiring | Second vertical requires different parsing/chunking behavior | Read vertical config at runtime; avoid `if vertical == "legal"` branches |
+| `.doc` support truth | Before real legal prod users | Either reject `.doc` at UI/BS or route to a parser that supports legacy Word files |
+| In-flight delete defense | Before first real legal production documents | Worker checks the document still exists for the expected business before writing chunks/status |
+| S3 versioned-delete semantics | Before first real legal production documents | Decide immediate version purge, lifecycle expiry, or audit retention for raw/processed artifacts |
+| `chunks.jsonl` DR artifact | Before real-prod scale if fast Mongo restore is required | Write chunk text/provenance/optional embeddings to processed storage; delete with document |
+| Images/PPTX/XLSX support | Beta evidence shows users need those formats | Add scan/quarantine and parser support first; images likely come before PPTX/XLSX |
+| Contextual retrieval v2 | Retrieval eval shows context misses | Add generated context for embedding only; return original source text for legal citations |
+
+### 7.1 Current Stop Rule
+
+Do not implement the future-gated items during normal product work unless their trigger is true. The current lean decision is:
+
+```text
+Plan carefully before first real data; do not build future sophistication before evidence.
+```
+
+This prevents both expensive rework and pre-beta over-engineering.
 
 ## 8. Data and Contract Changes
 
@@ -627,3 +643,4 @@ Recommended default answers for MVP:
 | 2026-05-06 | Added P1 post-review corrections | Worker validation is provider-aware and gate fallback is neutralized after implementation review |
 | 2026-05-06 | Marked implemented P2 confidence/safety items | Delete cleanup, local gate dry-run, initial DLQ alarms/dashboard, provider metadata, and vector-index parameterization are now implemented; canary, stuck-processing recovery, and orphan audit remain |
 | 2026-05-07 | Added P1-D post-review hardening slice | Captures document-action dedup, invalid embedding validation, parser/embedding timeouts, and active prod provider/parser guardrail wiring |
+| 2026-05-12 | Added future-gated prod-entry and quality items | Records `.doc`, in-flight delete, S3 versioned-delete, `chunks.jsonl`, format expansion, and contextual retrieval v2 as gated work, not current implementation scope |

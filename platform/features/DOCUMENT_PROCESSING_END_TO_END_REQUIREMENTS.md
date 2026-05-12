@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|-------|
 | Status | Current implementation source of truth plus verified gaps |
-| Last verified | 2026-05-06 |
+| Last verified | 2026-05-12 |
 | Audience | Product, engineering, AI agents, future maintainers |
 | Feature owner | Cross-service: UI, Business Service, File Processing, MCP, Context Engine |
-| Primary runtime truth | Live code as of 2026-05-06 |
+| Primary runtime truth | Live code as of 2026-05-12 |
 | Related FP deep dive | `ominsights-docs/om-insights-file-processing/FILE_PROCESSING_CURRENT_STATE.md` |
 
 ## 1. Purpose
@@ -127,6 +127,7 @@ Important current detail:
 - The upload modal posts directly with `HttpClient` to `${environment.apiUrl}/businesses/me/documents`.
 - `BusinessService.uploadDocument()` also exists, but the modal currently uses its own HTTP call.
 - The UI hardcodes the same 10MB limit that BS enforces.
+- Legacy `.doc` is currently accepted, but the secure production `basic_text` parser path is DOCX/PDF/TXT-oriented. Treat `.doc` as a support gap until the acceptance/parser contract is changed.
 - Browser QA on 2026-05-07 verified the real local transaction has an async window where MongoDB shows `uploaded` before FP completes. The modal therefore treats HTTP 201 as "stored and processing started," not as retrieval readiness.
 
 ### 4.3 Document List Status Display
@@ -778,6 +779,9 @@ Requirement:
 | MCP query embedding failure | Skips vector search and falls back | Lower retrieval quality |
 | MCP vector index failure | Falls back to text/lexical/overview | Search may still return results |
 | Delete document | Best-effort deletes raw storage, processed artifacts, chunks, metadata, and CE cache | User delete no longer leaves retrievable chunks on the current path; cleanup failures are logged for audit |
+| Delete during active processing | Normal delete cleanup cannot cancel an already-running Worker | Before real legal prod data, FP needs write-time existence/ownership defense so a deleted doc cannot become searchable |
+| Accepted legacy `.doc` upload | BS/UI accept `.doc`; BasicTextParser routes it as DOCX | Before real legal prod users, reject `.doc` or parse it through a capable provider |
+| Broader Office/image formats | Not accepted today | Do not add images/PPTX/XLSX/CSV without scan/quarantine and parser decision |
 | Historical orphan chunks | Existing chunks can predate current delete cleanup behavior | Requires admin cleanup/audit job; do not infer current delete path is broken without checking timestamps |
 
 ## 15. Observability
@@ -849,6 +853,12 @@ Needed production signals:
 | DP-R22 | Bulk processing order/concurrency must stay explicit | Implemented as conservative MVP | Worker FIFO uses `MessageGroupId=business_id`; same-business bulk uploads may process sequentially |
 | DP-R23 | Local upload storage must be shared by BS and FP without using production S3 | Implemented | `start_all.sh` defaults `FILE_STORAGE_TYPE=local` and `LOCAL_UPLOAD_DIR` to an absolute Business Service upload directory consumed by both services |
 | DP-R24 | Same filename/size re-uploads must not be deduped away | Implemented | BS processing trigger now uses `{document_id}:{action}` as `idempotency_key`; `test_document_processing_trigger.py` covers same-name/same-size distinct documents |
+| DP-R25 | Accepted file formats must match secure production parser capability | Prod-entry gate | `.doc` is currently accepted but BasicTextParser is DOCX-oriented; fix by rejection or capable parser before real legal prod users |
+| DP-R26 | Deleted documents must not become searchable after in-flight worker completion | Prod-entry gate | Normal delete cleanup is implemented; Worker write-time existence/ownership defense is still needed before real legal prod data |
+| DP-R27 | Chunk-level DR artifact must be decided before real-prod scale | Prod-entry decision | No `chunks.jsonl` today; raw file, `extracted.md`, and `metadata.json` exist |
+| DP-R28 | Format expansion must include a malware/quarantine decision | Future-gated before images/Office expansion | Current formats are limited; no scan/quarantine step exists |
+| DP-R29 | Legal source text must remain canonical when using contextual retrieval | Future-gated quality rule | Current pipeline uses metadata headers for embedding only; future contextual retrieval must return original chunk text to users |
+| DP-R30 | Delete semantics must account for S3 bucket versioning | Prod-entry gate | Shared storage stack creates a versioned documents bucket; ordinary deletes may leave noncurrent raw/processed object versions |
 
 ## 18. Debugging Guide
 
@@ -972,6 +982,21 @@ Presigned upload must preserve the same boundary:
 | Per-vertical parser classes | Would violate shell/depth unless a config-driven parser strategy is insufficient |
 | Worker queue sharding beyond `business_id` | Only needed if same-business bulk uploads become a measured bottleneck |
 | Reindex trigger | Needed before embedding/provider migration, not needed for the current OpenAI/MongoDB happy path |
+| Image/PPTX/XLSX support | Build only after user evidence and scan/parser decisions. Images likely come first for scanned legal docs. |
+| Contextual retrieval v2 | Quality improvement after retrieval eval evidence; do not replace original legal text with generated summaries. |
+
+### First-Real-Document Prod Gates
+
+These are not "build now" tasks. They are gates before real legal production data:
+
+| Gate | Why |
+|------|-----|
+| Resolve `.doc` support truth | Avoid accepting files the secure prod parser cannot parse reliably |
+| Add in-flight delete write-time defense | Deleted legal docs must not reappear as searchable chunks |
+| Decide `chunks.jsonl` restore artifact | Avoid expensive Mongo chunk rebuild if fast restore matters |
+| Keep hosted parser disabled unless approved | Legal data boundary matters more than parser convenience |
+| Decide scan/quarantine before broader formats | Office/image expansion changes the threat model |
+| Decide S3 versioned-delete/retention behavior | Legal deletion and storage cost depend on noncurrent object handling |
 
 ## 20. File Ownership Map
 
@@ -1018,3 +1043,4 @@ Presigned upload must preserve the same boundary:
 | 2026-05-07 | Recorded historical Mongo cleanup residue | Manual Mongo audit found older orphan chunks and one stale `processing` document; current delete path is fixed, but an admin cleanup/recovery task is still needed for old data |
 | 2026-05-07 | Closed processing dedup, invalid embedding, provider timeout, and prod FP guardrail gaps | BS trigger dedup is per document/action, FP fails invalid embeddings before storage, LlamaParse/OpenAI embedding calls have explicit timeouts, and prod CDK pins OpenAI/basic-text runtime guardrails |
 | 2026-05-07 | Linked PoA production readiness runbook | First-real-document readiness depends on Atlas, AWS networking, secrets, indexes, alarms, and smoke proof, not only code correctness |
+| 2026-05-12 | Added phase-gated prod-entry requirements | Captures accepted `.doc`, in-flight delete, chunk DR artifact, S3 versioned-delete, format scan/quarantine, and contextual retrieval/source-text rules without making them pre-prod implementation work |

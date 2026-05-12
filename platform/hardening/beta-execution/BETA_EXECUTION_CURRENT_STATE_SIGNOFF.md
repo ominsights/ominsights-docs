@@ -170,7 +170,8 @@ security/config audit hardened env examples, startup validation, log redaction,
 and UI credential hygiene. Before real data beta, code must still pass the
 targeted stability gate:
 
-- Business Mode and Legal focused tests that currently total 164 passing tests.
+- Business Mode and Legal focused tests, with the current passing count recorded
+  in the release QA report.
 - Angular production build. One pre-existing workspace SCSS budget warning is
   cosmetic and not a launch blocker.
 - Browser QA for registration, business creation, Legal matter creation, CNR

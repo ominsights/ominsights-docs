@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Alignment plus implemented guardrail record |
-| Last verified | 2026-05-07 |
+| Last verified | 2026-05-12 |
 | Audience | Product, engineering, AI agents, future maintainers |
 | Feature owner | Cross-service: Business Service, File Processing, MCP, Context Engine, Infra |
 | Related requirements | `ominsights-docs/platform/features/DOCUMENT_PROCESSING_END_TO_END_REQUIREMENTS.md` |
@@ -34,7 +34,7 @@ This is not a code implementation plan. It is the decision frame that should gui
 | Parser can change later without mandatory correctness reindex | Mostly yes | Old chunks remain searchable, but old docs only benefit from a new parser if deliberately reprocessed |
 | Embedding provider/model changes require reindex | Always | Query vectors and stored vectors must live in the same embedding space |
 | Saved `extracted.md` is the main processing-cost safety net | Yes | It avoids re-parsing when only chunking or embeddings need to change |
-| Cached embedding backup is not MVP scope | Yes | Embeddings are model-specific and reproducible from chunk text |
+| Cached embedding backup is not pre-prod scope | Yes | Embeddings are model-specific and reproducible, but `chunks.jsonl` becomes a real-prod DR decision when fast Mongo chunk restore matters |
 | Production MongoDB should start fresh on M10+ | Yes | Avoids migrating demo OpenAI vectors into the Bedrock production corpus |
 | Production vector index dimensions must match the production embedding model | Required | Bedrock 1024d and OpenAI 1536d cannot share one vector index |
 | MCP beta search should use the current runtime strategy | Required | Current MCP uses `$vectorSearch`, Mongo `$text`, regex fallback, and overview; it does not use Atlas `$search` today |
@@ -95,6 +95,10 @@ These rules exist because reindexing legal document corpora can become expensive
 | Vector index name | MCP expects `vector_index` |
 | Current vector index script | `om-insights-mcp-servers/scripts/create_vector_index.py` is parameterized by provider/name/dimensions and defaults to current OpenAI 1536d |
 | Standard chunk indexes | Business Service setup creates `business_id`, `document_id`, `(business_id, document_id, chunk_index)`, and text index on `content`, `document_filename`, `heading` |
+| Current accepted formats | UI/BS accept PDF, DOC, DOCX, TXT |
+| Current `.doc` truth gap | Secure prod `basic_text` path is DOCX/PDF/TXT-oriented and routes `.doc` through python-docx; support or rejection must be decided before real legal prod users |
+| Current chunk DR artifact | No `chunks.jsonl`; raw file, `extracted.md`, and `metadata.json` are written |
+| Current S3 retention truth | Production documents bucket is versioned; delete semantics must account for noncurrent versions before real legal data |
 
 Evidence files:
 
@@ -271,6 +275,23 @@ Production parser direction:
 - Do not default to LlamaParse for real legal client documents unless enterprise/security approval explicitly allows it.
 - Prefer AWS-native or self-hosted parsing for production legal documents.
 - Use LlamaParse locally for speed and quality with test/demo documents only.
+- Keep parser swaps behind `ParserProtocol` and `PARSER_PROVIDER`; do not branch inside the pipeline by parser name or vertical.
+- Benchmark heavy self-hosted parsers such as Docling before choosing Lambda versus ECS. Text-heavy conversion and OCR-heavy conversion have different memory/timeout economics.
+
+### 7.3 Format Expansion
+
+Current accepted formats are PDF, DOC, DOCX, and TXT. Images, PPTX, XLSX, CSV, HTML, and RTF are not accepted today.
+
+Lean expansion order:
+
+| Stage | Decision |
+|-------|----------|
+| Pre-prod now | Do not broaden formats. Fix the `.doc` support truth gap before real legal users. |
+| Before accepting broader Office/image uploads in prod | Decide malware scanning/quarantine before parser execution. |
+| Beta evidence | Add image/OCR support first if users upload scanned/stamped/photographed docs. |
+| Later evidence | Add PPTX/XLSX/CSV only when real users hit those walls. |
+
+Docling is a strong candidate for future multi-format parsing because its official docs list PDF, DOCX, PPTX, XLSX, HTML, images, and more as supported formats. Treat that as candidate capability, not runtime truth, until benchmarked in OmInsights containers. Reference: https://docling-project.github.io/docling/usage/supported_formats/
 
 ## 8. Legal Data Control
 
@@ -285,12 +306,16 @@ Current reference points:
 | AWS Bedrock | AWS states Bedrock prompts/completions are not used to train AWS models or distributed to third parties. Reference: https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html |
 | OpenAI API | OpenAI states API inputs/outputs are not used for training by default. Reference: https://platform.openai.com/docs/models/how-we-use-your-data |
 | LlamaCloud/LlamaParse | LlamaCloud is a hosted document processing service with enterprise/security positioning. Reference: https://docs.cloud.llamaindex.ai/ |
+| AWS Textract | AWS documents encryption/data-protection controls for Textract workloads. Reference: https://docs.aws.amazon.com/textract/latest/dg/encryption.html |
+| GuardDuty Malware Protection for S3 | AWS documents automatic scans for newly uploaded S3 objects and EventBridge scan-completion events. Reference: https://docs.aws.amazon.com/guardduty/latest/ug/s3-malware-protection-capability.html |
 
 Alignment:
 
 - OpenAI/LlamaParse are acceptable local/dev accelerators when only test/demo documents are used.
 - Production legal data should prefer AWS-native or self-hosted processing unless a vendor contract/security review explicitly approves another path.
 - "Not used for training" is not the same as "inside our production data boundary." For legal production defaults, the boundary matters.
+- Before enabling broader Office/image uploads in production, decide where malware scanning/quarantine sits. The lean default is S3-level scan/quarantine before FP parses.
+- For legal citations, `extracted.md` is the canonical parsed source after successful processing. Do not re-parse automatically and shift citations without an explicit reprocess event.
 
 ## 9. Startup and Runtime Guardrails Needed
 
@@ -306,9 +331,14 @@ These are not all implemented today. They are the guardrails needed before the p
 | Must-have before first real doc | FP prod and MCP prod embedding config validation | FP/MCP/Infra | FP prod guard is wired for current OpenAI; MCP mismatch check remains P2 |
 | Must-have before first real doc | Production embedding provider allowlist | FP/Infra | FP can fail fast through `REQUIRED_EMBEDDING_PROVIDER`; set to Bedrock only during the fresh-corpus Bedrock cutover |
 | Must-have before first real doc | VPC peering or equivalent private Atlas access | Infra | Keeps real legal data traffic off broad public allowlists |
+| Must-have before first real doc | `.doc` acceptance truth resolved | BS/FP/UI | Avoids accepting legacy Word files that the secure prod parser cannot reliably parse |
+| Must-have before first real doc | In-flight delete write-time defense | BS/FP | Deleted legal docs must not become searchable if a worker finishes late |
+| Must-have before first real doc | S3 versioned-delete/retention decision | Infra/BS/FP | Versioned buckets can retain deleted legal artifacts and storage cost |
 | Should-have before beta | Store `embedding_provider` with every chunk | FP | Done; makes mixed corpus detection possible |
 | Should-have before beta | Store `embedding_dimensions` with every chunk | FP | Done; prevents dimension/index confusion |
 | Should-have before beta | Prod parser allowlist | FP/Infra | Fail closed for legal real-data mode |
+| Should-have before beta | `chunks.jsonl` DR decision | FP/Infra | Decide whether fast Mongo restore justifies storing chunk JSONL in processed storage |
+| Should-have before beta if broader formats are enabled | Malware scan/quarantine | Infra/BS/FP | Do not parse untrusted Office/image files before scan policy is decided |
 | Nice-to-have P2+ | PrivateLink evaluation | Infra | Useful if stricter network posture or topology justifies endpoint-level access |
 | Nice-to-have P2+ | MCP query-time model mismatch check | MCP | Prevents silent zero/poor results when stored/query models differ |
 | Nice-to-have P2+ | Reindex runbook before any embedding migration | Platform/FP/MCP | Avoids mixed-model partial migration risk |
@@ -393,7 +423,7 @@ Lean implementation order:
 | Do not make local use Bedrock just for symmetry | It adds AWS cost/credential friction without product value |
 | Do not let local and prod share `document_chunks` | Provider split becomes unsafe |
 | Do not treat LlamaParse as prod legal default just because quality is good | Legal data boundary matters |
-| Do not cache embeddings to S3 as MVP backup | `extracted.md` plus raw file gives better recovery value |
+| Do not build `chunks.jsonl` during pre-prod unless implementing real-prod DR | Raw file and `extracted.md` are enough for local/product work; `chunks.jsonl` is a prod-entry restore decision, not a retrieval store |
 | Do not shard SQS before measuring bulk upload pain | Current FIFO grouping is acceptable for MVP |
 | Do not rely only on after-the-fact chunk metadata to catch prod provider drift | Prod should fail before it writes the wrong vectors |
 | Do not migrate M0/demo chunks into M10 production | Local/demo chunks are OpenAI-shaped and should not enter the Bedrock production corpus |
@@ -401,6 +431,9 @@ Lean implementation order:
 | Do not rename `vector_index` in Atlas without changing MCP | Current MCP expects `vector_index` |
 | Do not regress `create_vector_index.py` back to hardcoded 1536 for Bedrock prod | It would create the wrong vector index dimensions |
 | Do not use `0.0.0.0/0` for production Atlas network access | Real legal data requires tighter network control |
+| Do not broaden formats before scan/quarantine decision | Office/image expansion changes the security surface |
+| Do not treat lossy LLM distillation as legal source text | Context may help embeddings, but user-visible citations must return original text |
+| Do not claim delete purges S3 artifacts without checking versioning | A versioned bucket can retain noncurrent objects after ordinary deletes |
 
 ## 14. Review Questions Before Next Implementation Pass
 
@@ -418,6 +451,10 @@ Lean implementation order:
 | What parser is acceptable for scanned legal PDFs? | Textract or Bedrock/document parser evaluation |
 | Should LlamaParse be allowed in prod behind an explicit flag? | Default no for legal real-data mode |
 | What is the first reindex trigger surface? | Manual runbook first, admin UI later |
+| Should `.doc` remain accepted? | Default no unless a capable parser is selected |
+| Should `chunks.jsonl` include embeddings or text/provenance only? | Include embeddings only when same-contract Mongo restore is a real operational goal |
+| Where does malware scanning sit if images/Office formats expand? | S3 quarantine/scan before FP parse is the lean default |
+| What does delete mean for versioned S3 artifacts? | Decide purge, lifecycle expiry, or audit retention before real legal prod data |
 
 ## 15. Decision Summary
 
@@ -446,3 +483,4 @@ Before the first real production document, execute the deployment gates in [Docu
 | 2026-05-06 | Recorded implemented provider-readiness guardrails | `PARSER_PROVIDER`, stored provider/dimensions, parameterized vector-index creation, and FP required-provider guard are now implemented; MCP mismatch guard remains |
 | 2026-05-07 | Recorded prod FP guardrail wiring and provider timeouts | Active FP CDK now pins current OpenAI provider, secure basic-text prod parser selection, explicit LlamaParse timeout, and explicit OpenAI embedding timeout |
 | 2026-05-07 | Linked PoA production readiness runbook | Provider choice is not production-safe until Atlas index dimensions, FP/MCP config, networking, secrets, and smoke proof are verified together |
+| 2026-05-12 | Added phased format/parser/DR alignment | Captures `.doc` truth gap, future Docling/AWS-native parser evaluation, malware scan decision point, in-flight delete defense, S3 versioned-delete semantics, and `chunks.jsonl` as a prod-entry DR artifact rather than pre-prod work. |

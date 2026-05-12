@@ -66,8 +66,8 @@ Run this sweep before controlled paid/beta launch:
 - Verify every navigation link goes to the intended route.
 - Verify error states show helpful product messages, not stack traces, raw
   exceptions, provider payloads, or secret-like values.
-- Run the focused Business Mode and Legal test suites that currently total 164
-  passing tests.
+- Run the focused Business Mode and Legal test suites and record the current
+  passing count in the QA report; do not rely on historical counts.
 - Run the Angular production build.
 - Fix anything that breaks during the journey before launch signoff.
 

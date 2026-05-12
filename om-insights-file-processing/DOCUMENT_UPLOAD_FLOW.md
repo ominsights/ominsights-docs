@@ -1,7 +1,7 @@
 # Document Upload & Processing Flow — Local vs Production
 
 > Side-by-side reference for the complete document lifecycle.
-> Last updated: March 2026
+> Last updated: 2026-05-12 for current-runtime corrections; originally created March 2026
 > **Status:** Partially superseded. Use `FILE_PROCESSING_CURRENT_STATE.md` as the authoritative current-runtime truth.
 
 ## Current-State Warning
@@ -159,12 +159,12 @@ The pipeline code is identical — it calls `self.s3_adapter.get_object()`. The 
 
 | | Local | Production |
 |---|---|---|
-| Parser | LlamaParse (cloud API) | LlamaParse (cloud API) |
-| Fallback | BasicTextParser (if no API key) | BasicTextParser |
+| Parser | `auto`: LlamaParse if credentials exist, otherwise BasicTextParser | Current CDK pins `PARSER_PROVIDER=basic_text` |
+| Fallback | BasicTextParser | No secret-presence fallback in current prod CDK |
 | Output | Markdown text | Markdown text |
-| Cost | Free tier: 1,000 pages/day | Same (or paid tier) |
+| Cost | Local/dev parser cost depends on selected provider | Current secure prod default avoids hosted parser API cost/data egress |
 
-**Same in both modes.** LlamaParse is a cloud API — it works identically in local and prod. The parser sends the PDF bytes to LlamaParse's API and gets back clean Markdown.
+The pipeline calls `ParserProtocol.parse()` in both modes. The selected parser differs by DI/config. Local/dev may use LlamaParse for test data and iteration speed. Current production CDK pins `basic_text` so real legal documents do not leave the approved boundary because a LlamaParse secret exists.
 
 ---
 
@@ -318,7 +318,7 @@ The pipeline code (`DocumentProcessor.process()`) is 100% identical between loca
 | Embeddings | `OpenAIEmbedder` | `OpenAIEmbedder` in the current CDK stack; Bedrock adapter exists behind provider switch | `embed_batch()` |
 | Vector store | `MongoDBVectorStore` only | `MongoDBVectorStore` + disabled/stubbed `S3VectorsStore` by default | `VectorStoreProtocol` |
 | Queue trigger | HTTP POST to FP (port 8002) | SQS → Router Lambda (gate) → SQS → Worker Lambda | N/A (infra-level) |
-| Parsing | LlamaParse (cloud) | LlamaParse (cloud) | `ParserProtocol` |
+| Parsing | `auto`/LlamaParse/BasicText from config | Current CDK pins BasicTextParser | `ParserProtocol` |
 | Chunking | `DocumentChunker` | `DocumentChunker` | `ChunkerProtocol` |
 
 ---
@@ -341,18 +341,22 @@ The pipeline code (`DocumentProcessor.process()`) is 100% identical between loca
 
 **Missing**: Embeddings are not cached separately. If we change chunking but keep the same embedding model, we'd still need to re-embed.
 
-**Suggestion**: Add a `chunks.json` file in Step 6 alongside `extracted.md`:
+**Phase-gated suggestion**: Add a `chunks.jsonl` file in Step 6 alongside `extracted.md` when entering real-prod scale and needing fast Mongo chunk restore:
 ```
 processed/{business_id}/{doc_id}/
 ├── extracted.md       ← full parsed text (already exists)
 ├── metadata.json      ← processing metadata (already exists)
-└── chunks.json        ← chunk text + embeddings (NEW)
+└── chunks.jsonl       ← chunk text + provenance + optional embeddings (NEW)
 ```
 
 This enables:
 - Re-parse skip: Read `extracted.md` instead of calling LlamaParse
-- Re-embed skip: Read `chunks.json` if only metadata changed
+- Re-embed skip: Read `chunks.jsonl` if live chunks are lost and the same embedding contract remains valid
 - Full reindex: Only needed if embedding model changes
+
+`chunks.jsonl` must be deleted with the document and must not become a second retrieval store.
+
+Production storage note: the shared documents bucket is versioned. A normal delete can leave noncurrent versions of raw/processed artifacts unless the delete path or lifecycle policy handles versions explicitly. Treat version purge versus lifecycle retention as a first-real-document production gate.
 
 ### 5c. Embedding provider truth
 
@@ -375,7 +379,7 @@ This table is a historical readiness snapshot, not a current production health c
 | File storage | ✅ Local disk | Defined by CDK/SSM; live bucket access not reverified here |
 | Document record in MongoDB | ✅ Working | ✅ Working |
 | Processing trigger | ✅ HTTP to FP (port 8002) | Defined by CDK/BS SQS trigger; live queue path not reverified here |
-| PDF parsing (LlamaParse) | ✅ Working (cloud API) | ✅ Working |
+| PDF parsing | ✅ Working through selected local parser | Defined by `PARSER_PROVIDER`; current CDK pins `basic_text` |
 | Text chunking | ✅ Working | ✅ Working |
 | Embeddings | ✅ OpenAI | ✅ OpenAI in the current CDK stack |
 | MongoDB chunk storage | ✅ Working | ✅ Working |

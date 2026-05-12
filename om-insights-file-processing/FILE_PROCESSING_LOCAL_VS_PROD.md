@@ -1,7 +1,7 @@
 # File Processing Local vs Production Environment Guide
 
 Status: Current-runtime reference
-Last verified: 2026-05-07
+Last verified: 2026-05-12
 Audience: local developers, production deployers, future AI agents, maintainers debugging environment drift
 Scope: File Processing trigger, gate, storage, parser, embeddings, vector stores, MongoDB, artifacts, networking, and observability
 
@@ -15,7 +15,7 @@ Use this when answering one of these questions:
 | "I am preparing for production. What changes and where is the switch?" | Sections 2, 5, 6, 9 |
 | "It works locally but fails in prod. Where do the environments diverge?" | Sections 2, 7, 8 |
 
-This is a reference doc, not a design doc. It documents what exists in code today. For deploy execution, use [Document Processing PoA Production Readiness Runbook](../platform/hardening/DOCUMENT_PROCESSING_POA_PROD_READINESS_RUNBOOK.md). For provider decisions, use [Document Processing Provider Alignment](../platform/features/DOCUMENT_PROCESSING_PROVIDER_ALIGNMENT.md).
+This is a reference doc, not a design doc. It documents what exists in code today. For the compact operating law, read [File Processing Playbook](../../.ai-playbooks/fp-playbook.md). For deploy execution, use [Document Processing PoA Production Readiness Runbook](../platform/hardening/DOCUMENT_PROCESSING_POA_PROD_READINESS_RUNBOOK.md). For provider decisions, use [Document Processing Provider Alignment](../platform/features/DOCUMENT_PROCESSING_PROVIDER_ALIGNMENT.md).
 
 ## 1. Environment Detection
 
@@ -204,6 +204,7 @@ Expected default-mode result:
 | Gate check says `file_not_found_in_s3` locally | Local shim checks path under `LOCAL_UPLOAD_DIR`, not real S3 | Confirm `s3_key` maps to an existing local file |
 | OpenAI API key error | Default embedder is OpenAI | Set `OPENAI_API_KEY` or explicitly choose/configure another provider |
 | LlamaParse selected without credentials | `PARSER_PROVIDER=llamaparse` but no key/secret | Set `LLAMAPARSE_API_KEY` or use `PARSER_PROVIDER=basic_text` |
+| Legacy `.doc` parses locally with LlamaParse but fails in prod | Local `auto` may select LlamaParse; prod CDK pins `basic_text`, which is DOCX-oriented | Treat `.doc` as unsupported for secure prod until acceptance or parser support is changed |
 | Document remains `uploaded` locally | Local trigger thread failed or FP was down | Check BS logs, FP logs, and retry upload/direct POST |
 
 ## 5. What Must Change For Production
@@ -350,3 +351,4 @@ Network reminder:
 | Date | What | Why |
 |------|------|-----|
 | 2026-05-07 | Created local-vs-production FP environment guide | Future developers and agents needed one concise map of adapter swaps, env vars, local bypasses, production gates, and environment mismatch debugging without duplicating the PoA deploy runbook |
+| 2026-05-12 | Linked FP playbook and clarified parser/provider boundary | The playbook now owns operating law; this guide remains the environment map for local convenience versus production legal-data guardrails |

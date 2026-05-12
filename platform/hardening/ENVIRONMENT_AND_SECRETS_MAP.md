@@ -114,6 +114,7 @@ as a typo, not a supported convention.
 | `FROM_EMAIL` / `FROM_NAME` | Email sender | config_value | `.env.example` | `noreply@ominsights.in` / `OmInsights` | Env/default | Required for mail | Email metadata drift |
 | `AWS_REGION` | AWS region | config_value | `.env.example` | `ap-south-1` | Lambda env | Required | AWS clients use wrong region |
 | `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` | SQS input queue URL | service_url | `.env.example` | empty local | SSM `/ominsights/prod/infra/input-queue-url` via BS CDK | Required for upload processing | Uploaded docs do not enqueue |
+| `LEGAL_ORDER_PDF_DOWNLOAD_QUEUE_URL` | Legal order PDF worker SQS queue URL | service_url | `.env.example` | empty local | BS CDK-created FIFO queue | Required for production court-order PDF auto-download | Imported orders remain pending and users do not get linked PDFs |
 | `OPENAI_API_KEY` | Optional BS AI enrichment key | credential | `.env.example` | empty | Not wired in BS CDK today | Optional/currently not core | Future enrichment fails |
 | `OPENAI_MODEL` | Optional BS AI model | config_value | `.env.example` | `gpt-4o-mini` | Env/default | Optional | Future enrichment model drift |
 | `FRONTEND_URL` | Allowed CORS origin and public app URL | service_url | `.env.example` | `http://localhost:4200` | CDK context/env `FRONTEND_URL` | Required in strict envs | CORS fails closed or validation fails |

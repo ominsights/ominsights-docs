@@ -1,7 +1,9 @@
 # File Processing Service — Current State
 
 > **Observed:** 2026-05-07
+> **Last updated:** 2026-05-12
 > **Status:** Observational current-state document — not target architecture
+> **Playbook:** `.ai-playbooks/fp-playbook.md` is now the compact File Processing operating law. This document remains the evidence-backed runtime truth and debt registry.
 > **Supersedes:** Historical root README content, root `ARCHITECTURE.md`, and root `FILE_PROCESSING_DESIGN_DECISION.md` for current-runtime decisions. Historical copies were removed after extracting the current runtime truth here; the repo root now has a minimal runtime README.
 > **Central question this document answers:** What does each File Processing state actually guarantee today, and where are those guarantees weaker than they appear?
 
@@ -12,12 +14,12 @@
 This document does not:
 - Prescribe target architecture or a new status model
 - Recommend implementation changes (those belong in tickets/backlog)
-- Replace a future FP playbook if one is promoted to `.ai-playbooks/`
+- Replace `.ai-playbooks/fp-playbook.md`
 - Serve as a design doc or migration roadmap
 
 ## How To Use This Document
 
-**For agents:** Before touching any FP code, read Section 6 (Verified Gaps) and Section 12 (Anti-Pattern Learning and Next-on-Touch). If your change touches a gap area, fix the scoped gap when doing so is responsible and proportional (Fix-on-Touch Law per AGENTS.md). If the full fix is larger than the current task, creates avoidable risk, or distracts from the user's requested outcome, document the deferral and leave a concrete next-on-touch standard. If you discover a new gap, add it to Section 6 with evidence and update the Changelog.
+**For agents:** Read `.ai-playbooks/fp-playbook.md` first, then read Section 6 (Verified Gaps) and Section 12 (Anti-Pattern Learning and Next-on-Touch). If your change touches a gap area, fix the scoped gap when doing so is responsible and proportional (Fix-on-Touch Law per AGENTS.md). If the full fix is larger than the current task, creates avoidable risk, or distracts from the user's requested outcome, document the deferral and leave a concrete next-on-touch standard. If you discover a new gap, add it to Section 6 with evidence and update the Changelog.
 
 **For humans:** This is the single source of truth for "what FP does today." If you find a claim here that doesn't match runtime, the doc is wrong — update it. The doc improves every time someone touches it (Eventual Perfectness).
 
@@ -275,6 +277,66 @@ The embedding truth is the most dangerous drift. FP writes chunks with OpenAI 15
 
 ---
 
+### Gap 10: `.doc` Is Accepted But BasicTextParser Is DOCX-Oriented
+
+**What happens:** Business Service and the UI accept legacy `.doc` uploads. FP `BasicTextParser` treats `.doc` the same as `.docx` and calls `python-docx`, which is built for modern Open XML Word documents, not old binary Word `.doc` files.
+
+**Impact:** In the current production parser posture (`PARSER_PROVIDER=basic_text`), a real legacy `.doc` can fail or produce unusable text even though the front door accepted it. This is a current truth gap between upload acceptance and parser capability.
+
+**Phase guidance:** Do not broaden format support yet. Before real legal production users, either remove `.doc` from accepted formats or route `.doc` to a parser that actually supports it. This is a prod-entry quality gate, not a reason to build PPTX/images now.
+
+**Evidence:** `api/v1/user/routes.py` allowed extensions include `.doc`; `basic_text_parser.py` routes `.doc` to `_parse_docx()`.
+
+---
+
+### Gap 11: In-Flight Delete Can Race Worker Completion
+
+**What happens:** Current delete cleanup removes metadata, raw files, processed artifacts, and chunks on the normal path. However, if a user deletes a document while a Worker is already parsing/embedding it, the Worker may later attempt to write chunks and mark status.
+
+**Impact:** For legal data, deletion must be immediate-defense, not cleanup-later only. A deleted document must not become searchable because a slow worker finished after the delete.
+
+**Phase guidance:** Before real legal production data, add a write-time defense before storing chunks/status: verify the document still exists for the expected `business_id` and abort without writing searchable chunks if it was deleted. Keep periodic orphan cleanup as a secondary control.
+
+**Evidence:** `pipeline.py` writes chunks/status after parse/embed; current delete cleanup lives in Business Service and cannot cancel an already-running Worker.
+
+---
+
+### Gap 12: No `chunks.jsonl` Disaster-Recovery Artifact
+
+**What happens:** FP writes raw files, `extracted.md`, and `metadata.json`. Live chunks and embeddings exist in MongoDB `document_chunks`, but FP does not write a chunk-level restore artifact to processed storage.
+
+**Impact:** `extracted.md` avoids re-parsing cost, but if Mongo chunks are lost and the same embedding contract is still valid, restore requires re-chunking/re-embedding instead of direct chunk restore. For legal production scale, this is an avoidable recovery cost.
+
+**Phase guidance:** Add `processed/{business_id}/{document_id}/chunks.jsonl` before real-prod scale if fast Mongo chunk restore is required. Treat it as disaster recovery, not a second retrieval store, and delete it with the document.
+
+**Evidence:** `pipeline.py` `_write_reference_to_s3()` writes only `extracted.md` and `metadata.json`.
+
+---
+
+### Gap 13: Format Expansion Needs Malware/Quarantine Decision
+
+**What happens:** Current accepted formats are limited to PDF, DOC, DOCX, TXT. Images, PPTX, XLSX, CSV, HTML, and RTF are not accepted. If Office/image support is added later, FP/BS will process files from potentially untrusted sources.
+
+**Impact:** Legal firms receive documents from courts, clients, and opposing parties. Office files and malformed PDFs/images can carry malware or parser exploit payloads. Expanding formats without a scan/quarantine decision creates a security gap.
+
+**Phase guidance:** Do not build malware scanning now for the current pre-prod path. Before accepting broader Office/image uploads in production, decide whether BS/S3 should quarantine and scan files before FP parses them.
+
+**Evidence:** `api/v1/user/routes.py` and the UI upload modal accept only PDF/DOC/DOCX/TXT today; current FP has no scan/quarantine step before parser execution.
+
+---
+
+### Gap 14: S3 Versioning Means Delete May Not Purge Prior Versions
+
+**What happens:** The shared storage stack creates the production documents bucket with `versioned=True`. In a versioned S3 bucket, a normal object delete can leave older object versions behind unless the delete path explicitly removes versions or lifecycle policies expire noncurrent versions.
+
+**Impact:** Current delete cleanup can remove the latest visible raw/processed object, but real legal production data may still exist as noncurrent S3 versions. This affects both legal deletion expectations and storage cost.
+
+**Phase guidance:** Before real legal production documents, decide retention semantics: immediate version purge for deleted documents, lifecycle expiration of noncurrent versions, or explicit audit-retention policy. Update delete proof and S3 lifecycle documentation accordingly.
+
+**Evidence:** `om-insights-infra/stacks/storage_stack.py` creates `documents_bucket` with `versioned=True`; current delete cleanup is documented as object/prefix deletion, not version purge.
+
+---
+
 ## 7. Stale Artifacts (Dangerous for Future Agents)
 
 | File | Why It's Dangerous | What It Claims vs Reality |
@@ -356,6 +418,8 @@ processed/{business_id}/{document_id}/
 | Allowed extensions | .pdf, .doc, .docx, .txt | `routes.py` allowed_extensions list |
 
 **Mismatch:** FP legal vertical config allows 100MB and broader format intent. BS currently defaults to 10MB through settings and the UI modal has a matching client-side cap. The front door is stricter than FP's own vertical config. This is acceptable for now but will block legal users uploading large court bundles unless beta file-size needs are measured and the transport evolves.
+
+**Parser truth gap:** `.doc` is accepted at the BS/UI boundary, but the secure production parser default (`basic_text`) is DOCX/PDF/TXT-oriented and routes `.doc` through the DOCX parser. Treat `.doc` as a support gap until either removed from acceptance or handled by a capable parser.
 
 ---
 
@@ -453,6 +517,11 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | Upload transport limit is mistaken for processing capacity | Legal users may hit BS upload limits before FP's larger file gate matters | BS route reads configured size default; UI still has a 10MB client cap; FP legal gate allows larger files | Keep UI -> BS -> FP ownership. If beta files exceed 10MB, evolve the transport to presigned S3 upload instead of exposing FP directly |
 | Local storage path drift | BS writes raw bytes and FP reads raw bytes from different process working directories if local paths are relative | Closed for the shared local runner: `start_all.sh` sets `FILE_STORAGE_TYPE=local` and an absolute shared `LOCAL_UPLOAD_DIR` | Keep local/prod storage split explicit. Production S3 belongs in CDK/env; local raw artifacts belong in one shared local directory |
 | Historical orphan/stuck document state | Old chunks or stuck documents can confuse support/debugging even after current code is fixed | Manual audit found older orphan chunks and one stale `processing` document | Add a bounded admin cleanup/recovery script before production hardening signoff; do not hand-delete from app code or hide the residue in docs |
+| Accepted format/parser drift | Users can upload a format the current secure parser cannot reliably parse | `.doc` is accepted but BasicTextParser is DOCX-oriented | Before real legal prod users, either remove `.doc` from accepted formats or route it to a capable parser |
+| Delete race against in-flight worker | A slow worker can recreate searchable chunks after user delete | Normal delete cleanup works; worker write-time existence defense is not implemented | Before real legal prod data, verify document existence/business ownership immediately before chunk/status writes |
+| Missing chunk restore artifact | Mongo chunk loss requires re-chunk/re-embed even when same embedding contract remains valid | Raw file, `extracted.md`, and `metadata.json` exist; no `chunks.jsonl` | Add `chunks.jsonl` only as DR artifact when entering real prod scale; delete it with the document |
+| Format expansion without scan/quarantine | Broad Office/image uploads increase malware/parser exploit surface | No scan step today because broad formats are not accepted | Before accepting images/PPTX/XLSX in prod, add an explicit quarantine/scan decision |
+| Versioned S3 delete semantics | Legal delete may hide but not purge old object versions | Production documents bucket is versioned | Decide version purge versus lifecycle retention before real legal prod data |
 
 ---
 
@@ -472,3 +541,4 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-07 | Closed processing dedup, invalid embedding, provider timeout, and prod FP guardrail gaps | BS trigger dedup is now per document/action, FP fails empty/mismatched embeddings before storage, LlamaParse/OpenAI calls have explicit timeouts below Worker Lambda timeout, and prod CDK pins OpenAI/basic-text runtime guardrails |
 | 2026-05-07 | Added local-vs-production environment reference | Documents the adapter swaps, trigger split, config switches, and missing-ENVIRONMENT default so future local/prod debugging does not rely on memory |
 | 2026-05-10 | Closed worker retry classification gap | Failed pipeline results now preserve retryable/non-retryable semantics for Lambda SQS partial retry handling |
+| 2026-05-12 | Added FP playbook pointer and prod-entry gap records | `.ai-playbooks/fp-playbook.md` is now the operating law; `.doc`, in-flight delete, chunk DR artifact, format-scan, and S3 versioned-delete decisions are recorded as phase-gated gaps. |

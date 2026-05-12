@@ -94,8 +94,8 @@ Code/release:
   import -> document link -> Ask AI -> readiness packet -> subscription ->
   checkout journey, verify mobile and desktop page loads, verify navigation,
   and verify helpful error states.
-- [ ] Run the focused Business Mode and Legal tests that currently total 164
-  passing tests.
+- [ ] Run the focused Business Mode and Legal tests and record the current
+  passing count in the release QA report.
 - [ ] Run payment scoped tests with Razorpay test keys.
 - [ ] Run document service scoped tests.
 - [ ] Run UI production build.
