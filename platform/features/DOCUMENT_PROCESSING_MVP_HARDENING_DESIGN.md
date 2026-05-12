@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | P1 implemented; P2 delete/local-gate/DLQ visibility partially implemented; future items remain design guidance |
+| Status | P1 implemented; core P2 trust/readiness items implemented; remaining P2 is scheduled visibility/ops hardening |
 | Last updated | 2026-05-12 |
 | Audience | Engineers, AI agents, maintainers implementing Document Processing hardening |
 | Source requirements | `ominsights-docs/platform/features/DOCUMENT_PROCESSING_END_TO_END_REQUIREMENTS.md` |
@@ -32,7 +32,7 @@ The core MVP promise remains:
 | Phase | Scope |
 |-------|-------|
 | P1 | Fix false `completed`, align embedding config truth, prevent post-upload trigger zombie documents |
-| P2 | Add delete cleanup, upload-to-search canary, local gate confidence, DLQ/stuck-processing visibility |
+| P2 | Add delete cleanup, upload-to-search canary script, local gate confidence, DLQ/stuck-processing visibility |
 | Future-gated | Presigned upload, reindex trigger, richer status lifecycle, S3 Vectors primary migration, worker queue sharding, format expansion, contextual retrieval v2 |
 
 ### Non-Goals
@@ -153,12 +153,12 @@ Requirement coverage:
 
 | Requirement | Status After This Design |
 |-------------|--------------------------|
-| DP-R9 | Improved, still needs query-time mismatch guard later |
+| DP-R9 | Guarded for FP and MCP startup config; provider/model changes still require coordinated reindex planning |
 | DP-R20 | Protected by explicit reindex rule |
 
-Pre-P1 behavior:
+Historical pre-P1 behavior:
 
-- FP prod CDK sets `EMBEDDING_PROVIDER=openai`.
+- FP prod CDK set `EMBEDDING_PROVIDER=openai` at the time of this design. The later prod-entry PoA decision moved CDK/SSM to Bedrock-first before real production data.
 - `document_worker_config.yaml` still presents Bedrock/Titan defaults.
 - `OpenAIEmbedder` defaults to `text-embedding-3-small`.
 - MCP defaults to OpenAI `text-embedding-3-small`.
@@ -188,7 +188,7 @@ Implementation touchpoints:
 | `om-insights-file-processing/file_processor/config/processing_lambdas_config/document_worker_config.yaml` | Add `embedding` block and clarify Bedrock is provider-specific |
 | `om-insights-file-processing/file_processor/di/worker_container.py` | Read `embedding.provider` and `embedding.model`; pass OpenAI model to `OpenAIEmbedder` |
 | `om-insights-file-processing/file_processor/processing/openai_embedder.py` | Keep model injectable; update comments to no longer say prod uses Bedrock by default |
-| `om-insights-mcp-servers/mcp_server/executor/embeddings.py` | No P1 code change required if model remains `text-embedding-3-small`; later add mismatch guard |
+| `om-insights-mcp-servers/mcp_server/executor/embeddings.py` | Runtime startup guard validates required provider/model/dimensions when configured |
 
 Acceptance criteria:
 
@@ -273,7 +273,7 @@ Requirement coverage:
 | Requirement | Status After This Design |
 |-------------|--------------------------|
 | DP-R7 | Strengthened — invalid empty/mismatched vectors fail before storage |
-| DP-R9 | Strengthened in FP prod CDK; MCP mismatch guard remains later |
+| DP-R9 | Strengthened in FP and MCP prod startup guardrails |
 | DP-R24 | Closed — same filename/size re-uploads process independently |
 
 Design:
@@ -281,7 +281,7 @@ Design:
 - Business Service processing dedup identity is `{document_id}:{action}`, not business+filename+size.
 - LlamaParse and OpenAI embedding explicit timeouts are below Worker Lambda timeout so FP can fail/update status instead of letting Lambda die mid-call.
 - Embedding provider output must have exactly one non-empty vector per chunk and consistent vector dimensions before any vector-store write.
-- Active FP prod CDK pins `REQUIRED_EMBEDDING_PROVIDER=openai` and `PARSER_PROVIDER=basic_text`; future Bedrock launch must change FP and MCP together.
+- Active prod CDK pins FP and MCP required embedding provider/model/dimensions from shared SSM values, and FP pins `PARSER_PROVIDER=basic_text` with `ALLOWED_PARSER_PROVIDERS=basic_text`; future Bedrock launch must change FP, MCP, vector index, and reindex plan together.
 
 Implementation touchpoints:
 
@@ -496,16 +496,16 @@ These are recognized design needs, but not part of P1/P2 unless product or scale
 | S3 Vectors primary | Retrieval cost/scale demands migration | Promote S3 Vectors to authoritative store only after MCP reads it and canary proves parity |
 | Worker queue sharding | Same-business bulk uploads become bottleneck | Partition FIFO group by measured key such as `business_id/project_id` |
 | Vertical parser/chunker wiring | Second vertical requires different parsing/chunking behavior | Read vertical config at runtime; avoid `if vertical == "legal"` branches |
-| `.doc` support truth | Before real legal prod users | Either reject `.doc` at UI/BS or route to a parser that supports legacy Word files |
-| In-flight delete defense | Before first real legal production documents | Worker checks the document still exists for the expected business before writing chunks/status |
-| S3 versioned-delete semantics | Before first real legal production documents | Decide immediate version purge, lifecycle expiry, or audit retention for raw/processed artifacts |
-| `chunks.jsonl` DR artifact | Before real-prod scale if fast Mongo restore is required | Write chunk text/provenance/optional embeddings to processed storage; delete with document |
+| `.doc` support truth | Closed for current prod path | UI/BS reject `.doc`; re-enable only with a capable secure parser and tests |
+| In-flight delete defense | Closed for current Worker path | Worker checks document ownership/existence before writing chunks/reference/status and rolls back vectors/reference files if deletion is detected after writes |
+| S3 versioned-delete semantics | Code closed for user delete; infra policy remains | BS user delete purges current/noncurrent object versions; lifecycle/audit/KMS policy is still a prod infra decision |
+| `chunks.jsonl` DR artifact | Closed for default processing mode | FP writes chunk text/provenance/vectors to processed storage and delete cleanup removes the processed prefix |
 | Images/PPTX/XLSX support | Beta evidence shows users need those formats | Add scan/quarantine and parser support first; images likely come before PPTX/XLSX |
 | Contextual retrieval v2 | Retrieval eval shows context misses | Add generated context for embedding only; return original source text for legal citations |
 
 ### 7.1 Current Stop Rule
 
-Do not implement the future-gated items during normal product work unless their trigger is true. The current lean decision is:
+Do not implement the remaining future-gated items during normal product work unless their trigger is true. The current lean decision is:
 
 ```text
 Plan carefully before first real data; do not build future sophistication before evidence.
@@ -610,10 +610,10 @@ Implementation sequencing note:
 - [x] Make `DocumentService.delete_document()` remove chunks/raw/processed/metadata/cache.
 - [x] Make project delete use canonical document cleanup.
 - [ ] Add orphan-chunk audit query/runbook for cleanup failures.
-- [ ] Add upload-to-search canary.
+- [x] Add upload-to-search canary script.
 - [x] Add local gate-check endpoint or equivalent test harness.
 - [x] Add FP DLQ alarms and initial dashboard panel.
-- [ ] Add stuck-processing runbook query.
+- [ ] Add stuck-processing recovery script or scheduled operator query.
 
 ## 12. Open Questions
 
@@ -644,3 +644,4 @@ Recommended default answers for MVP:
 | 2026-05-06 | Marked implemented P2 confidence/safety items | Delete cleanup, local gate dry-run, initial DLQ alarms/dashboard, provider metadata, and vector-index parameterization are now implemented; canary, stuck-processing recovery, and orphan audit remain |
 | 2026-05-07 | Added P1-D post-review hardening slice | Captures document-action dedup, invalid embedding validation, parser/embedding timeouts, and active prod provider/parser guardrail wiring |
 | 2026-05-12 | Added future-gated prod-entry and quality items | Records `.doc`, in-flight delete, S3 versioned-delete, `chunks.jsonl`, format expansion, and contextual retrieval v2 as gated work, not current implementation scope |
+| 2026-05-12 | Recorded implementation of code-level prod-readiness gates | `.doc` rejection, in-flight delete defense, S3 version purge, default-mode `chunks.jsonl`, FP/MCP embedding guardrails, parser allowlist, and local canary script are now implemented; scheduled ops and external infra remain |

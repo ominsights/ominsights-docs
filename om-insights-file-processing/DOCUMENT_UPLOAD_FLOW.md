@@ -6,7 +6,7 @@
 
 ## Current-State Warning
 
-This document is useful as a flow companion, but parts of it predate the May 2026 runtime verification. In particular, the current production stack sets `EMBEDDING_PROVIDER=openai`, S3 Vectors is disabled/stubbed unless explicitly enabled, and MCP `document_search` reads MongoDB `business-service.document_chunks`. Treat any claims about Bedrock being the active production embedder, S3 Vectors being active, or MCP reading S3 Vectors as historical unless re-verified in live code and infra.
+This document is useful as a flow companion, but parts of it predate the May 2026 runtime verification. In particular, local/default development remains OpenAI-friendly while the production-entry stack now pins Bedrock Titan v2 before first real data; S3 Vectors is disabled/stubbed unless explicitly enabled; and MCP `document_search` reads MongoDB `business-service.document_chunks`. Treat any claims about a different production embedder, S3 Vectors being active, or MCP reading S3 Vectors as historical unless re-verified in live code and infra.
 
 ---
 
@@ -184,14 +184,14 @@ The pipeline calls `ParserProtocol.parse()` in both modes. The selected parser d
 
 | | Local | Production |
 |---|---|---|
-| Embedder | `OpenAIEmbedder` (text-embedding-3-small) | `OpenAIEmbedder` via `EMBEDDING_PROVIDER=openai` in the current CDK stack |
-| Dimensions | 1536 | 1536 |
-| Cost | OpenAI embedding pricing | OpenAI embedding pricing |
-| API key | `OPENAI_API_KEY` env var | `OPENAI_API_KEY_SECRET_NAME` / resolved OpenAI API key |
+| Embedder | `OpenAIEmbedder` (text-embedding-3-small) by default | Bedrock adapter via `EMBEDDING_PROVIDER=bedrock` in the prod-entry CDK stack |
+| Dimensions | 1536 | 1024 |
+| Cost | OpenAI embedding pricing for test data | Bedrock Titan embedding pricing |
+| API key | `OPENAI_API_KEY` env var | AWS Bedrock runtime permissions/endpoint |
 
-**Same active provider today, same interface.** The pipeline calls `self.bedrock_adapter.embed_batch(texts)` because the field name is historical. The DI container currently provides OpenAI when `EMBEDDING_PROVIDER=openai` is set.
+**Same interface, different environment provider.** The pipeline calls `self.bedrock_adapter.embed_batch(texts)` because the field name is historical. The DI container provides OpenAI for local/default development and Bedrock when the prod-entry CDK sets `EMBEDDING_PROVIDER=bedrock`.
 
-Note: Bedrock/Titan support still exists behind the DI provider switch, but it is not the current production truth. If production changes providers or dimensions later, all affected documents need an explicit reindex.
+Note: If production changes providers or dimensions after real data exists, all affected documents need an explicit reindex.
 
 ---
 
@@ -222,7 +222,7 @@ Each chunk document in MongoDB looks like:
   "start_char": 0,
   "end_char": 450,
   "heading": "Agreement Terms",
-  "embedding": [0.0123, -0.0456, ...],  // 1536 floats with current OpenAI runtime
+  "embedding": [0.0123, -0.0456, ...],  // length matches the environment embedding contract
   "embedding_model": "text-embedding-3-small",
   "document_filename": "contract.pdf",
   "vertical": "legal",
@@ -360,11 +360,11 @@ Production storage note: the shared documents bucket is versioned. A normal dele
 
 ### 5c. Embedding provider truth
 
-Current local and current production are OpenAI-aligned when the CDK-provided `EMBEDDING_PROVIDER=openai` path is active. The worker YAML still contains Bedrock/Titan defaults, so the important risk is config/runtime drift, not an intentional local/prod dimension split.
+Current local/default development remains OpenAI-friendly for test data. Production-entry CDK/SSM is Bedrock-first (`EMBEDDING_PROVIDER=bedrock`, Titan v2, 1024 dimensions) so the first real corpus does not require a later OpenAI-to-Bedrock reindex.
 
 **Impact**: If either FP or MCP changes embedding provider/model independently, query vectors and stored vectors move into different embedding spaces and retrieval quality breaks. Any provider/model change should be treated as a reindex event.
 
-**No action needed in this P0 doc pass** — this is tracked in `FILE_PROCESSING_CURRENT_STATE.md` as a P1 config-truth alignment item.
+**Action rule:** FP, MCP, shared SSM parameters, and Atlas `vector_index` dimensions must move together before any real production document enters the corpus.
 
 ---
 
@@ -381,7 +381,7 @@ This table is a historical readiness snapshot, not a current production health c
 | Processing trigger | ✅ HTTP to FP (port 8002) | Defined by CDK/BS SQS trigger; live queue path not reverified here |
 | PDF parsing | ✅ Working through selected local parser | Defined by `PARSER_PROVIDER`; current CDK pins `basic_text` |
 | Text chunking | ✅ Working | ✅ Working |
-| Embeddings | ✅ OpenAI | ✅ OpenAI in the current CDK stack |
+| Embeddings | ✅ OpenAI default for local/dev test data | ✅ Bedrock Titan v2 in the prod-entry CDK/SSM stack |
 | MongoDB chunk storage | ✅ Working | ✅ Working |
 | S3 Vectors storage | ⬜ Disabled | ⬜ Registered but disabled/stubbed unless explicitly enabled |
 | Reference file storage | ✅ Local disk | Defined by CDK/SSM; live bucket access not reverified here |

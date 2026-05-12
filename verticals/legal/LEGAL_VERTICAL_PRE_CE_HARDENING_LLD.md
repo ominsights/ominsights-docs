@@ -1,7 +1,7 @@
 # Legal Vertical Pre-CE Hardening LLD
 
 Status: current implementation contract
-Last updated: 2026-05-10
+Last updated: 2026-05-12
 Owner: Business Service Legal vertical
 
 ## 1. Boundary
@@ -171,12 +171,15 @@ Lifecycle:
 4. Completing a new run may supersede prior unreviewed `ai_suggested` candidates from the same tool/source.
 5. Supersession must not touch `confirmed` or `user_modified` content.
 6. Run completion records produced candidate count, actual tokens, cost units, degradation state, and completion time.
+7. If the automatic base idempotency key failed and a retry later completed for the same matter/tool/document scope, later normal clicks replay the latest completed/partial/pending run instead of creating another timestamped retry.
+8. Prior unreviewed AI suggestions are superseded only after the replacement run completes or partially completes. Failed replacements leave the previous visible state intact.
 
 Indexes:
 
-- Unique `idempotency_key`
+- Unique `business_id + idempotency_key`
 - `business_id`, `created_at`
 - `matter_id`, `status`
+- `business_id + matter_id + tool_slug + document_scope_key + started_at`
 
 ## 5. Validator Rules
 
@@ -217,11 +220,12 @@ The validator must never silently drop content. Every non-accepted candidate has
 
 Phase 3 CE/MCP Legal augmentation must use only that list for matter-scoped retrieval. Same-business documents linked to other matters are out of scope for the operation.
 
-Current prerequisite before CE writes candidates:
+Current Legal Phase 2 behavior:
 
-- CE Legal operation request schema must carry linked `document_ids`.
-- MCP `document_search` tool schema and handler accept `document_ids` and apply it as an enforced `$in` filter. An explicit empty list returns no results.
-- Tests must prove matter A cannot retrieve matter B documents through matter-scoped Legal extraction.
+- Business Service sends exact ready linked order `document_ids` with the extraction request.
+- CE preserves an explicit empty list as an empty scope; it does not widen to all business documents.
+- MCP `document_search` and the template document resolver enforce document scope and tenant scope before reading chunks. An explicit empty list returns no results.
+- Business Service validates every candidate against the run's ready document IDs, not merely all documents linked to the matter.
 
 ## 7. Token Budget And Cost Contract
 
@@ -243,9 +247,11 @@ Rules:
 - CE must degrade gracefully if budget is exhausted.
 - Business Service records actual tokens/cost units when CE/MCP returns them.
 
-Current prerequisite before CE Phase 2:
+Current Legal Phase 2 behavior:
 
-- CE request/operation schema needs a typed `token_budget` or `max_tokens` field for Legal augmentation. Generic `metadata` can carry it today, but that is not an enforced contract.
+- CE structured extraction accepts `token_budget`, records the effective budget, and applies it as execution policy for result/evidence caps and model output caps where supported.
+- MCP template execution receives `token_budget` and uses it to bound resolved document evidence and model output tokens.
+- Enterprise `-1` remains unlimited at the Business Service contract, while CE maps it to a safe operational maximum for a single synchronous extraction run.
 
 ## 8. Readiness Degradation Contract
 
@@ -276,15 +282,24 @@ Expected Phase 3 behavior:
 - CE error: no matter mutation, deterministic fallback.
 - CE returns zero candidates: run completes honestly with zero candidates and no fake AI section.
 
-## 9. CE/MCP Integration Prerequisites
+## 9. CE/MCP Integration Status
 
-Before CE-generated Legal candidates are persisted from live CE/MCP:
+Implemented for the Legal Phase 2 golden path on 2026-05-12:
 
-1. Add a typed CE Legal operation request contract carrying `tool_slug`, `matter_id`, `extraction_run_id`, `idempotency_key`, `token_budget`, and linked `document_ids`.
-2. Add a typed CE Legal response contract carrying candidates, model name, token usage, degraded status, degraded reason, and zero-candidate status.
-3. Ensure CE always passes Legal matter document scope into MCP `document_search.document_ids`.
-4. Harden MCP template output-schema enforcement or keep Business Service parsing/validation as the only persistence gate.
-5. Add cross-service tests for document scope, timeout degradation, partial responses, zero candidates, and malformed candidate output.
+1. Business Service calls CE structured extraction with `response_mode=raw_json`, active tool, run/request ID, matter metadata, exact `document_ids`, and `token_budget`.
+2. CE bypasses final answer synthesis for raw structured extraction and returns MCP tool `structured_data` as-is. Malformed/non-JSON output becomes a failed structured response.
+3. MCP `legal_order_obligation_extraction` is a template tool seeded from `seed_tools.py` with Indian court-order extraction rules, `document_ids`, `token_budget`, and enforced `output_schema`.
+4. MCP multi-document resolution reads only scoped document chunks and applies tenant filters.
+5. Business Service validates scope, dates, content, source refs, confidence, and provenance before persistence.
+6. Release activation requires seeding the target `mcp-server.tools` collection and invalidating or restarting the running MCP tool cache before browser QA.
+7. Extraction source coverage includes `coverage_estimate` where CE/MCP can determine analyzable source coverage; BS preserves it on runs/candidates and UI copy must never imply complete extraction.
+8. Dismissed AI candidates stay out of the active obligation ledger but remain retrievable/restorable through the audit/dismissed-items path.
+
+Remaining production-scale prerequisites:
+
+- Move long-running extraction to async/polling or a background workflow if real P95 latency approaches API/front-door timeout.
+- Add stale pending-run repair for interrupted synchronous requests.
+- Record normalized cost units in the usage ledger once CE/MCP returns provider-cost details consistently.
 
 ## 10. Verification Snapshot
 
@@ -299,3 +314,13 @@ Implemented and verified on 2026-05-07:
 - Token budget helper present.
 - Deterministic degradation fallback present.
 - Business Service Legal tests cover provenance, validation, scope, token budget, degradation, and idempotency.
+
+Additional Legal Phase 2 golden-path verification on 2026-05-12:
+
+- Business Service: `python3 -m pytest tests/business_mode tests/verticals/legal -q` -> 229 passed.
+- Context Engine focused structured extraction tests -> 22 passed.
+- MCP scoped resolver/template extraction tests -> 25 passed.
+- Angular production build passed with existing SCSS budget warnings only.
+- Browser QA on matter `APGU000054682016` proved linked order PDF extraction, AI candidate review, exact replay on repeated extraction, no duplicate candidate growth, and transition from pending review to confirmed obligation.
+- Local MCP seed activation was verified for `legal_order_obligation_extraction`, including running `scripts.seed_tools` against `mcp-server` and invalidating the running tool cache.
+- Phase 2 plan cleanup verified that dismissed candidates are restorable, the readiness UI surfaces the beta "Did we miss anything important?" prompt, and `coverage_estimate` is present in the active MCP output schema.

@@ -43,16 +43,16 @@ The pipeline should not branch on environment. The switch belongs in DI/adapters
 | Worker entrypoint | FastAPI `app.py` wraps `WorkerService.process_record()` with fake SQS record | Worker Lambda handler processes SQS records | Local app vs Lambda handler | Lambda image command / uvicorn command |
 | File storage adapter | `LocalStorageAdapter`; reads/writes local disk | Shared `S3Adapter`; reads/writes S3 | `_IS_LOCAL` in `worker_container.py` | `ENVIRONMENT`, `LOCAL_UPLOAD_DIR`, `S3_DOCUMENTS_BUCKET` |
 | Raw file location | Shared local upload directory, normally `om-insights-business-service/uploads/documents` | S3 key `documents/{business_id}/{document_id}.{ext}` in documents bucket | BS `FILE_STORAGE_TYPE`; FP storage adapter | `FILE_STORAGE_TYPE`, `LOCAL_UPLOAD_DIR`, `S3_BUCKET_NAME`, `S3_DOCUMENTS_BUCKET` |
-| Parser | `PARSER_PROVIDER=auto` can use LlamaParse if credentials exist, else BasicText | Current FP CDK pins `PARSER_PROVIDER=basic_text` | `_select_parser()` in `worker_container.py` | `PARSER_PROVIDER`, `LLAMAPARSE_API_KEY`, `LLAMAPARSE_SECRET_NAME`, `LLAMAPARSE_TIMEOUT_SECONDS` |
-| Embedder | OpenAI by default; Bedrock possible through env/config | Current FP CDK pins OpenAI and required-provider guardrail to OpenAI | `_create_embedder()` in `worker_container.py` | `EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_PROVIDER`, `OPENAI_EMBEDDING_MODEL`, `BEDROCK_MODEL_ID` |
+| Parser | `PARSER_PROVIDER=auto` can use LlamaParse if credentials exist, else BasicText | Current FP CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` | `_select_parser()` + `validate_worker_configuration()` in `worker_container.py` | `PARSER_PROVIDER`, `ALLOWED_PARSER_PROVIDERS`, `LLAMAPARSE_API_KEY`, `LLAMAPARSE_SECRET_NAME`, `LLAMAPARSE_TIMEOUT_SECONDS` |
+| Embedder | OpenAI by default; Bedrock possible through env/config | Prod-entry FP CDK pins Bedrock Titan v2 and required provider/model/dimension guardrails | `_create_embedder()` + `validate_worker_configuration()` in `worker_container.py` | `EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_MODEL`, `REQUIRED_EMBEDDING_DIMENSIONS`, `OPENAI_EMBEDDING_MODEL`, `BEDROCK_MODEL_ID` |
 | Vector stores | MongoDB only | MongoDB primary plus S3VectorsStore secondary/stub | `_create_vector_stores()` checks `_IS_LOCAL` | `ENVIRONMENT`, `S3_VECTORS_ENABLED`, `S3_VECTORS_BUCKET` |
 | Primary retrieval store | MongoDB `document_chunks` | MongoDB `document_chunks` | `vector_stores[0]` list-order contract | Worker DI list order |
 | S3 Vectors | Not registered locally | Registered after MongoDB; disabled/stubbed unless enabled | Non-local vector-store creation | `S3_VECTORS_ENABLED=false` by default |
 | MongoDB connection | `MONGODB_URI` or config default; `start_all.sh` sets `MONGODB_DATABASE=business-service` | `MONGODB_SECRET_NAME=ominsights/prod/mongodb-uri`, `MONGODB_DATABASE=business-service` | `_create_mongo_client()` secret/env lookup | `MONGODB_URI`, `MONGODB_SECRET_NAME`, `MONGODB_DATABASE` |
 | Secrets | `.env.local`, shell env, or direct env vars | Secrets Manager secret names in Lambda env | `_load_secret_value()` in containers; BS stack env | `*_SECRET_NAME`, direct secret env vars locally |
-| Config validation | Worker validation skipped when `_IS_LOCAL` is true | Worker validates S3 bucket, embedding guardrail, and Bedrock model only when provider is Bedrock | `validate_worker_configuration()` | `ENVIRONMENT`, `S3_DOCUMENTS_BUCKET`, `REQUIRED_EMBEDDING_PROVIDER` |
-| Embedding guardrail | YAML default empty; normally off | Current FP CDK sets `REQUIRED_EMBEDDING_PROVIDER=openai` | Worker config overrides from env | `REQUIRED_EMBEDDING_PROVIDER` |
-| Processed artifacts | Local disk under `processed/{business_id}/{document_id}/` below `LOCAL_UPLOAD_DIR` | S3 `processed/{business_id}/{document_id}/extracted.md` and `metadata.json` | Same `put_object()` interface | Storage adapter |
+| Config validation | Worker validation skipped when `_IS_LOCAL` is true | Worker validates S3 bucket, parser allowlist, embedding contract, and provider-specific settings | `validate_worker_configuration()` | `ENVIRONMENT`, `S3_DOCUMENTS_BUCKET`, `ALLOWED_PARSER_PROVIDERS`, `REQUIRED_EMBEDDING_*` |
+| Embedding guardrail | YAML defaults empty; normally off | Prod-entry FP CDK sets required Bedrock provider/model/dimensions from SSM/runtime contract | Worker config overrides from env | `REQUIRED_EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_MODEL`, `REQUIRED_EMBEDDING_DIMENSIONS` |
+| Processed artifacts | Local disk under `processed/{business_id}/{document_id}/` below `LOCAL_UPLOAD_DIR` | S3 `extracted.md`, `metadata.json`, and default-mode `chunks.jsonl` under processed prefix | Same `put_object()` interface | Storage adapter |
 | DLQ/alarms | Not applicable to local `/process`; local errors are HTTP/logs | Input/worker DLQs and DLQ alarms in shared infra | Shared SQS/CDK stacks | `OmInsightsMessagingStack`, `OmInsightsObservabilityStack` |
 | Observability | Local FastAPI adds `DevLoggingMiddleware` when using `app.py`; logs can include local request/response detail | Lambda structured logs to CloudWatch; no local FastAPI middleware path | Local app vs Lambda handlers | `LOG_LEVEL`; CloudWatch config |
 | Network path | Browser/UI -> BS `:8005` -> FP `:8002` -> MongoDB public/dev URI -> local disk | BS Lambda -> SQS -> Router Lambda -> SQS FIFO -> Worker Lambda -> S3/MongoDB/provider APIs | Deployment topology, VPC, queue event sources | VPC, NAT/endpoints, Atlas peering, SSM |
@@ -204,7 +204,7 @@ Expected default-mode result:
 | Gate check says `file_not_found_in_s3` locally | Local shim checks path under `LOCAL_UPLOAD_DIR`, not real S3 | Confirm `s3_key` maps to an existing local file |
 | OpenAI API key error | Default embedder is OpenAI | Set `OPENAI_API_KEY` or explicitly choose/configure another provider |
 | LlamaParse selected without credentials | `PARSER_PROVIDER=llamaparse` but no key/secret | Set `LLAMAPARSE_API_KEY` or use `PARSER_PROVIDER=basic_text` |
-| Legacy `.doc` parses locally with LlamaParse but fails in prod | Local `auto` may select LlamaParse; prod CDK pins `basic_text`, which is DOCX-oriented | Treat `.doc` as unsupported for secure prod until acceptance or parser support is changed |
+| Legacy `.doc` upload is rejected | Current secure path supports PDF, DOCX, TXT only | Convert to DOCX/PDF or wire a capable parser before re-enabling `.doc` |
 | Document remains `uploaded` locally | Local trigger thread failed or FP was down | Check BS logs, FP logs, and retry upload/direct POST |
 
 ## 5. What Must Change For Production
@@ -215,8 +215,8 @@ Expected default-mode result:
 | Router/Gate | Router Lambda active | FP CDK SQS event source on input queue | Gate never runs or messages stay in input queue | Router CloudWatch logs show gate pass/reject |
 | Worker | Worker Lambda active | FP CDK SQS event source on worker FIFO queue | Messages stay in worker queue or DLQ | Worker CloudWatch logs show pipeline steps |
 | Storage | S3 documents bucket | Shared storage stack SSM + FP CDK `S3_DOCUMENTS_BUCKET`; BS `S3_BUCKET_NAME` | Gate `head_object` fails or Worker cannot read raw file | S3 object exists and Worker can download |
-| Parser | Current CDK pins `PARSER_PROVIDER=basic_text` | FP CDK `common_env` | `auto` plus LlamaParse secret could send real docs to LlamaParse; unsupported provider fails config | Worker logs selected parser |
-| Embeddings | Current CDK pins `EMBEDDING_PROVIDER=openai`, `REQUIRED_EMBEDDING_PROVIDER=openai`, 1536 dims | FP CDK + Secrets Manager + SSM model id | Startup guard fails, or chunks are incompatible with MCP/vector index | Worker logs provider/model; sampled chunks have matching metadata |
+| Parser | Current CDK pins `PARSER_PROVIDER=basic_text` and allowlist `basic_text` | FP CDK `common_env` | `auto` or `llamaparse` fails startup when prod allowlist forbids it | Worker logs selected parser |
+| Embeddings | Prod-entry CDK pins `EMBEDDING_PROVIDER=bedrock`, required provider/model/dimensions, 1024 dims | FP CDK + Secrets Manager + SSM model/dimension params | Startup guard fails, or chunks are incompatible with MCP/vector index | Worker logs provider/model; sampled chunks have matching metadata |
 | MongoDB | Production `business-service` DB from Secrets Manager | `MONGODB_SECRET_NAME`, `MONGODB_DATABASE` | Connect failure, wrong database, or mixed local/prod corpus | Lambda Mongo test and document/chunk queries hit prod cluster |
 | Vector index | Atlas `vector_index` with current provider dimensions | MCP script `create_vector_index.py` run against prod DB | MCP vector search fails or silently falls back | Atlas index READY and MCP vector query returns uploaded doc |
 | S3 Vectors | Secondary store registered; disabled/stubbed unless enabled | `S3_VECTORS_ENABLED`, `S3_VECTORS_BUCKET` | If enabled and broken, it logs as secondary failure; Mongo remains authoritative | Worker logs secondary behavior |
@@ -237,9 +237,9 @@ Use this as a quick local-to-prod readiness scan. The detailed runbook remains a
 - [ ] SQS input queue, worker FIFO queue, and DLQs exist from shared messaging stack.
 - [ ] Standard MongoDB indexes and `content_text_search` text index are created.
 - [ ] Atlas Vector Search index `vector_index` exists with dimensions matching the production embedding provider.
-- [ ] FP CDK env vars are set: `ENVIRONMENT`, `MONGODB_DATABASE`, `MONGODB_SECRET_NAME`, `S3_DOCUMENTS_BUCKET`, `EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_PROVIDER`, `OPENAI_EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `PARSER_PROVIDER`.
+- [ ] FP CDK env vars are set: `ENVIRONMENT`, `MONGODB_DATABASE`, `MONGODB_SECRET_NAME`, `S3_DOCUMENTS_BUCKET`, `EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_MODEL`, `REQUIRED_EMBEDDING_DIMENSIONS`, `OPENAI_EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `PARSER_PROVIDER`, `ALLOWED_PARSER_PROVIDERS`.
 - [ ] BS production env has `FILE_STORAGE_TYPE=s3`, `S3_BUCKET_NAME`, and `DOCUMENT_PROCESSING_INPUT_QUEUE_URL`.
-- [ ] MCP query embedding provider/model/dimensions match FP and the vector index.
+- [ ] MCP query embedding provider/model/dimensions match FP and the vector index; MCP startup required-embedding env vars are set.
 - [ ] NAT Gateway or VPC endpoints support the selected dependencies: SQS send, Secrets Manager, Bedrock, OpenAI/LlamaParse if used.
 - [ ] Alarm topic has an email/Slack/operator subscriber.
 - [ ] Smoke test passes: upload -> completed -> chunks exist -> MCP search works -> delete cleans up.
@@ -286,7 +286,7 @@ Worker Lambda in private subnets
     |
     +--> S3 documents bucket
     +--> MongoDB Atlas production cluster (VPC peered/private path)
-    +--> Embedding provider (current CDK: OpenAI through NAT)
+    +--> Embedding provider (prod-entry CDK: Bedrock through VPC endpoint)
     +--> Secrets Manager (endpoint or NAT)
 ```
 
@@ -294,7 +294,7 @@ Network reminder:
 
 - S3 uses the shared S3 Gateway endpoint.
 - Secrets Manager and Bedrock endpoints are in `OmInsightsParkable-prod`.
-- OpenAI and LlamaParse require NAT because they are public external APIs.
+- OpenAI and LlamaParse require NAT if deliberately enabled because they are public external APIs.
 - Router Lambda SQS send requires NAT or an SQS VPC endpoint.
 
 ## 8. Debugging Environment Mismatches
@@ -328,23 +328,29 @@ Network reminder:
 | `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` | Not used locally | BS CDK input queue URL | BS production trigger | Upload cannot queue processing |
 | `WORKER_QUEUE_URL` | Not used by local `/process` | FP Router Lambda env | Router -> Worker forwarding | Router validation passes but cannot forward |
 | `PARSER_PROVIDER` | `auto` by YAML; may select LlamaParse if credentials exist | Current FP CDK `basic_text` | Parser selection | Unsupported provider fails; auto may use unapproved parser |
+| `ALLOWED_PARSER_PROVIDERS` | Empty by YAML default | Current FP CDK `basic_text` | Production parser allowlist | Accidental LlamaParse/auto selection can send legal docs outside approved boundary |
 | `LLAMAPARSE_API_KEY` | Required by `start_all.sh`; used by `auto`/`llamaparse` | Should not affect prod if `PARSER_PROVIDER=basic_text` | LlamaParse credentials | Missing key fails if parser explicitly `llamaparse` |
 | `LLAMAPARSE_SECRET_NAME` | Optional | Available only if deliberately configured | LlamaParse secret lookup | Presence with `auto` could select LlamaParse |
 | `LLAMAPARSE_TIMEOUT_SECONDS` | YAML default `240` | FP CDK `240` | Managed parser timeout | Parser can consume Lambda budget if too high |
-| `EMBEDDING_PROVIDER` | YAML default `openai` | Current FP CDK `openai` | OpenAI vs Bedrock adapter | Stored vectors incompatible with MCP/index if wrong |
-| `REQUIRED_EMBEDDING_PROVIDER` | Empty by YAML default | Current FP CDK `openai` | Startup fail-fast provider contract | Missing guard permits accidental provider drift |
+| `EMBEDDING_PROVIDER` | YAML default `openai` | Prod-entry FP CDK `bedrock` | OpenAI vs Bedrock adapter | Stored vectors incompatible with MCP/index if wrong |
+| `REQUIRED_EMBEDDING_PROVIDER` | Empty by YAML default | Prod-entry FP CDK `bedrock` | Startup fail-fast provider contract | Missing guard permits accidental provider drift |
+| `REQUIRED_EMBEDDING_MODEL` | Empty by YAML default | SSM `/ominsights/prod/file-processing/embedding-model-id` | Startup fail-fast model contract | Correct provider but wrong model silently breaks retrieval quality |
+| `REQUIRED_EMBEDDING_DIMENSIONS` | `0` by YAML default | SSM `/ominsights/prod/file-processing/embedding-dimensions` | Startup fail-fast dimension contract | Atlas vector index and stored/query vectors can mismatch |
 | `OPENAI_API_KEY` | Required for OpenAI local | Usually secret-backed through `OPENAI_API_KEY_SECRET_NAME` | OpenAI embedder auth | Embedding fails |
-| `OPENAI_API_KEY_SECRET_NAME` | Optional | `ominsights/prod/openai-api-key` in FP CDK | Secret-backed OpenAI key | Lambda OpenAI embedder has no key |
-| `OPENAI_EMBEDDING_MODEL` | YAML default `text-embedding-3-small` | SSM `/ominsights/prod/file-processing/embedding-model-id` | OpenAI embedding model | MCP mismatch or changed vector space |
-| `EMBEDDING_DIMENSIONS` | YAML default `1536` | Current FP CDK `1536` | Stored metadata and provider/index alignment | Atlas vector index dimension mismatch |
+| `OPENAI_API_KEY_SECRET_NAME` | Optional | Set in FP CDK but unused when prod provider is Bedrock | Secret-backed OpenAI key | Required only if production deliberately chooses OpenAI |
+| `OPENAI_EMBEDDING_MODEL` | YAML default `text-embedding-3-small` | FP CDK keeps `text-embedding-3-small` for the OpenAI fallback path | OpenAI embedding model | MCP mismatch if OpenAI is deliberately selected |
+| `EMBEDDING_DIMENSIONS` | YAML default `1536` | Prod-entry FP CDK/SSM `1024` | Stored metadata and provider/index alignment | Atlas vector index dimension mismatch |
 | `EMBEDDING_TIMEOUT_SECONDS` | YAML default `60` | FP CDK `60` | OpenAI client timeout | Embedding call may hang too long or timeout too aggressively |
-| `BEDROCK_MODEL_ID` | YAML default Titan v2 | FP CDK still sets Titan v2 for available Bedrock path | Bedrock embedding model | Bedrock provider fails or mismatches MCP |
-| `BEDROCK_DIMENSIONS` | YAML default `1024` | FP CDK `1024` | Bedrock dimensions | Atlas index mismatch |
+| `BEDROCK_MODEL_ID` | YAML default Titan v2 | Prod-entry SSM `/ominsights/prod/file-processing/embedding-model-id` | Bedrock embedding model | Bedrock provider fails or mismatches MCP |
+| `BEDROCK_DIMENSIONS` | YAML default `1024` | Prod-entry SSM `/ominsights/prod/file-processing/embedding-dimensions` | Bedrock dimensions | Atlas index mismatch |
 | `S3_VECTORS_ENABLED` | YAML default `false` | Not set by current FP CDK, so false | Secondary S3VectorsStore behavior | If unexpectedly true and misconfigured, secondary failures log; Mongo remains primary |
 | `S3_VECTORS_BUCKET` | YAML default `ominsights-vectors` | Optional prod env | S3 Vectors bucket | Secondary S3 Vectors path fails if enabled |
 | `LOG_LEVEL` | YAML default `INFO` | Env/config selected | Logging verbosity | Harder debugging or noisy logs |
 | `MCP_EMBEDDING_PROVIDER` | MCP/local config, not FP | Must match FP provider for retrieval | MCP query-time embedding provider | Prod chunks exist but vector search quality breaks |
 | `MCP_EMBEDDING_DIMENSIONS` | MCP/index script override | Must match vector index and FP chunks | Vector-index script/MCP alignment | Wrong index dimensions or query mismatch |
+| `MCP_REQUIRED_EMBEDDING_PROVIDER` / `REQUIRED_EMBEDDING_PROVIDER` | Usually unset locally | Must match FP/corpus provider | MCP startup guard | MCP starts with query provider drift |
+| `MCP_REQUIRED_EMBEDDING_MODEL` / `REQUIRED_EMBEDDING_MODEL` | Usually unset locally | Must match FP/corpus model | MCP startup guard | MCP starts with query model drift |
+| `MCP_REQUIRED_EMBEDDING_DIMENSIONS` / `REQUIRED_EMBEDDING_DIMENSIONS` | Usually unset locally | Must match FP/corpus dimensions | MCP startup guard | MCP starts with vector dimension drift |
 
 ## 10. Changelog
 
@@ -352,3 +358,5 @@ Network reminder:
 |------|------|-----|
 | 2026-05-07 | Created local-vs-production FP environment guide | Future developers and agents needed one concise map of adapter swaps, env vars, local bypasses, production gates, and environment mismatch debugging without duplicating the PoA deploy runbook |
 | 2026-05-12 | Linked FP playbook and clarified parser/provider boundary | The playbook now owns operating law; this guide remains the environment map for local convenience versus production legal-data guardrails |
+| 2026-05-12 | Updated prod guardrails and artifact truth | Parser allowlist, FP/MCP embedding contract envs, default-mode `chunks.jsonl`, and SSM-backed embedding dimensions are now live implementation details. |
+| 2026-05-12 | Aligned production-entry embedding posture | Local remains OpenAI-friendly for test data; prod-entry CDK/SSM now pins Bedrock Titan 1024d before the first real corpus to avoid reindex cost. |

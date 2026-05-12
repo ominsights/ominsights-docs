@@ -7,6 +7,7 @@ Historical QA reports were consolidated on 2026-05-09. Keep only the most recent
 | Report | Use |
 |---|---|
 | [MERGE_TO_MAIN_REPORT_2026_05_08.md](./MERGE_TO_MAIN_REPORT_2026_05_08.md) | Latest merge-to-main signoff template and production-readiness evidence format. |
+| [QA_WORK_23_LEGAL_OBLIGATION_EXTRACTION_GOLDEN_PATH_2026_05_12.md](./QA_WORK_23_LEGAL_OBLIGATION_EXTRACTION_GOLDEN_PATH_2026_05_12.md) | Current Legal Phase 2 extraction browser/test evidence and remaining production prerequisites. |
 
 ## Rules
 
