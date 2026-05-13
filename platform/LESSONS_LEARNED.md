@@ -171,3 +171,8 @@ Durable cross-service engineering lessons observed during OmInsights development
 - Date: 2026-05-09
 - Context: Legal CNR import created `next_date_seen` and `orders_seen` change signals for baseline provider facts. The UI then showed "recent court activity" for a disposed case with an old next date and final order, implying new activity when nothing changed.
 - Rule: In trust-sensitive workflows, do not label observed baseline facts as alerts, changes, activity, or signals. Facts belong in matter/timeline/order state; change signals require comparison against prior known state. No information is better than misleading information.
+
+## L-033: Classifier helpers must share precedence, not only keywords
+- Date: 2026-05-12
+- Context: Legal case-status normalization correctly treated `STAY REJECTED` as active, but a separate disposed-status helper still matched the word `rejected` and could suppress the next hearing date during provider import.
+- Rule: When one semantic rule has multiple helper consumers, test the shared precedence and each side-effect path. Negated phrases must be handled before broad keywords, and a helper that drives persistence side effects needs the same test coverage as the public classifier.

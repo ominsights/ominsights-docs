@@ -5,7 +5,7 @@ Version: 0.2
 Last updated: 2026-05-07
 Kiro design: `.kiro/specs/payment-architecture-gate/design.md`
 
-This document is the durable Om_docs pointer for the Payment Architecture Gate design. The full design lives in the Kiro spec so implementation can proceed through the requirements-first flow.
+This document is the durable `ominsights-docs` pointer for the Payment Architecture Gate design. The full design lives in the Kiro spec so implementation can proceed through the requirements-first flow.
 
 ## Design Verdict
 

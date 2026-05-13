@@ -1,0 +1,157 @@
+{
+  "run_at": "2026-05-12T00:35:02.071059+00:00",
+  "business_id": "ominsights_legal_dem_hyd_001",
+  "cleared_unconfirmed_previews": 1,
+  "results": [
+    {
+      "cnr": "APGU000054682016",
+      "snapshot_id": "f5720a05-788f-4d9f-b841-d41c5c1de03d",
+      "status": "ok",
+      "timeline_count": 56,
+      "order_count": 1,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 5,
+      "important_count": 48,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "APHC010214872023",
+      "snapshot_id": "7376a88f-95e9-4116-93a1-9c0515118987",
+      "status": "ok",
+      "timeline_count": 9,
+      "order_count": 2,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 1,
+      "important_count": 4,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "DLHC010239672023",
+      "snapshot_id": "47a8d77c-9cfa-4fdb-bbf9-be26595ac2aa",
+      "status": "ok",
+      "timeline_count": 1,
+      "order_count": 1,
+      "order_event_count": 1,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 1,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "DLHC010213652023",
+      "snapshot_id": "8038bb93-2815-4c20-adf9-18e558d17e57",
+      "status": "ok",
+      "timeline_count": 6,
+      "order_count": 6,
+      "order_event_count": 6,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 6,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "DLCT020446222022",
+      "snapshot_id": "44bd6377-57e5-4c15-9d59-ff54f1cbe56d",
+      "status": "ok",
+      "timeline_count": 11,
+      "order_count": 10,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 10,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "DLSW020513982019",
+      "snapshot_id": "94a8ee31-69ce-4f8e-aa5c-bee258db027d",
+      "status": "ok",
+      "timeline_count": 34,
+      "order_count": 23,
+      "order_event_count": 1,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 28,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "DLWT020121002021",
+      "snapshot_id": "81458722-11d9-44bd-b5f3-09a5793b4c91",
+      "status": "ok",
+      "timeline_count": 16,
+      "order_count": 14,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 14,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "CGHC010173442014",
+      "snapshot_id": "7734fd4f-2ed8-44dc-be58-1b276282d973",
+      "status": "ok",
+      "timeline_count": 4,
+      "order_count": 2,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 1,
+      "important_count": 3,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "UKHA020175432024",
+      "snapshot_id": "5b849275-3bda-48c6-ade0-8187f94bc7a3",
+      "status": "ok",
+      "timeline_count": 1,
+      "order_count": 1,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 1,
+      "important_count": 0,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    },
+    {
+      "cnr": "UPBU020037562025",
+      "snapshot_id": "fba5894e-4c81-4844-bff3-3c36560ae442",
+      "status": "ok",
+      "timeline_count": 2,
+      "order_count": 0,
+      "order_event_count": 0,
+      "missing_order_ids": [],
+      "critical_count": 0,
+      "important_count": 2,
+      "raw_keys": [
+        "data",
+        "meta"
+      ]
+    }
+  ]
+}

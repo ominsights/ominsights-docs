@@ -8,7 +8,7 @@
 | UI work | `../.ai-playbooks/ui-playbook.md` | `../.ai-playbooks/ui-agnostic-shell-lld.md`, `../.ai-playbooks/ui-vertical-depth-lld.md` |
 | Business Service work | `../.ai-playbooks/bs-playbook.md` | `../.ai-playbooks/bs-agnostic-core-lld.md`, `../.ai-playbooks/bs-vertical-depth-lld.md` |
 | Context Engine / MCP work | `../.ai-playbooks/ce-mcp-playbook.md` | `../.kiro/steering/context-engine.md` |
-| File Processing work | `om-insights-file-processing/FILE_PROCESSING_CURRENT_STATE.md` | `om-insights-file-processing/FILE_PROCESSING_LOCAL_VS_PROD.md` |
+| File Processing work | `../.ai-playbooks/fp-playbook.md` | `om-insights-file-processing/FILE_PROCESSING_CURRENT_STATE.md`, `om-insights-file-processing/FILE_PROCESSING_LOCAL_VS_PROD.md` |
 | Cross-service feature | `platform/features/` | `platform/OMINSIGHTS_PLATFORM_ARCHITECTURE.md` |
 | Production hardening | `platform/hardening/` | Environment map, security patterns, deployment runbooks |
 | Understanding the product | `../.kiro/steering/product.md` | `platform/OMINSIGHTS_PLATFORM_ARCHITECTURE.md` |

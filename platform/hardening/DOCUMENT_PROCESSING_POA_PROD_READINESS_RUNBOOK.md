@@ -1,7 +1,7 @@
 # Document Processing PoA Production Readiness Runbook
 
 Status: Production deployment readiness contract for the first real document
-Last updated: 2026-05-07
+Last updated: 2026-05-12
 Audience: founder, infra owner, future AI agents, release reviewers
 Scope: OmInsights document upload, File Processing, MongoDB retrieval corpus, MCP search, and production infra gates
 
@@ -40,21 +40,22 @@ Do not open real-document production usage until Tier 1 is complete and the PoA 
 
 ## 3. Production Provider Posture
 
-The current code is deployed-safe for the current OpenAI path:
+PoA production is configured for the Bedrock-first no-reindex path:
 
 | Area | Current Code Support |
 |------|----------------------|
-| FP embedding default | OpenAI `text-embedding-3-small`, 1536 dimensions |
-| FP prod guardrail | `REQUIRED_EMBEDDING_PROVIDER=openai` in FP CDK |
-| FP prod parser default | `PARSER_PROVIDER=basic_text` in FP CDK |
-| MCP embedding default | OpenAI `text-embedding-3-small` |
+| FP local/default embedding | OpenAI `text-embedding-3-small`, 1536 dimensions for local/dev test data |
+| FP prod-entry embedding | Bedrock Titan v2 `amazon.titan-embed-text-v2:0`, 1024 dimensions from shared SSM parameters |
+| FP prod embedding guardrail | FP CDK sets `REQUIRED_EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_MODEL`, and `REQUIRED_EMBEDDING_DIMENSIONS` from shared SSM parameters |
+| FP prod parser default | `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` in FP CDK |
+| MCP local/default embedding | OpenAI `text-embedding-3-small` unless env overrides it |
+| MCP prod-entry embedding | Bedrock Titan v2 via CE/MCP CDK env from the same shared SSM parameters |
+| MCP prod embedding guardrail | CE/MCP CDK sets required provider/model/dimensions from the same shared file-processing SSM parameters |
 | Vector index name | `vector_index` |
 
-If PoA production starts with OpenAI, create a 1536-dimensional Atlas Vector Search index and keep FP and MCP OpenAI-aligned.
+For PoA production, create a fresh 1024-dimensional Atlas Vector Search index and keep FP and MCP Bedrock-aligned before the first real document.
 
-If PoA production starts with Bedrock, change FP and MCP together before the first real document, create a fresh 1024-dimensional `vector_index`, and keep the production database empty until that alignment is verified.
-
-Do not upload real production documents with one provider and plan to switch later without a reindex event.
+Do not upload real production documents with OpenAI and plan to switch later without a reindex event. If leadership deliberately changes the first-real-data provider back to OpenAI, update FP, MCP, shared SSM parameters, and Atlas `vector_index` dimensions together before any real document is uploaded.
 
 ## 4. Tier 1 Gates Before First Real Document
 
@@ -67,12 +68,17 @@ Do not upload real production documents with one provider and plan to switch lat
 | Vector search index | MCP + Infra | `om-insights-mcp-servers/scripts/create_vector_index.py` is provider/dimension aware | Run against production cluster with final provider dimensions | Atlas Search index `vector_index` is READY |
 | S3 documents bucket | Infra | Storage stack creates `ominsights-documents-prod`, versioned, encrypted, public blocked | Deploy storage stack and verify bucket | SSM `/ominsights/prod/infra/documents-bucket-name` exists |
 | SQS queues and DLQs | Infra | Messaging stack creates input queue, worker FIFO queue, DLQs | Deploy messaging stack before FP | SSM queue URLs/ARNs exist; DLQs attached |
-| SQS visibility timeout | Infra | Prod config sets input 180s, worker 1800s | Verify queue attributes after deploy | Worker `VisibilityTimeout >= 300`, expected `1800` |
+| Legal order PDF queue | BS + Infra | Business Service CDK creates a dedicated FIFO queue and worker Lambda for provider court-order PDF downloads | Deploy BS stack with `LEGAL_ORDER_PDF_DOWNLOAD_QUEUE_URL` set from the created queue | Imported eCourts orders move from `pending/downloading` to linked PDF documents without request-thread work |
+| SQS visibility timeout | Infra | Prod config sets input 180s, worker 1800s; FP Worker Lambda timeout is 900s | Verify queue attributes after deploy | Worker `VisibilityTimeout >= 900`, expected `1800` |
 | Secrets | Infra + Ops | Secrets stack creates placeholders only | Overwrite placeholders with real values before service deploy | Secrets are not `REPLACE_ME` |
-| Alarm subscriber | Ops | Observability stack supports `alarm_email` context/config and DLQ alarms | Deploy with subscriber or add SNS subscription | Confirm SNS subscription and email confirmation |
+| Alarm subscriber | Ops | Observability stack requires `alarm_email` for prod unless explicitly bypassed with `allow_missing_alarm_subscriber=true` | Deploy with subscriber or consciously override only for non-user test stacks | Confirm SNS subscription and email confirmation |
 | FP service stack | FP + Infra | FP CDK consumes shared SSM params and deploys Router/Worker/Reindex Docker Lambdas | Deploy after shared infra and secrets exist | Lambdas have env vars and event sources |
 | BS trigger config | BS + Infra | BS sends SQS only when `settings.is_production` and queue URL exists | Set `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` from shared SSM/export | Upload route queues a message |
-| MCP embedding match | MCP + Infra | MCP supports OpenAI/Bedrock through env; no startup mismatch guard yet | Set MCP provider/model/dims to match FP and vector index | MCP query embedding dimensions match stored chunks |
+| MCP embedding match | MCP + Infra | MCP startup guard validates required provider/model/dimensions when configured | Set MCP required provider/model/dims to match FP and vector index | MCP query embedding dimensions match stored chunks |
+| `.doc` acceptance truth | BS + FP + UI | BS/UI reject legacy `.doc`; current accepted formats are PDF, DOCX, and TXT | Keep rejection unless a capable secure parser is wired and tested | Upload contract and parser behavior match |
+| In-flight, staged-publish, and failed-processing cleanup | FP + BS | Worker checks document ownership/existence before store/reference/status writes, stages chunks outside tenant query scope, publishes only after reference artifacts, fails closed on primary publish-count mismatch, and rolls back vectors/reference files if deletion or any pre-completion failure happens after writes | Run multi-chunk upload, delete-during-processing, publish-count mismatch, and reference-write-failure proofs before real legal users | Uploaded/failed/deleted documents cannot leave searchable chunks behind |
+| S3 delete/retention semantics | Infra + BS + FP | BS user delete purges current and noncurrent S3 versions for raw files and processed prefixes and fails closed if purge fails; FP rollback can purge processed reference versions | Decide lifecycle/audit/KMS policy separately before long-lived prod | Delete and rollback proofs cover current objects and versioned/noncurrent artifacts |
+| Chunk DR artifact | FP + Infra | Default-mode FP writes `chunks.jsonl` with chunk text/provenance/vectors under the processed prefix | Verify it is written and deleted with the document | Same-contract Mongo chunk restore does not require re-embedding |
 | Synthetic upload-search-delete | Release owner | Code supports upload, status, chunks, search, delete cleanup | Run full smoke test before users | Test document completed, searchable, and fully deleted |
 
 Tier 1 is not optional. If any item is not done, the system may still deploy, but it is not ready for the first real document.
@@ -81,12 +87,13 @@ Tier 1 is not optional. If any item is not done, the system may still deploy, bu
 
 | Gate | Why | Lean Owner |
 |------|-----|------------|
-| MCP mismatch guard | Prevents query-time provider drift from silently returning bad retrieval | MCP |
+| Scheduled upload/search/delete canary | Manual script exists; schedule only after real usage begins | Ops |
 | Stuck-processing runbook/query | DLQ messages can leave docs in `uploaded` or `processing` until operator recovery | BS + FP |
 | CloudWatch FP dashboard panels | Lambda duration, errors, throttles, DLQ depth, and concurrency need one screen | Infra |
 | S3 lifecycle policy | Raw and processed files should not accumulate cost forever | Infra |
+| Least-privilege IAM tightening | Current FP Lambda policies are broad for S3/secrets/Bedrock; acceptable for early wiring but should narrow before wider production exposure | Infra + FP |
 | Atlas connection monitoring | Lambda concurrency is safe now, but production should watch `connections.current` | Ops |
-| Synthetic canary cadence | Upload/search/delete proof should run manually first, then scheduled when real usage begins | Ops |
+| Restore drill for `chunks.jsonl` | The artifact exists; restoration should be rehearsed before higher-scale usage | FP + Infra |
 
 ## 6. Tier 3 Deferred Until Measured Need
 
@@ -98,6 +105,9 @@ Tier 1 is not optional. If any item is not done, the system may still deploy, bu
 | Reindex trigger | Before any provider/model/chunking migration |
 | Queue sharding beyond `business_id` | Same-business bulk uploads become user-visible lag |
 | Atlas Search `$search` index | MCP actually uses Atlas `$search`; current MCP uses `$vectorSearch`, Mongo `$text`, regex fallback, overview |
+| Images/PPTX/XLSX support | Beta evidence shows real users need those formats and scan/parser decisions are approved |
+| Malware scan/quarantine infra | Before broader Office/image uploads; current narrow format set does not require pre-building it |
+| Contextual retrieval v2 | Retrieval eval shows context-related misses after baseline search is trusted |
 
 ## 7. Deployment Order
 
@@ -115,7 +125,10 @@ Use this order so service stacks do not read missing SSM parameters or missing s
 9. Deploy Business Service with queue URL
 10. Deploy or point UI to production BS
 11. Run synthetic upload-search-delete smoke test
-12. Only then allow real PoA users
+12. Run synthetic CNR import with one order PDF and verify the Legal Order PDF worker links exactly one document to the matter project
+13. Run `.doc` rejection proof
+14. Run delete-during-processing proof before real legal documents
+15. Only then allow real PoA users
 ```
 
 Current shared infra stack names:
@@ -176,18 +189,6 @@ The script currently creates, among many other service indexes:
 
 Run the MCP vector-index script against the same production database. The index name must remain `vector_index` unless MCP code changes.
 
-Current OpenAI production path:
-
-```bash
-cd om-insights-mcp-servers
-MONGODB_URI=<prod-uri-from-secret> \
-BUSINESS_DATABASE=business-service \
-EMBEDDING_PROVIDER=openai \
-EMBEDDING_DIMENSIONS=1536 \
-VECTOR_INDEX_NAME=vector_index \
-python -m scripts.create_vector_index
-```
-
 Bedrock-first production path:
 
 ```bash
@@ -196,6 +197,18 @@ MONGODB_URI=<prod-uri-from-secret> \
 BUSINESS_DATABASE=business-service \
 EMBEDDING_PROVIDER=bedrock \
 BEDROCK_DIMENSIONS=1024 \
+VECTOR_INDEX_NAME=vector_index \
+python -m scripts.create_vector_index
+```
+
+OpenAI remains valid for local/dev and would require an explicit first-real-data decision reversal:
+
+```bash
+cd om-insights-mcp-servers
+MONGODB_URI=<prod-uri-from-secret> \
+BUSINESS_DATABASE=business-service \
+EMBEDDING_PROVIDER=openai \
+EMBEDDING_DIMENSIONS=1536 \
 VECTOR_INDEX_NAME=vector_index \
 python -m scripts.create_vector_index
 ```
@@ -307,6 +320,7 @@ Mongo/S3 pass criteria:
 - `document_chunks` count for `document_id` is zero.
 - Raw S3 object is deleted.
 - Processed `extracted.md` / `metadata.json` artifacts are deleted or absent.
+- If the documents bucket is versioned, user-delete proof shows no lingering raw or processed versions for the deleted document.
 - MCP search no longer returns the deleted document.
 
 ### 11.4 Re-Upload Proof
@@ -320,6 +334,40 @@ Pass criteria:
 - Neither stays stuck in `uploaded`.
 
 This proves the dedup key is document/action based, not filename/size based.
+
+### 11.5 Legal Order PDF Proof
+
+Use a non-client CNR whose provider payload has at least one order with a bare PDF filename.
+
+Pass criteria:
+
+- Business Service confirm/import creates or reuses the matter-owned project.
+- `LEGAL_ORDER_PDF_DOWNLOAD_QUEUE_URL` is populated in the Business Service Lambda environment.
+- The Legal Order PDF worker receives one FIFO message per stable provider order identity.
+- The worker uses the provider `order-md/{filename}` path before any direct display URL fallback.
+- The created document metadata includes `source_provider`, `source_cnr_number`, `source_order_id`, `source_order_filename`, and `source_order_key`.
+- Re-importing the same CNR after deleting/archiving the matter does not create duplicate order PDFs in the matter project.
+- Timeline rows link the PDF to the exact order/hearing date when provider `orderDate` and timeline dates match.
+
+### 11.6 `.doc` Rejection Proof
+
+Upload a non-client legacy binary Word `.doc` test file through the UI or Business Service API.
+
+Pass criteria:
+
+- The upload is rejected consistently with a user-safe message.
+- The system must not accept `.doc` and then fail later because `basic_text` treated it as DOCX.
+
+### 11.7 Delete During Processing Proof
+
+Use a synthetic document and slow/failing parser test setup if needed.
+
+Pass criteria:
+
+- Delete the document while FP is still processing.
+- Worker must not write new searchable chunks after delete.
+- Final MongoDB state has no `documents` record and zero `document_chunks` for the document.
+- Processed artifacts are absent or cleaned up by the delete path/recovery path.
 
 ## 12. DLQ and Stuck Processing
 
@@ -356,6 +404,14 @@ Before beta users, either keep this as a manual runbook or add a small recovery 
 |------|-----------------|------------|
 | Private Lambda cannot reach public APIs | FP Lambdas run in private subnets; OpenAI/LlamaParse/SQS public calls need NAT unless endpoints exist | Keep Parkable NAT active or add required interface endpoints |
 | SQS visibility too short | Prod config sets worker queue visibility to 1800s | Verify queue attribute after deploy |
+| Legal order PDF queue missing | Imported court orders remain in pending/downloading and users do not get linked PDFs | Verify `LEGAL_ORDER_PDF_DOWNLOAD_QUEUE_URL`, worker event source, DLQ, and one synthetic CNR order-PDF proof |
+| `.doc` accepted again without parser support | Users upload legacy Word files that the secure prod parser cannot parse | Keep `.doc` rejected unless a capable parser and tests are added |
+| Delete races Worker | Deleted legal document becomes searchable after a slow Worker finishes | Write-time existence defense and rollback are implemented; still run delete-during-processing proof |
+| Failed processing after vector write | Failed legal document remains searchable because chunks were written before a later S3/reference error | Generic pre-completion rollback is implemented; run reference-write-failure proof |
+| Partial chunks visible before Ready | Large document inserts expose some chunks while status is still `uploaded`/`processing` | Mongo chunks are staged under `__indexing__:{business_id}` and published after reference artifacts; primary publish count must match expected chunks; run a multi-chunk proof |
+| Empty upload zombie | Zero-byte upload creates metadata but FP rejects `file_size=0` message | BS rejects zero-byte and whitespace-only TXT files before storage/metadata |
+| Versioned bucket keeps deleted files | S3 delete hides latest key but leaves old versions and storage cost | User delete and FP rollback purge versions where they own cleanup; decide lifecycle/audit-retention and test it |
+| Overbuying infra early | Search Nodes, PrivateLink, ECS OCR workers, or canaries are built before evidence | Keep quality gates mandatory, but defer always-on cost until measured trigger |
 | Secrets still placeholders | Secrets stack creates dummy values | Overwrite and test before service deploy |
 | Atlas TLS failure | FP uses `certifi.where()`; Docker must include certifi | Verify Lambda Mongo connection before uploads |
 | Wrong vector dimensions | Atlas vector index dimension is fixed per index | Create index only after provider decision |
@@ -363,6 +419,7 @@ Before beta users, either keep this as a manual runbook or add a small recovery 
 | DLQ alarms with no receiver | Topic exists; subscriber may be missing | Add/confirm email or Slack subscription |
 | Docker image cold start | FP uses Docker Lambda image | Accept for beta or add provisioned concurrency later |
 | CDK runtime warning | Current synth can warn about Node 20 deprecation | Upgrade local/deploy Node before serious prod operations |
+| CDK VPC import warnings | Current synth imports VPC/subnet IDs from SSM token lists, which CDK warns cannot satisfy constructs needing concrete subnet lists at synth time | Current Lambda VpcConfig synthesizes, but keep this on the deploy-day watchlist; if a future construct needs concrete subnets, switch to lookup/import-list strategy |
 
 ## 14. Go / No-Go
 
@@ -385,6 +442,9 @@ Do not process real legal production documents if:
 - Atlas vector index is missing or has the wrong dimensions.
 - Secrets are placeholders.
 - FP can call a parser/provider that violates the approved prod data boundary.
+- `.doc` is re-enabled without a capable approved parser.
+- Delete during processing can recreate searchable chunks.
+- Delete proof ignores S3 object versions while bucket versioning is enabled.
 - SQS DLQ alarms have no receiver.
 - The smoke test cannot prove search and delete.
 
@@ -394,10 +454,17 @@ Do not process real legal production documents if:
 |----------|------|--------|
 | P1 before first real doc | Execute Tier 1 infra gates | External setup, not code |
 | P1 before first real doc | Run smoke upload-search-delete | Pending deployment |
-| P2 before beta users | MCP startup mismatch guard | Not implemented |
+| P1 before first real doc | Prove `.doc` rejection | Code implemented; proof required during smoke |
+| P1 before first real doc | Prove in-flight delete and generic pre-completion rollback | Code implemented; proof required during smoke |
+| P1 before first real doc | Prove S3 versioned-delete purge and decide lifecycle/audit policy | BS and FP version purge code implemented; lifecycle/audit/KMS policy remains |
+| P1 before first real CNR import | Run Legal Order PDF proof | Pending deployment |
+| P2 before beta users | MCP startup mismatch guard | Implemented; deploy config must set required provider/model/dimensions |
 | P2 before beta users | Stuck-processing operator runbook/script | Manual query documented here |
 | P2 before beta users | Richer FP dashboard panels | DLQ dashboard exists; service panels deferred |
+| P2 before beta users | Restore drill for `chunks.jsonl` | Artifact implemented; restore rehearsal deferred |
 | P3 after measured need | Presigned upload | Product decision after file-size evidence |
+| P3 after measured need | Broader format support and malware scan/quarantine | Add when users need images/Office formats beyond current scope |
+| P3 after retrieval evidence | Contextual retrieval v2 | Defer until baseline retrieval issues are measured |
 | P3 before any provider migration | Reindex trigger/runbook | Deferred until migration |
 
 ## 16. Changelog
@@ -405,3 +472,7 @@ Do not process real legal production documents if:
 | Date | What | Why |
 |------|------|-----|
 | 2026-05-07 | Created PoA production readiness runbook for Document Processing | Code hardening is largely complete, but first-real-document readiness depends on Atlas, AWS networking, secrets, indexes, alarms, and smoke proof being executed in the right order |
+| 2026-05-11 | Added Legal Order PDF worker queue and synthetic CNR order-PDF proof to PoA gates | eCourts imports now auto-download provider order PDFs through a dedicated BS worker path that must be deployed and smoke-tested separately from generic uploads |
+| 2026-05-12 | Added first-real-document gates and cost-quality phasing | Records `.doc`, in-flight delete, S3 versioned-delete, `chunks.jsonl`, broader format, malware scan, and contextual retrieval decisions as phase gates so prod avoids irreversible mistakes without pre-beta overbuilding |
+| 2026-05-12 | Recorded code-level prod-readiness closures | `.doc` rejection, in-flight delete defense, version-aware S3 purge, `chunks.jsonl`, FP/MCP embedding guardrails, and prod alarm-subscriber enforcement are implemented; external infra setup and smoke proof remain |
+| 2026-05-12 | Added live E2E smoke-test findings | Local BS/FP/Mongo validation closed empty-upload zombie state, provider batching, staged chunk visibility, publish-count enforcement, local multipart logging, and Makefile CDK Python drift; PoA gates now call out multi-chunk staged-publish proof and 900s Worker timeout alignment. |

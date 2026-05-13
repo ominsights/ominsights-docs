@@ -114,6 +114,7 @@ as a typo, not a supported convention.
 | `FROM_EMAIL` / `FROM_NAME` | Email sender | config_value | `.env.example` | `noreply@ominsights.in` / `OmInsights` | Env/default | Required for mail | Email metadata drift |
 | `AWS_REGION` | AWS region | config_value | `.env.example` | `ap-south-1` | Lambda env | Required | AWS clients use wrong region |
 | `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` | SQS input queue URL | service_url | `.env.example` | empty local | SSM `/ominsights/prod/infra/input-queue-url` via BS CDK | Required for upload processing | Uploaded docs do not enqueue |
+| `LEGAL_ORDER_PDF_DOWNLOAD_QUEUE_URL` | Legal order PDF worker SQS queue URL | service_url | `.env.example` | empty local | BS CDK-created FIFO queue | Required for production court-order PDF auto-download | Imported orders remain pending and users do not get linked PDFs |
 | `OPENAI_API_KEY` | Optional BS AI enrichment key | credential | `.env.example` | empty | Not wired in BS CDK today | Optional/currently not core | Future enrichment fails |
 | `OPENAI_MODEL` | Optional BS AI model | config_value | `.env.example` | `gpt-4o-mini` | Env/default | Optional | Future enrichment model drift |
 | `FRONTEND_URL` | Allowed CORS origin and public app URL | service_url | `.env.example` | `http://localhost:4200` | CDK context/env `FRONTEND_URL` | Required in strict envs | CORS fails closed or validation fails |
@@ -239,13 +240,13 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | `PARSER_PROVIDER` | Parser choice | config_value | `.env.example` | `basic_text` | FP CDK env `basic_text` | Required | Parser chosen by secret presence or fails |
 | `LLAMAPARSE_API_KEY` / `LLAMAPARSE_SECRET_NAME` | LlamaParse credential | credential | `.env.example` | empty | Secrets Manager if parser enabled | Required only for `llamaparse` | LlamaParse mode fails |
 | `LLAMAPARSE_TIMEOUT_SECONDS` | LlamaParse timeout | config_value | `.env.example` | `240` | FP CDK env | Required if parser enabled | Worker timeout/cost drift |
-| `EMBEDDING_PROVIDER` | Stored document embedding provider | config_value | `.env.example` | `openai` | FP CDK env `openai` | Required | Retrieval provider mismatch |
-| `REQUIRED_EMBEDDING_PROVIDER` | Fail-fast provider guard | config_value | `.env.example` | `openai` | FP CDK env `openai` | Required in prod | Silent embedding drift |
+| `EMBEDDING_PROVIDER` | Stored document embedding provider | config_value | `.env.example` | `openai` | Prod-entry FP CDK env `bedrock` | Required | Retrieval provider mismatch |
+| `REQUIRED_EMBEDDING_PROVIDER` | Fail-fast provider guard | config_value | `.env.example` | empty/local | Prod-entry FP CDK env `bedrock` | Required in prod | Silent embedding drift |
 | `OPENAI_API_KEY` / `OPENAI_API_KEY_SECRET_NAME` | OpenAI embedding key | credential | `.env.example` | empty | `ominsights/prod/openai-api-key` secret name | Required when provider is OpenAI | Embedding writes fail |
-| `OPENAI_EMBEDDING_MODEL` | Embedding model | config_value | `.env.example` | `text-embedding-3-small` | SSM `/ominsights/prod/file-processing/embedding-model-id` | Required | Vector dimensions mismatch |
-| `EMBEDDING_DIMENSIONS` | Embedding dimensions | config_value | `.env.example` | `1536` | FP CDK env | Required | Vector index mismatch |
+| `OPENAI_EMBEDDING_MODEL` | OpenAI embedding model | config_value | `.env.example` | `text-embedding-3-small` | FP CDK keeps `text-embedding-3-small` for OpenAI fallback | Required when provider is OpenAI | Vector dimensions mismatch |
+| `EMBEDDING_DIMENSIONS` | Embedding dimensions | config_value | `.env.example` | `1536` | Prod-entry FP CDK/SSM `1024` | Required | Vector index mismatch |
 | `EMBEDDING_TIMEOUT_SECONDS` | Embedding timeout | config_value | `.env.example` | `60` | FP CDK env | Required | Worker timeout drift |
-| `BEDROCK_MODEL_ID` / `BEDROCK_DIMENSIONS` | Bedrock embedding config | config_value | `.env.example` | Titan placeholder / `1024` | FP CDK env | Required when provider is Bedrock | Bedrock embedding fails |
+| `BEDROCK_MODEL_ID` / `BEDROCK_DIMENSIONS` | Bedrock embedding config | config_value | `.env.example` | Titan placeholder / `1024` | Prod-entry SSM/CDK Titan v2 / `1024` | Required when provider is Bedrock | Bedrock embedding fails |
 | `document_worker_config.yaml` chunking/default_limits/lambda/logging | Worker tuning | config_value | YAML | YAML defaults | Docker image/YAML/env | Required | Processing throughput/limits drift |
 | `document_router_config.yaml` queue/S3/Mongo/default limits | Router tuning | service_url/config_value | YAML | YAML/env defaults | Docker image/YAML/env | Required | Gate validation/forwarding fails |
 
@@ -361,7 +362,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | Business Service allowed missing strict-env settings until first use | Missing startup validation | Fixed: strict profile validation added |
 | Business Service JWT TTL settings existed but AuthService used hardcoded TTLs | Config-runtime drift | Fixed: AuthService now uses settings TTLs |
 | MCP accepted `mongodb://localhost:27017` default even in prod-like profiles | Dangerous default | Fixed: strict profiles require `MONGODB_URI` |
-| File Processing could inherit local Mongo/S3/OpenAI defaults if prod wiring was missing | Dangerous default / missing startup validation | Fixed: strict profile validation now requires Mongo, S3 bucket, and OpenAI secret when OpenAI embeddings are selected |
+| File Processing could inherit local Mongo/S3/OpenAI defaults if prod wiring was missing | Dangerous default / missing startup validation | Fixed: strict profile validation now requires Mongo, S3 bucket, and provider-specific embedding guardrails; OpenAI secret is required only when OpenAI embeddings are selected |
 | CE dev body logging could run for non-prod profile names like staging | Secrets in logs risk | Fixed: body logging now local/dev/test only |
 | MCP embedding/vector index config remains split across YAML/env/module constants | Config fragmentation | Recorded as fix-on-touch in CE/MCP playbook |
 | BS -> MCP invalidation has no app-level auth header | Undocumented internal dependency | Documented here; future hardening should add internal auth if route becomes sensitive |

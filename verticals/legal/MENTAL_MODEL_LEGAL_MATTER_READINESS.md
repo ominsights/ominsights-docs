@@ -515,10 +515,10 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 │                                                             │
 │   Confirm returns in <3 seconds (metadata only).            │
 │   PDFs download in background (daemon threads local,        │
-│   SQS worker in production).                                │
+│   FIFO SQS + dedicated worker Lambda in production).        │
 │   Failed downloads self-heal on next refresh.               │
 │                                                             │
-│   Status: LOCKED ✓ (local), SQS deferred for prod deploy   │
+│   Status: LOCKED ✓                                          │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -562,6 +562,37 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Provider Payload Strategy
+
+Layer 1 must not be built around one CNR, one state, one court, or one provider spelling.
+
+Provider fields are treated as **families of aliases**, not a single schema:
+
+```
+Court status:
+  Prefer caseStatus / case_status / statusOfCase / stageOfCase.
+  Treat generic status as transport/provider status unless no court-specific field exists.
+  Disposal fields and decision dates can prove disposed state even when status text is weak.
+
+Timeline:
+  Merge rich business-on-date rows with compact hearing-history rows.
+  businessOnDate = what happened on that hearing date.
+  hearingDate    = next date given from that hearing.
+  purpose        = court/cause-list shorthand, useful but not authoritative.
+  business text  = richest clerk/proceeding note when available.
+
+Orders:
+  Merge interim orders, judgment/final orders, order details, and file records.
+  Prefer stable order identity, date, filename, and stored document id over expiring URLs.
+
+Matter context:
+  Preserve high-value metadata when present:
+  case type statute text, district/state, judge(s), advocates, disposal type,
+  contested status, hearing count, order count, IA/process/FIR/subordinate-court fields.
+```
+
+The normalized payload is a **loss-minimizing working copy**, not blind trust in provider JSON. Raw snapshots stay available for replay while normalized fields stay stable for UI, CE prompts, readiness packets, and tests.
+
 ### The Order PDF Reality
 
 ```
@@ -601,7 +632,7 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 CONFIRM IMPORT (synchronous, <3 seconds)
 │
 ├── 1. Validate snapshot exists and not expired
-├── 2. Check for duplicate CNR
+├── 2. Check for duplicate active CNR
 ├── 3. Create matter record
 ├── 4. Auto-create project ("{title} — {CNR}")
 ├── 5. Store linked_project_id on matter
@@ -612,10 +643,14 @@ CONFIRM IMPORT (synchronous, <3 seconds)
 │
 └── ASYNC (background, non-blocking)
     │
-    ├── For each order with a PDF URL:
+    ├── For each order with a PDF source:
     │   ├── Atomic claim: set pdf_status = "downloading"
     │   │   (prevents race on double-confirm)
-    │   ├── Download PDF (httpx, follow redirects, timeout)
+    │   ├── Local/dev: daemon worker thread
+    │   ├── Production: FIFO SQS message → dedicated worker Lambda
+    │   ├── Download PDF
+    │   │   Primary: provider order-md endpoint from CNR + filename
+    │   │   Fallback: trusted direct order_url if present
     │   ├── Validate: %PDF magic bytes + size limit
     │   ├── Store in project via DocumentService
     │   ├── Link document to matter (append_document_link)
@@ -624,12 +659,12 @@ CONFIRM IMPORT (synchronous, <3 seconds)
     │   ├── Trigger File Processing (parse → chunk → embed)
     │   └── Log success
     │
-    ├── If download fails (timeout, 403, 404, corrupt):
+    ├── If queue/send/download fails (timeout, 403, 404, corrupt):
     │   ├── Mark pdf_status = "unavailable" or "failed"
     │   ├── Log warning (not error — expected for some orders)
-    │   └── Next refresh will retry if URL becomes available
+    │   └── Next refresh will retry if source becomes available/stale
     │
-    └── If no URL provided by provider:
+    └── If no PDF source provided by provider:
         └── Mark pdf_status = "unavailable" immediately
 ```
 
@@ -642,9 +677,10 @@ MANUAL "CHECK FOR UPDATES" (lawyer clicks button)
 ├── Diff fresh data against stored matter state
 ├── For new/changed data:
 │   ├── New hearing → append timeline row
+│   ├── Richer hearing business text → enrich existing row, no duplicate
 │   ├── New order metadata → append to ledger
 │   ├── Next date changed → update matter + change signal
-│   ├── Status changed → update matter + change signal
+│   ├── Court status changed → update matter + change signal
 │   └── Previously unavailable PDF now has URL → download it
 │
 ├── Show: "Last checked: just now. 2 changes found."
@@ -664,7 +700,9 @@ MANUAL "CHECK FOR UPDATES" (lawyer clicks button)
 ✅ Provider schema changes (raw snapshot preserved, replay later)
 ✅ File Processing not running (doc stored, processing stays "pending")
 ✅ Multiple orders on same date (match by order_id, fallback to date+index)
-✅ Matter deletion (soft-delete, project follows existing cleanup pattern)
+✅ Rich business text appears later or adapter improves (refresh enriches row)
+✅ Provider returns sparse data (do not delete old history from one sparse response)
+✅ Matter deletion (hard-delete matter data + project; 60-day CNR tombstone only)
 ```
 
 ### What Layer 1 Hands Off to Layer 2
@@ -705,7 +743,7 @@ Project with all documents
 
 ## Layer 1 → Layer 2 Transition Readiness
 
-Layer 1 is **complete for beta**. The handoff to Layer 2 is clean:
+Layer 1 is **complete for beta** and Layer 2's narrow golden path is now built locally. The handoff remains the core product model:
 
 ```
 LAYER 1 (DONE):
@@ -714,10 +752,11 @@ LAYER 1 (DONE):
    Here are metadata-level obligation candidates.
    The matter has a project with all documents searchable."
 
-LAYER 2 (NEXT):
-  "I'll read those chunks with CE, extract actual court directions,
-   create source-linked obligation candidates with confidence scores
-   and coverage estimates, and let the lawyer review them."
+LAYER 2 (BUILT GOLDEN PATH):
+  "I'll read those chunks with CE/MCP, extract actual court directions,
+   create source-linked obligation candidates with confidence labels,
+   coverage estimates, short lawyer-action headlines, and let the lawyer
+   review them."
 ```
 
 The critical contract between layers:
@@ -725,6 +764,7 @@ The critical contract between layers:
 - Layer 2 provides the **intelligence** (what the orders actually direct)
 - Layer 1 never claims to understand order content
 - Layer 2 never claims completeness (coverage confidence, not certainty)
+- Business Service remains the gate: CE/MCP produce candidates, BS validates, and the lawyer confirms/edits/dismisses before a candidate becomes trusted memory
 
 ---
 
@@ -889,6 +929,9 @@ Every AI candidate must carry:
 - lifecycle status;
 - proof status;
 - relevance.
+- original court wording as `description`;
+- short task phrasing as `lawyer_action` when available;
+- advisory urgency/repetition/cost/opponent-side signals when supported by the source.
 
 Editing an AI candidate makes the edited text canonical, while preserving the original AI text in review metadata.
 
@@ -953,9 +996,18 @@ Both / unclear
 
 Opponent obligations are useful context, but they must not flood the main task list.
 
+The card headline should be the lawyer's action, not raw court prose:
+
+```
+Good headline: File written statement by 15 June 2026
+Court wording: Respondent is hereby directed to file the written statement...
+```
+
+If the model emits a pure disposition fact, such as "Appeal dismissed for default without costs", it is not an obligation unless the order also directs a party to act. The validator rejects pure disposition facts and downgrades mixed disposition/direction text.
+
 ### Layer 2 V1 Scope
 
-Build:
+Built locally:
 
 - extraction from linked order PDFs;
 - source refs, confidence labels, coverage, relevance;
@@ -963,7 +1015,10 @@ Build:
 - proof linking;
 - packet coverage line;
 - acceptance/edit/dismiss/cannot-determine metrics;
-- beta feedback: "Did we miss anything important?"
+- beta feedback: "Did we miss anything important?";
+- capped timeline context and party-role guidance in the extraction query;
+- optional advisory judgment fields: lawyer action, obligation kind, urgency/risk, repetition, likely already addressed, and non-obligation flag;
+- configured MCP seed/catalog activation from `.env` plus local MCP cache invalidation.
 
 Do not build yet:
 

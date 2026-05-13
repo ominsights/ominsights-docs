@@ -33,7 +33,7 @@ Use this checklist with the current OmInsights reality:
 
 Primary internal references:
 
-- [Om_docs README](../../README.md)
+- [OmInsights Docs README](../../README.md)
 - [India Legal Vertical Matter Readiness Implementation Plan](../../../om-insights-business-service/implementation_plan.md)
 - [Business Mode Readiness Plan](../features/BUSINESS_MODE_READINESS_PLAN.md)
 - [Payment Architecture Gate Requirements](../features/PAYMENT_ARCHITECTURE_GATE_REQUIREMENTS.md)
@@ -60,7 +60,7 @@ Verification snapshot:
 
 | Check | Result |
 |---|---|
-| Business Mode and Legal focused tests | 164 passed |
+| Business Mode and Legal focused tests | Run current focused suites before signoff; most recent pre-release sweep reported 203 passing focused tests |
 | Angular production build | Pass, with one pre-existing SCSS budget warning on the workspace component |
 | Secrets map completeness | Complete across Admin Portal UI, Business Service, Context Engine, MCP Server, File Processing, shared logging, and AWS/CDK wiring |
 | Security patterns | Complete taxonomy, resolution, naming, validation, logging, and new-dependency checklist |

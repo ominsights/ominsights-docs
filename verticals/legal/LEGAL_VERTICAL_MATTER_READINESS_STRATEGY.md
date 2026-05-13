@@ -1,8 +1,8 @@
 # Legal Vertical Matter Readiness Strategy
 
 Status: product strategy, validation thesis, and phased implementation roadmap
-Version: 2.2
-Last updated: 2026-05-10
+Version: 2.5
+Last updated: 2026-05-12
 Audience: OmInsights product, engineering, and AI agents
 Scope: Legal vertical depth across Admin Portal UI, Business Service, Context Engine, MCP tools, document processing, and third-party court-data adapters
 
@@ -12,6 +12,14 @@ This document is not a playbook or LLD. It captures the current product thesis a
 - `.ai-playbooks/bs-vertical-depth-lld.md`
 - `.ai-playbooks/ui-agnostic-shell-lld.md`
 - `.ai-playbooks/bs-playbook.md`
+
+Current implementation snapshot, 2026-05-12:
+
+- Layer 1 Court Truth and the source-backed lifecycle guardrails are built locally.
+- Layer 2 linked-order obligation extraction is built for the narrow golden path through BS -> CE -> MCP with raw structured output, schema enforcement, document scope isolation, idempotency, BS validation, provenance, and lawyer review.
+- Obligation Intelligence V1 is active on the same extraction call: bounded timeline context, party-role guidance, optional advisory judgment fields, disposition-fact rejection, short `lawyer_action` headlines, and urgency-first obligation cards.
+- Readiness Augmentation V1 is built locally as deterministic-first packet generation plus three source-scoped AI sections. The Preparation tab is now a brief-first confidence page with collapsed audit detail and WhatsApp-ready copy.
+- The configured MCP tool catalog has been reseeded from `.env` and the local MCP cache invalidated. Separate deployed MCP runtimes still need cache/process refresh and browser QA before release.
 
 ## 1. Executive Thesis
 
@@ -1185,15 +1193,19 @@ Beta lock decision:
 Paste CNR -> see what court data returned -> save matter -> inspect what OmInsights created -> review order records -> link private documents.
 ```
 
-Saved for Phase 2 or after beta:
+No longer saved for Phase 2; now built in the local golden path:
 
-- true backend field-level provenance with provider field path, transformation rule, confidence, and human verification history;
 - CE-backed extraction of actual court directions from linked uploaded order PDFs;
 - obligation edit history and proof-document linkage;
+- readiness packet generation;
+- reviewed obligation lifecycle, relevance, source coverage, confidence labels, and beta false-negative feedback.
+
+Still saved for after the current release/certification path:
+
+- true backend field-level provenance with provider field path, transformation rule, confidence, and human verification history;
 - background refresh and cost-aware polling;
 - case-number/party-name wizard;
 - cause-list daily desk;
-- readiness packet generation;
 - matter-scoped Ask AI with Indian Kanoon authority lookup;
 - client update sending, WhatsApp integration, billing, dashboards, and mobile app.
 
@@ -1203,7 +1215,7 @@ Goal:
 
 - convert court data, lawyer activity, and reviewed obligations into a source-linked lifecycle.
 
-Build:
+Built locally:
 
 - timeline event types:
   - `court_hearing`
@@ -1236,10 +1248,16 @@ Build:
   - obligations/actions tab;
   - source inspection drawer;
   - manual post-hearing capture.
+- CE/MCP obligation extraction from linked order PDFs only;
+- raw structured CE passthrough without final synthesis rewrite;
+- exact document scope enforcement;
+- `coverage_estimate` and "not complete" copy;
+- `lawyer_action` card headlines with original court wording retained;
+- advisory obligation fields for kind, relevance, urgency/risk, repetition, likely duplicate, and non-obligation filtering.
 
 AI role:
 
-- extract candidate obligations/deadlines from orders and notes;
+- extract candidate obligations/deadlines from linked order PDFs; use hearing notes as context only in V1;
 - classify action type and urgency;
 - never mark AI-extracted obligations as verified until user review.
 - distinguish "court direction," "client/internal task," and "filing/compliance proof" so the lawyer can see what is legally required versus operationally helpful.
@@ -1257,38 +1275,34 @@ Inputs needed from user:
 - preferred action statuses;
 - whether solo lawyers need owner assignment or only status/due date.
 
+Current release gaps:
+
+- target-environment browser QA after serving MCP runtime cache refresh;
+- async/polling extraction and stale pending-run repair if real P95 latency approaches API/front-door limits;
+- normalized cost-unit accounting once CE/MCP provider cost details are stable.
+
 ### Phase 3: Prepare For Next Hearing
 
 Goal:
 
 - create the first complete moat surface over the already-seeded obligation ledger and change signals.
 
-Build:
+Built locally:
 
 - button: `Prepare for next hearing`.
 - output: `Matter Readiness Packet`.
-- sections:
-  - next date, court, purpose;
-  - last order summary with source link;
-  - what changed since last review;
-  - pending court directions;
-  - unreviewed extracted obligations;
-  - cannot-determine flags;
-  - conflicting source warnings;
-  - compliance proof status;
-  - documents to read/carry;
-  - missing documents/facts;
-  - client questions;
-  - likely next procedural step;
-  - suggested hearing note;
-  - client-safe update draft.
-- readiness score:
-  - document coverage;
-  - order coverage;
-  - action completion;
-  - missing facts;
-  - stale court data;
-  - unreviewed AI suggestions.
+- deterministic BS packet sections for matter facts, sync state, timeline changes, hearing notes, open obligations, unanalyzed sources, document readiness, proof status, missing proof warnings, cannot-determine warnings, and source map;
+- AI sections limited to `last_order_summary`, `next_hearing_preparation`, and `missing_untrusted_inputs`;
+- Preparation tab as a 30-second confidence page with full packet detail collapsed;
+- copy-as-text for WhatsApp/SMS-style sharing.
+
+Explicitly not built in V1:
+
+- readiness score or percentage;
+- client update draft;
+- suggested hearing note;
+- legal strategy or risk scoring;
+- speculative likely-next-step section.
 
 AI role:
 
@@ -1300,9 +1314,9 @@ AI role:
 
 Generation time budget:
 
-- packet generation should complete in under 15 seconds for a matter with fewer than 50 timeline events and fewer than 10 linked documents;
-- if generation exceeds 15 seconds, show progressive loading: matter facts first, then timeline summary, then obligations, then AI-generated sections;
-- the lawyer should see useful content within 5 seconds even if the full packet takes longer;
+- deterministic packet content should be visible immediately;
+- AI augmentation target remains under 15 seconds after target-environment QA;
+- if AI generation degrades or times out, the deterministic packet remains usable;
 - pre-compute or incrementally refresh stable packet inputs when the matter changes instead of doing every computation only after the lawyer clicks `Prepare for next hearing`.
 
 Inputs needed from user:
@@ -1916,10 +1930,12 @@ Phase 0-1 lock checklist as of 2026-05-03:
 - [x] Browser smoke test passes for the APHC happy path.
 - [x] Invalid CNR maps to safe typed provider error.
 
-Not locked yet:
+Current locks and remaining beta gates:
 
-- [ ] actual CE extraction of court directions from linked uploaded order PDFs;
-- [ ] readiness packet enriched by refresh, document roles, proof links, and post-hearing capture;
+- [x] actual CE extraction of court directions from linked uploaded order PDFs;
+- [x] readiness packet enriched by refresh, document roles, proof links, and post-hearing capture;
+- [x] Readiness Augmentation V1 three-section AI enrichment;
+- [x] brief-first Preparation confidence page with collapsed audit detail;
 - [ ] full backend field provenance ledger;
 - [ ] provider terms/legal retention signoff;
 - [ ] beta data deletion drill;
@@ -2374,3 +2390,6 @@ Do not build in Layer 2 V1:
 | 2026-05-07 | 2.0 | Refreshed current truth, added future-agent business validation rules, added business/PMF/GTM risk register, and tightened decision gates around paid beta behavior. | Keep future agents focused on legal matter readiness as a must-pay repeated workflow, not generic legal AI or broad platform ambition. |
 | 2026-05-09 | 2.1 | Added Section 16.4: Three Structural Survival Risks (cold start friction, junior/senior disconnect, false negatives). Added Layer 1 hardening completion note. | These are survival conditions for the moat thesis identified through strategic review. Layer 1 Court Truth is now fully hardened with replay architecture, idempotent pipeline, async PDF downloads, auto-project binding, and timeline-document linking. |
 | 2026-05-10 | 2.2 | Locked Layer 2 product contracts for source coverage, confidence bands, orthogonal obligation state, proof semantics, relevance grouping, and beta false-negative feedback. | Prevent CE obligation extraction from becoming a noisy AI queue and keep Layer 2 focused on reviewed operational memory for Indian litigation workflows. |
+| 2026-05-10 | 2.3 | Added production trust pass learnings: alias-driven eCourts normalization, rich business-on-date timeline enrichment, hard-delete matter lifecycle, and additive MCP tool seeding. | Prevent trust-breaking UI gaps, sample-CNR overfitting, ghost matter records, false status signals, and vertical-specific platform regressions before Layer 2 review. |
+| 2026-05-10 | 2.4 | Updated Layer 1 production posture: legal order PDF downloads now use FIFO SQS and a dedicated worker Lambda in AWS, with local daemon threads only as a dev convenience. | Close the last production gap between import metadata and stored matter documents before Layer 2 extraction depends on source-linked PDFs. |
+| 2026-05-12 | 2.5 | Updated current implementation state for Layer 2 obligation extraction, Obligation Intelligence V1, Readiness Augmentation V1, brief-first Preparation UX, and configured MCP seed/cache activation. | Prevent future agents from treating built golden-path work as speculative Phase 2/3 scope while preserving the remaining release, scale, and beta-validation gates. |
