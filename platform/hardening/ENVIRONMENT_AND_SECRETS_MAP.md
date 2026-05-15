@@ -1,7 +1,7 @@
 # Environment And Secrets Map
 
-Status: current runtime map from the 2026-05-08 platform audit.  
-Scope: Admin Portal UI, Business Service, Context Engine, MCP Server, File Processing, shared logging, and AWS/CDK wiring.  
+Status: current runtime map from the 2026-05-08 platform audit.
+Scope: OmInsights UI, Business Service, Context Engine, MCP Server, File Processing, shared logging, and AWS/CDK wiring.
 Secret handling: this document intentionally uses safe placeholders only. Real
 values belong in root `.env.local` for the multi-service launcher, exported
 operator shells for standalone service runs, operator vaults, AWS Secrets
@@ -250,7 +250,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | `document_worker_config.yaml` chunking/default_limits/lambda/logging | Worker tuning | config_value | YAML | YAML defaults | Docker image/YAML/env | Required | Processing throughput/limits drift |
 | `document_router_config.yaml` queue/S3/Mongo/default limits | Router tuning | service_url/config_value | YAML | YAML/env defaults | Docker image/YAML/env | Required | Gate validation/forwarding fails |
 
-## Admin Portal UI Config
+## OmInsights UI Config
 
 | Key/Variable | Purpose | Classification | Local Source | Local Value (or placeholder) | Prod Source | Required? | What Breaks If Missing |
 |---|---|---|---|---|---|---|---|
@@ -322,7 +322,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 
 | Service | Local | Prod | Rule |
 |---|---|---|---|
-| Admin Portal UI | Browser origin `http://localhost:4200` | CloudFront/custom domain | Static app, no server CORS |
+| OmInsights UI | Browser origin `http://localhost:4200` | CloudFront/custom domain | Static app, no server CORS |
 | Business Service | `FRONTEND_URL` plus localhost/127.0.0.1 alias; wildcard only when no URL and local profile | Explicit `FRONTEND_URL` required by CDK/startup validation | No wildcard in strict environments |
 | Context Engine | `CORS_ALLOWED_ORIGINS` local UI origins or local wildcard defaults | Empty origin list unless explicitly configured | Browser should not call CE directly |
 | MCP Server | Not browser-facing | Not browser-facing | Sidecar/internal only |
@@ -336,7 +336,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | Context Engine | In non-local profiles: `CE_API_KEY`; CE DB must not be `business-service`; CORS/dev body logging must fail safe outside local/dev/test |
 | MCP Server | In `stage`/`prod`: `MONGODB_URI`; `MCP_MONGODB_DATABASE` should remain `mcp-server`; local provider is forbidden outside local/dev/test unless explicit test override |
 | File Processing | In non-local profiles: S3 documents bucket, worker queue URL for router, MongoDB URI/secret, provider alignment via `REQUIRED_EMBEDDING_PROVIDER`, OpenAI key when OpenAI embeddings are selected |
-| Admin Portal UI | Production bundle must contain no credentials, no CE API key, no demo credentials, and no direct CE URL |
+| OmInsights UI | Production bundle must contain no credentials, no CE API key, no demo credentials, and no direct CE URL |
 
 ## Rotation Notes
 

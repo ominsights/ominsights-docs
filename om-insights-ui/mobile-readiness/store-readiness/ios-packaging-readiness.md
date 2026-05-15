@@ -14,7 +14,7 @@
 
 ## Build artifact contract
 
-- Web artifact used by wrappers: `dist/admin-portal/browser`
+- Web artifact used by wrappers: `dist/om-insights-ui/browser`
 - Production build command:
   - `CI=true npm run build -- --configuration=production`
 

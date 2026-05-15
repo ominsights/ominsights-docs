@@ -2,10 +2,10 @@
 
 ## Required folder structure (repo-side)
 
-- UI repo `admin-portal/assets/store/source/` for editable source files (`.fig`, `.psd`, `.ai`, etc.)
-- UI repo `admin-portal/assets/store/android/` for Android-specific exports
-- UI repo `admin-portal/assets/store/ios/` for iOS-specific exports
-- UI repo `admin-portal/assets/store/screenshots/` for finalized store screenshots
+- UI repo `assets/store/source/` for editable source files (`.fig`, `.psd`, `.ai`, etc.)
+- UI repo `assets/store/android/` for Android-specific exports
+- UI repo `assets/store/ios/` for iOS-specific exports
+- UI repo `assets/store/screenshots/` for finalized store screenshots
 
 ## Naming convention
 
@@ -20,7 +20,7 @@
 
 ## Branding assets
 
-- [ ] Master app icon source exists in UI repo `admin-portal/assets/store/source/`.
+- [ ] Master app icon source exists in UI repo `assets/store/source/`.
 - [ ] App icon 1024x1024 PNG for App Store.
 - [ ] App icon 512x512 PNG for Play Store.
 - [ ] Android adaptive icon source (foreground/background).

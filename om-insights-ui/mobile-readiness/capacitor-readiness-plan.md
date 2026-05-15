@@ -2,7 +2,7 @@
 
 ## Current repo state
 
-- Angular build output path for packaging: `dist/admin-portal/browser`.
+- Angular build output path for packaging: `dist/om-insights-ui/browser`.
 - Capacitor dependencies are **not installed yet**.
 - `capacitor.config.ts` now exists at repo root and is packaging-only.
 - Native projects (`/android`, `/ios`) are not generated yet.
@@ -22,7 +22,7 @@ This keeps the repo packaging-ready while still avoiding native-toolchain lock-i
 - Values:
   - `appId`: `com.ominsights.app`
   - `appName`: `OmInsights`
-  - `webDir`: `dist/admin-portal/browser`
+  - `webDir`: `dist/om-insights-ui/browser`
 
 ## Optional enablement commands (run later)
 

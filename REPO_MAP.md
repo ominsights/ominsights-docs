@@ -7,7 +7,7 @@
 | `om-insights-context-engine` | AI orchestration, prompt assembly, memory, KB application, cache, grounding, and MCP calls | 8000 | `ominsights-shared`, MongoDB, Redis, MCP, BS internal APIs |
 | `om-insights-mcp-servers` | Tool registry, native/template execution, document search, and tool execution logs | 8001 | `ominsights-shared`, MongoDB, BS document/chunk data |
 | `om-insights-file-processing` | Async document parsing, chunking, embeddings, reference writes, and status updates | 8002 local wrapper | `ominsights-shared`, MongoDB, S3 or local storage |
-| `om-insights-admin-portal-ui` | Angular frontend for owner/admin workflows | 4200 | Business Service API |
+| `om-insights-ui` | Angular frontend for owner/admin workflows | 4200 | Business Service API |
 | `om-insights-infra` | CDK base infrastructure, CodeArtifact, network, storage, messaging, edge, and observability | - | AWS account |
 | `ominsights-docs` | Developer onboarding and repository map | - | GitHub org access |
 
@@ -15,7 +15,7 @@
 
 ```mermaid
 flowchart LR
-  UI["Admin Portal UI"] --> BS["Business Service"]
+  UI["OmInsights UI"] --> BS["Business Service"]
   BS --> CE["Context Engine"]
   CE --> MCP["MCP Server"]
   BS --> FP["File Processing"]

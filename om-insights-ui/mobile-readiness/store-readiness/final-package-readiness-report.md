@@ -2,7 +2,7 @@
 
 ## A) What is package-ready now
 
-- Angular production build path is stable at `dist/admin-portal/browser`.
+- Angular production build path is stable at `dist/om-insights-ui/browser`.
 - PWA metadata is configured (`manifest.webmanifest`, mobile meta tags, PNG icons).
 - Safe-area and viewport-fit shell handling is present in global styles.
 - Release validation scripts exist:
@@ -18,7 +18,7 @@
 - Added `capacitor.config.ts` with:
   - `appId: com.ominsights.app`
   - `appName: OmInsights`
-  - `webDir: dist/admin-portal/browser`
+  - `webDir: dist/om-insights-ui/browser`
 - Updated `mobile-readiness/capacitor-readiness-plan.md` with explicit enablement commands.
 - Added:
   - `mobile-readiness/store-readiness/android-packaging-readiness.md`
@@ -28,11 +28,11 @@
   - `play-store-metadata-template.md`
   - `release-assets-checklist.md`
 - Added store asset workspace:
-  - UI repo `admin-portal/assets/store/README.md`
-  - UI repo `admin-portal/assets/store/android/.gitkeep`
-  - UI repo `admin-portal/assets/store/ios/.gitkeep`
-  - UI repo `admin-portal/assets/store/screenshots/.gitkeep`
-  - UI repo `admin-portal/assets/store/source/.gitkeep`
+  - UI repo `assets/store/README.md`
+  - UI repo `assets/store/android/.gitkeep`
+  - UI repo `assets/store/ios/.gitkeep`
+  - UI repo `assets/store/screenshots/.gitkeep`
+  - UI repo `assets/store/source/.gitkeep`
 - Fixed template-structure regression in `src/app/features/owner/owner-chat/owner-chat.component.html` so production build remains green.
 - Hardened production build determinism by disabling network-dependent font inlining in `angular.json` (`optimization.fonts.inline=false`).
 - Hardened reusable/workspace controls with explicit non-submit button types and accessible input labels.

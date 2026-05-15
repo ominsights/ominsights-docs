@@ -40,7 +40,7 @@ Before merging, a comprehensive junk-file cleanup and `.gitignore` hardening was
 - **Context Engine**: `py_compile` checks passed.
 - **MCP Server**: `py_compile` checks passed.
 - **File Processing**: `py_compile` checks passed.
-- **Admin Portal UI**: Angular `npm run build -- --configuration=production` passed (minor SCSS budget warnings noted).
+- **OmInsights UI**: Angular `npm run build -- --configuration=production` passed (minor SCSS budget warnings noted).
 
 ### Verdict
 **All repos merged to main: YES**

@@ -55,7 +55,7 @@ gh repo clone ominsights/om-insights-business-service
 gh repo clone ominsights/om-insights-context-engine
 gh repo clone ominsights/om-insights-mcp-servers
 gh repo clone ominsights/om-insights-file-processing
-gh repo clone ominsights/om-insights-admin-portal-ui
+gh repo clone ominsights/om-insights-ui
 gh repo clone ominsights/om-insights-infra
 gh repo clone ominsights/ominsights-shared
 ```
@@ -83,7 +83,7 @@ make test
 ## 5. Run The UI
 
 ```bash
-cd om-insights-admin-portal-ui/admin-portal
+cd om-insights-ui
 npm install
 npm start
 ```

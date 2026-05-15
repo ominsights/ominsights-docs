@@ -1224,7 +1224,7 @@ Engine: SSE → event: workflow_complete { artifact: {...} }
 ### Phase 3: UI Integration (Week 5-6)
 
 - [ ] Workflow catalog API on Business Service (read from `workflows`)
-- [ ] Workflow picker component in Admin Portal
+- [ ] Workflow picker component in OmInsights UI
 - [ ] Live execution progress view (SSE consumer)
 - [ ] Human approval dialog
 - [ ] Workflow history view

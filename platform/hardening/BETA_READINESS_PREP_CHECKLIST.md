@@ -62,7 +62,7 @@ Verification snapshot:
 |---|---|
 | Business Mode and Legal focused tests | Run current focused suites before signoff; most recent pre-release sweep reported 203 passing focused tests |
 | Angular production build | Pass, with one pre-existing SCSS budget warning on the workspace component |
-| Secrets map completeness | Complete across Admin Portal UI, Business Service, Context Engine, MCP Server, File Processing, shared logging, and AWS/CDK wiring |
+| Secrets map completeness | Complete across OmInsights UI, Business Service, Context Engine, MCP Server, File Processing, shared logging, and AWS/CDK wiring |
 | Security patterns | Complete taxonomy, resolution, naming, validation, logging, and new-dependency checklist |
 | Demo credentials in UI | Removed |
 | Startup validation | Added for Business Service, MCP Server, and File Processing strict profiles |
@@ -240,7 +240,7 @@ Real matter beta should not look like a personal side project. If OmInsights is 
 
 - [ ] Legal route boundary stays under `/v1/businesses/me/verticals/legal`.
 - [ ] Every Legal vertical route uses backend-derived `business_id`, user identity, and domain guard.
-- [ ] No Admin Portal code calls Context Engine, MCP Server, File Processing, MongoDB, Redis, S3, or AWS APIs directly.
+- [ ] No OmInsights UI code calls Context Engine, MCP Server, File Processing, MongoDB, Redis, S3, or AWS APIs directly.
 - [ ] Legal matter CRUD, CNR preview, confirm import, source snapshot, timeline, obligations, change signals, document linking, check updates, post-hearing capture, and readiness packet flows work for an authenticated legal business.
 - [ ] Readiness packet can show useful deterministic matter facts without CE/MCP or LLM dependency.
 - [ ] Missing, stale, conflicting, or unsupported data is visible as uncertainty, not hidden.
@@ -474,10 +474,10 @@ python3 -m pytest tests/business_mode tests/verticals/legal tests/test_document_
 python3 -m py_compile api/verticals/legal/*.py api/v1/business_mode/*.py
 ```
 
-Admin Portal production build:
+OmInsights UI production build:
 
 ```bash
-cd /Users/yaswanthmuppala/Om_Projects/om-insights-admin-portal-ui/admin-portal
+cd /Users/yaswanthmuppala/Om_Projects/om-insights-ui
 npm run build -- --configuration=production
 ```
 

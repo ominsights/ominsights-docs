@@ -4,7 +4,7 @@ Status: Phase 2.5 core implemented; payments and full team RBAC deferred
 Version: 0.4
 Last updated: 2026-05-05
 Audience: OmInsights product, engineering, AI agents, and release reviewers
-Scope: Admin Portal UI, Business Service, legal vertical matter readiness, entitlement enforcement, usage accounting, rate limits, and payment integration
+Scope: OmInsights UI, Business Service, legal vertical matter readiness, entitlement enforcement, usage accounting, rate limits, and payment integration
 
 This document is not a playbook or LLD. It captures the Business Mode product plan, current implementation status, and remaining payment/team-access work before Phase 3 expands CE-heavy usage. Architecture laws remain in:
 
@@ -183,7 +183,7 @@ Implemented:
 - AI export action key and limits for the future Phase 3 export route;
 - non-destructive downgrade semantics: over-limit matters become `inactive_over_limit`, KB entries become inactive/readable, and user-owned data is not deleted;
 - RBAC-ready fields and scope plumbing: `user_id`, `user_role`, nullable `granted_to_user_id`, `seats`, and `team_seats`;
-- Admin Portal subscription settings, usage meters, public plan catalog, dashboard/settings plan summaries, and contextual upgrade prompts.
+- OmInsights UI subscription settings, usage meters, public plan catalog, dashboard/settings plan summaries, and contextual upgrade prompts.
 
 Backward-compatibility that remains:
 
@@ -517,7 +517,7 @@ Initial proposal:
 
 Monthly/daily usage limits are entitlement counters. Per-minute limits are operational throttles.
 
-## 7. Admin Portal UI Plan
+## 7. OmInsights UI Plan
 
 UI remains thin. It renders entitlement snapshots and upgrade prompts returned by Business Service. It does not compute trusted entitlement state.
 

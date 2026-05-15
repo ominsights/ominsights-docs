@@ -1,4 +1,4 @@
-# Mobile Release Architecture (Admin Portal UI)
+# Mobile Release Architecture (OmInsights UI)
 
 ## Decision target
 
@@ -97,7 +97,7 @@ This note decides how OmInsights should proceed from current web delivery to fut
 
 1. Keep Angular as the only product runtime for now.
 2. Harden PWA and app-shell metadata + checks first.
-3. Make `dist/admin-portal/browser` a stable packaging artifact.
+3. Make `dist/om-insights-ui/browser` a stable packaging artifact.
 4. Prepare Capacitor config plan and generation commands in docs (no native lock-in yet).
 5. Add store artifact templates and release checklist.
 6. When packaging cadence requires, generate Capacitor shell on demand and keep Angular unchanged.

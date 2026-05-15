@@ -1,8 +1,8 @@
 # OmInsights Custom Tools: End-to-End Architecture
 
-Status: Phase 1 implementation contract and future integration architecture  
-Last updated: 2026-04-28  
-Owners: Admin Portal UI, Business Service, MCP Server, Context Engine  
+Status: Phase 1 implementation contract and future integration architecture
+Last updated: 2026-04-28
+Owners: OmInsights UI, Business Service, MCP Server, Context Engine
 Audience: engineers, AI agents, product maintainers, release reviewers
 
 ## 1. Purpose
@@ -79,7 +79,7 @@ All custom tools must preserve one runtime path:
 
 ```mermaid
 flowchart LR
-    UI["Admin Portal UI\nCustom Tool UX"] --> BS["Business Service\nDraft, Validate, Compile, Publish"]
+    UI["OmInsights UI\nCustom Tool UX"] --> BS["Business Service\nDraft, Validate, Compile, Publish"]
     BS --> TOOLS["MongoDB\nmcp-server.tools"]
     BS --> CACHE["MCP cache invalidation"]
     UI --> QUERY["Ask AI / Query Proxy"]
@@ -153,7 +153,7 @@ Prefill helps users move faster. Validation protects answer quality.
 
 | Service | Owns | Must not own |
 |---|---|---|
-| Admin Portal UI | thin authoring UX, review state, enable/disable actions, Ask AI preselection | runtime contract generation, credentials, provider API calls |
+| OmInsights UI | thin authoring UX, review state, enable/disable actions, Ask AI preselection | runtime contract generation, credentials, provider API calls |
 | Business Service | drafts, validation, compiler, publisher, limits, tenant ownership, future connections/auth/capabilities | LLM orchestration, MCP execution logic |
 | MCP Server | registry, discovery, native/template execution, future external executor, execution logs | business-facing CRUD, OAuth consent UX, business policy |
 | Context Engine | query orchestration, tool discovery, active-tool validation, artifact scheduling, LLM/tool execution | authoring, credentials, provider-specific behavior |
@@ -173,7 +173,7 @@ CE orchestrates available tools.
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant UI as Admin Portal UI
+    participant UI as OmInsights UI
     participant BS as Business Service
     participant VAL as ToolQualityValidator
     participant COMP as ToolCompiler
@@ -588,7 +588,7 @@ Connection -> Capability -> Binding -> Tool or Workflow Step
 
 | Concern | Owner |
 |---|---|
-| OAuth consent UI | Admin Portal + Business Service |
+| OAuth consent UI | OmInsights UI + Business Service |
 | OAuth callback and token exchange | Business Service |
 | Secret reference storage | Business Service |
 | Secret values | AWS Secrets Manager or equivalent vault |

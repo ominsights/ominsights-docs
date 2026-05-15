@@ -75,10 +75,10 @@ Results:
 - Business Mode + Legal + document upload route: 201 passed
 - Python compile: passed
 
-Admin Portal:
+OmInsights UI:
 
 ```bash
-cd /Users/yaswanthmuppala/Om_Projects/om-insights-admin-portal-ui/admin-portal
+cd /Users/yaswanthmuppala/Om_Projects/om-insights-ui
 npm run build -- --configuration=production
 ```
 

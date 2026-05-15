@@ -25,7 +25,7 @@ Keep CI focused on correctness and release safety, without adding heavy native i
    - `npx playwright test -c tests/responsive/playwright.responsive.config.ts tests/responsive/screenshot.spec.ts`
 
 6. **Artifact and report publishing**
-   - Archive `dist/admin-portal/browser`
+   - Archive `dist/om-insights-ui/browser`
    - Archive screenshot/interactions output for regression comparison
 
 7. **One-command release gate (non-blocking docs-only requirement)**

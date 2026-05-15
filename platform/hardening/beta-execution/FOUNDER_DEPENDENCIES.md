@@ -144,7 +144,7 @@ For the concise future-agent view, start with:
     were handled founder-side only, all core product repos are private, the
     public Pages repo publishes the trust site, and Dependabot alerts/security
     updates are enabled across the core repos and website repo.
-  - Completed technical work: Admin Portal UI, Context Engine, and File
+  - Completed technical work: OmInsights UI, Context Engine, and File
     Processing dependency remediations were merged through PRs. UI now reports
     zero GitHub Dependabot alerts and zero `npm audit` vulnerabilities. CE and
     File Processing remote manifests contain patched versions; GitHub may still

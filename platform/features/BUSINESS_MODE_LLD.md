@@ -2,11 +2,11 @@
 
 Status: implementation LLD for Phase 2.5A/B/C
 Last updated: 2026-05-07
-Scope: Business Service entitlement foundation, Admin Portal usage surfaces, and Pre-CE AI operation budget hooks. Razorpay live-money credentials remain out of scope.
+Scope: Business Service entitlement foundation, OmInsights UI usage surfaces, and Pre-CE AI operation budget hooks. Razorpay live-money credentials remain out of scope.
 
 ## 1. Boundary
 
-Business Service owns plan catalog, subscription state, access grants, usage ledger, entitlement decisions, and user-facing subscription APIs. Admin Portal renders Business Service snapshots; it must not compute trusted access locally. Pre-CE hardening adds Business Service token-budget and cost-recording hooks for future CE/MCP matter operations; CE/MCP still cannot write authoritative subscription or matter state.
+Business Service owns plan catalog, subscription state, access grants, usage ledger, entitlement decisions, and user-facing subscription APIs. OmInsights UI renders Business Service snapshots; it must not compute trusted access locally. Pre-CE hardening adds Business Service token-budget and cost-recording hooks for future CE/MCP matter operations; CE/MCP still cannot write authoritative subscription or matter state.
 
 All user-facing decisions derive `business_id` from auth state. Existing `Business.plan` remains as a legacy fallback only.
 

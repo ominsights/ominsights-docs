@@ -46,7 +46,7 @@ python3 -m pytest tests/business_mode tests/verticals/legal -q
 Result: `203 passed`.
 
 ```bash
-cd /Users/yaswanthmuppala/Om_Projects/om-insights-admin-portal-ui/admin-portal
+cd /Users/yaswanthmuppala/Om_Projects/om-insights-ui
 npm run build -- --configuration=production
 ```
 

@@ -6,7 +6,7 @@ This is a command-first + manual-first closure checklist for mobile and app-shel
 
 ## Preconditions
 
-- Production build artifact exists in `dist/admin-portal/browser`.
+- Production build artifact exists in `dist/om-insights-ui/browser`.
 - Environment points to a valid test backend or stable mock profile.
 - Test devices have room for PWA install.
 

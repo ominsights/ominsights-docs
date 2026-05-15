@@ -82,7 +82,7 @@ make verify
 # mcp-server import smoke passed
 ```
 
-Admin Portal:
+OmInsights UI:
 
 ```bash
 npm run build -- --configuration=production
@@ -215,7 +215,7 @@ MCP_MONGODB_DATABASE=mcp-server python3 -m scripts.seed_tools
 curl -s -X POST 'http://127.0.0.1:8001/internal/cache/invalidate-tools?business_id=system-seed'
 # {"success":true,"message":"Cache invalidated for business system-seed"}
 
-cd /Users/yaswanthmuppala/Om_Projects/om-insights-admin-portal-ui/admin-portal
+cd /Users/yaswanthmuppala/Om_Projects/om-insights-ui
 npm run build -- --configuration=production
 # passed with existing SCSS budget warnings
 ```

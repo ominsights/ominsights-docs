@@ -82,7 +82,7 @@ OmInsights runs as **4 independent microservices** plus a frontend:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                     Angular Admin Portal                      │
+│                     Angular OmInsights UI                      │
 │              (SPA — S3 + CloudFront in prod)                  │
 └──────────────┬──────────────────────────────┬─────────────────┘
                │ REST API                     │
