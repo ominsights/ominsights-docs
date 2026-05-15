@@ -2,7 +2,7 @@
 
 Date: 2026-05-11
 Owner: Codex
-Scope: Business Service, Admin Portal UI, Legal vertical, Business Mode boundary, Legal order PDF ingestion, AWS/PoA alignment, and launch hardening docs.
+Scope: Business Service, OmInsights UI, Legal vertical, Business Mode boundary, Legal order PDF ingestion, AWS/PoA alignment, and launch hardening docs.
 
 ## Verdict
 
@@ -46,7 +46,7 @@ No hidden P0 was found in the reviewed code path after the patches below. The re
 | Angular TypeScript check | `npx tsc --noEmit --pretty false` passed |
 | Angular production build | Passed with existing SCSS budget warnings |
 | Browser sanity | Chrome rendered Legal matter list and detail; timeline latest-first and inline document picker worked with scoped matter document |
-| Diff whitespace check | Clean for Business Service, Admin Portal UI, and docs repos |
+| Diff whitespace check | Clean for Business Service, OmInsights UI, and docs repos |
 
 ## Remaining Risks
 
@@ -55,7 +55,7 @@ No hidden P0 was found in the reviewed code path after the patches below. The re
 | P1 before second vertical | Business Mode still directly reads/mutates `vertical_legal_matters` for active-matter repair and over-limit downgrade/restore. | Correct for current Legal beta, but not domain-agnostic enough once another vertical adds plan-gated resources. | Extract a vertical resource-state hook/port before adding the second vertical. |
 | P1 before broad production | Production PoA smoke has not been executed in AWS during this review. | Code can be correct while prod queues, env, indexes, secrets, IAM, or provider credentials are wrong. | Execute the PoA Tier 1 gates, including Legal order PDF proof, against the target AWS/prod Atlas environment. |
 | P2 before scale | Legal order PDF SQS worker uses the same Lambda artifact and handler as the ASGI app. | Acceptable for MVP, but cold starts may load more app surface than the worker needs. | Split to a worker-specific handler/artifact if cold-start or memory metrics justify it. |
-| P2 | Admin Portal SCSS budgets still warn on workspace, subscription, and matter-detail components. | Not a runtime bug, but budgets are losing their ability to catch accidental CSS growth. | Either trim component SCSS or raise budgets deliberately with UI playbook note. |
+| P2 | OmInsights UI SCSS budgets still warn on workspace, subscription, and matter-detail components. | Not a runtime bug, but budgets are losing their ability to catch accidental CSS growth. | Either trim component SCSS or raise budgets deliberately with UI playbook note. |
 | P2 | Some QA docs remain historical evidence, not current truth. | Future agents may over-read old QA files if they ignore the docs README hierarchy. | Keep new release evidence concise and ensure future QA reports state whether they are current truth or historical evidence. |
 
 ## Scores

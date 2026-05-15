@@ -39,9 +39,9 @@
 ### Step 1: UI Query Submit
 
 **Files:**
-- `admin-portal/src/app/shared/components/data-display/query-interface/query-interface.component.ts`
-- `admin-portal/src/app/core/services/query.service.ts`
-- `admin-portal/src/app/core/models/tool.model.ts`
+- `src/app/shared/components/data-display/query-interface/query-interface.component.ts`
+- `src/app/core/services/query.service.ts`
+- `src/app/core/models/tool.model.ts`
 
 **What happens:**
 User types a query in `QueryInterfaceComponent`, optionally selects tool chips, clicks submit. `onSubmit()` calls `QueryService.executeQuery(businessId, query, { tools })`.
@@ -80,9 +80,9 @@ const request: QueryRequest = {
 ### Step 2: HTTP Request and Auth
 
 **Files:**
-- `admin-portal/src/app/core/services/query.service.ts`
-- `admin-portal/src/app/core/interceptors/auth.interceptor.ts`
-- `admin-portal/src/environments/environment.ts` / `environment.prod.ts`
+- `src/app/core/services/query.service.ts`
+- `src/app/core/interceptors/auth.interceptor.ts`
+- `src/environments/environment.ts` / `environment.prod.ts`
 
 **HTTP call:**
 ```
@@ -1078,11 +1078,11 @@ For cache hit paths, a minimal trace is built with `cache_hit: true`, `cache_tie
 ### Step 14: UI Response Handling
 
 **Files:**
-- `admin-portal/src/app/core/services/query.service.ts`
-- `admin-portal/src/app/shared/components/data-display/query-interface/query-interface.component.ts`
-- `admin-portal/src/app/core/services/session.service.ts`
-- `admin-portal/src/app/features/owner/owner-chat/owner-chat.component.ts`
-- `admin-portal/src/app/shared/components/modals/document-chat-modal/document-chat-modal.component.ts`
+- `src/app/core/services/query.service.ts`
+- `src/app/shared/components/data-display/query-interface/query-interface.component.ts`
+- `src/app/core/services/session.service.ts`
+- `src/app/features/owner/owner-chat/owner-chat.component.ts`
+- `src/app/shared/components/modals/document-chat-modal/document-chat-modal.component.ts`
 
 **Flow:**
 1. Business Service returns CE's typed response body unchanged on success and forwards CE's structured JSON errors plus `X-Trace-ID` on non-200 JSON failures.

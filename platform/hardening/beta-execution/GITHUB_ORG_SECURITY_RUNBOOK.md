@@ -50,7 +50,7 @@ Checked on 2026-05-06:
     and recovery codes are proven stable.
   - GitHub private email protection is enabled.
 - Repo visibility:
-  - `om-insights-admin-portal-ui`: private.
+  - `om-insights-ui`: private.
   - `om-insights-business-service`: private.
   - `om-insights-context-engine`: private.
   - `om-insights-mcp-servers`: private.
@@ -88,7 +88,7 @@ Checked on 2026-05-06:
 - Dependabot vulnerability alerts were enabled on all seven core repos on
   2026-05-06.
 - Open Dependabot alerts after enabling, before local remediation:
-  - `om-insights-admin-portal-ui`: 51 open alerts: 33 high, 14 medium, 4 low.
+  - `om-insights-ui`: 51 open alerts: 33 high, 14 medium, 4 low.
   - `om-insights-context-engine`: 25 open alerts: 1 critical, 9 high, 12 medium,
     3 low.
   - `om-insights-file-processing`: 5 open alerts: 3 high, 2 medium.
@@ -107,9 +107,8 @@ Checked on 2026-05-06:
   private code public just to get branch protection.
 
 P0 beta risk closed: `om-insights-business-service` is now private. Dependency
-remediation has been merged for Admin Portal UI, Context Engine, and File
-Processing. GitHub's Dependabot API now reports zero open alerts for the Admin
-Portal UI. Context Engine and File Processing remote manifests contain patched
+remediation has been merged for OmInsights UI, Context Engine, and File
+Processing. GitHub's Dependabot API now reports zero open alerts for the OmInsights UI. Context Engine and File Processing remote manifests contain patched
 versions, but GitHub may continue to show stale alerts briefly while dependency
 graph processing catches up. Post-merge recheck on 2026-05-06 returned UI 0
 open alerts, but still returned the old CE 25 / FP 5 counts.
@@ -152,7 +151,7 @@ Executed on 2026-05-06:
     Sass `@import` deprecation warnings, initial bundle budget exceeded by
     2.81 kB, and `business-workspace.component.scss` exceeded style budget by
     74 bytes.
-  - GitHub Dependabot API reports zero open Admin Portal UI alerts after PR #14.
+  - GitHub Dependabot API reports zero open OmInsights UI alerts after PR #14.
 
 ## Founder Decision Needed Before Migration
 
@@ -315,7 +314,7 @@ For each production repo:
 
 Existing local repos:
 
-- `om-insights-admin-portal-ui`
+- `om-insights-ui`
 - `om-insights-business-service`
 - `om-insights-context-engine`
 - `om-insights-mcp-servers`
@@ -328,7 +327,7 @@ name and target remote plan.
 Current remotes on 2026-05-06:
 
 ```text
-om-insights-admin-portal-ui       -> git@github.com:ominsights/om-insights-admin-portal-ui.git
+om-insights-ui       -> git@github.com:ominsights/om-insights-ui.git
 om-insights-business-service      -> https://github.com/ominsights/om-insights-business-service.git
 om-insights-context-engine        -> git@github.com:ominsights/om-insights-context-engine.git
 om-insights-mcp-servers           -> https://github.com/ominsights/om-insights-mcp-servers.git

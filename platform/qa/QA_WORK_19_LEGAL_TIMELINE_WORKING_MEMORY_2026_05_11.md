@@ -123,7 +123,7 @@ cd /Users/yaswanthmuppala/Om_Projects/om-insights-business-service
 .venv/bin/python scripts/backfill_legal_import_normalization.py --sync-matter-rows
 .venv/bin/python -m pytest tests/business_mode tests/verticals/legal -q
 
-cd /Users/yaswanthmuppala/Om_Projects/om-insights-admin-portal-ui/admin-portal
+cd /Users/yaswanthmuppala/Om_Projects/om-insights-ui
 npm run build -- --configuration=production
 ```
 

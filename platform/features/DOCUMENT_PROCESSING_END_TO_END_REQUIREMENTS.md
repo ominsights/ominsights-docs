@@ -19,7 +19,7 @@ The user-facing promise is:
 
 The current implementation does this through:
 
-1. Admin Portal uploads the file through Business Service.
+1. OmInsights UI uploads the file through Business Service.
 2. Business Service stores raw bytes, creates document metadata, and triggers File Processing.
 3. File Processing parses, chunks, embeds, and writes chunks to MongoDB.
 4. MCP `document_search` retrieves those chunks.
@@ -106,7 +106,7 @@ Users reach the feature from:
 
 ### 4.2 Upload Modal
 
-Component: `om-insights-admin-portal-ui/admin-portal/src/app/shared/components/modals/document-upload-modal/document-upload-modal.component.ts`
+Component: `om-insights-ui/src/app/shared/components/modals/document-upload-modal/document-upload-modal.component.ts`
 
 Current behavior:
 
@@ -167,7 +167,7 @@ Current behavior:
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant UI as Admin Portal
+    participant UI as OmInsights UI
     participant BS as Business Service
     participant S3 as S3 or Local Storage
     participant MQ as SQS Queues
@@ -204,7 +204,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant UI as Admin Portal
+    participant UI as OmInsights UI
     participant BS as Business Service
     participant CE as Context Engine
     participant MCP as MCP Server
@@ -225,7 +225,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant UI as Admin Portal
+    participant UI as OmInsights UI
     participant BS as Business Service
     participant S3 as S3 or Local Storage
     participant MDB as MongoDB
@@ -251,7 +251,7 @@ Current delete behavior:
 
 | Service | Owns | Must Not Own |
 |---------|------|--------------|
-| Admin Portal UI | Upload UX, document list UX, document chat UX, client-side file type/size validation | Direct FP, MCP, CE, S3, MongoDB access |
+| OmInsights UI | Upload UX, document list UX, document chat UX, client-side file type/size validation | Direct FP, MCP, CE, S3, MongoDB access |
 | Business Service | Auth, tenant scope, upload endpoint, raw storage, document metadata, project assignment, entitlement, FP trigger, query proxy | Parsing, chunking, embeddings, vector search, AI orchestration |
 | File Processing | Gate validation in prod, parsing, chunking, embeddings, vector/reference writes, document status updates | User auth, UI contract, plan product policy, AI answers |
 | MCP Server | `document_search`, retrieval from `business-service.document_chunks`, result shaping | Upload lifecycle, document processing, prompt orchestration |
@@ -1003,11 +1003,11 @@ These are not "build now" tasks. They are gates before real legal production dat
 
 | Area | Primary Files |
 |------|---------------|
-| UI upload modal | `om-insights-admin-portal-ui/admin-portal/src/app/shared/components/modals/document-upload-modal/document-upload-modal.component.ts` |
-| UI documents view | `om-insights-admin-portal-ui/admin-portal/src/app/features/owner/business-workspace/views/workspace-documents/` |
-| UI document chat | `om-insights-admin-portal-ui/admin-portal/src/app/shared/components/modals/document-chat-modal/` |
-| UI query API | `om-insights-admin-portal-ui/admin-portal/src/app/core/services/query.service.ts` |
-| UI business API | `om-insights-admin-portal-ui/admin-portal/src/app/core/services/business.service.ts` |
+| UI upload modal | `om-insights-ui/src/app/shared/components/modals/document-upload-modal/document-upload-modal.component.ts` |
+| UI documents view | `om-insights-ui/src/app/features/owner/business-workspace/views/workspace-documents/` |
+| UI document chat | `om-insights-ui/src/app/shared/components/modals/document-chat-modal/` |
+| UI query API | `om-insights-ui/src/app/core/services/query.service.ts` |
+| UI business API | `om-insights-ui/src/app/core/services/business.service.ts` |
 | BS upload/list/delete routes | `om-insights-business-service/api/v1/user/routes.py` |
 | BS document service | `om-insights-business-service/services/document_service.py` |
 | BS document repository | `om-insights-business-service/repositories/document_repository.py` |

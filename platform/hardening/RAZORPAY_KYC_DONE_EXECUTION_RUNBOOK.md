@@ -65,7 +65,7 @@ These files contain the live-money switch comments:
   - Razorpay signature verification is the auth boundary.
 - `om-insights-business-service/api/v1/business_mode/payment_service.py`
   - subscription activation happens only after provider-truth validation.
-- `om-insights-admin-portal-ui/admin-portal/src/app/core/services/razorpay-checkout.service.ts`
+- `om-insights-ui/src/app/core/services/razorpay-checkout.service.ts`
   - no fake success shortcut is allowed in the UI.
 
 ### 4. Configure Razorpay Live Webhook
@@ -85,7 +85,7 @@ Use the live webhook secret from Step 2. Do not reuse the test webhook secret.
 
 ### 5. Deploy Production Config
 
-Deploy Business Service with live Razorpay settings and deploy the Admin Portal normally. No frontend Razorpay secret is required.
+Deploy Business Service with live Razorpay settings and deploy the OmInsights UI normally. No frontend Razorpay secret is required.
 
 Required post-deploy checks:
 
@@ -99,7 +99,7 @@ python3 -m py_compile \
 python3 -m pytest tests/business_mode tests/verticals/legal -q
 python3 scripts/setup_mongodb_indexes.py
 
-cd ../om-insights-admin-portal-ui/admin-portal
+cd ../om-insights-ui
 npm run build -- --configuration=production
 ```
 

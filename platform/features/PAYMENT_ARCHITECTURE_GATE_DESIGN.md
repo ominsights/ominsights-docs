@@ -23,7 +23,7 @@ The design chooses:
 - annual Razorpay Orders or Payment Links first;
 - monthly Razorpay Subscriptions after annual flow proves webhook/state correctness;
 - webhook/provider truth as the only paid activation path;
-- Admin Portal polling backend subscription state after checkout;
+- OmInsights UI polling backend subscription state after checkout;
 - Business Mode resource counts as the paid-limit hot path;
 - verticals publishing generic resource deltas, not owning billing;
 - test/live mode tagging from the first record;
@@ -39,7 +39,7 @@ The design chooses:
 |-------|------------------------|
 | Business Service core | payment models, repos, services, Razorpay adapter, checkout, webhook, subscription transitions, invoices, billing profile |
 | Business Mode feature module | MVP module root and bounded context |
-| Admin Portal Shell | Plan & Usage, checkout initiation, payment result, billing profile, invoice history |
+| OmInsights UI Shell | Plan & Usage, checkout initiation, payment result, billing profile, invoice history |
 | UI shared components | generic usage/prompt chrome only |
 | Legal vertical | resource-count deltas and contextual upgrade copy only |
 | CE/MCP/File Processing | no payment responsibility |
@@ -53,7 +53,7 @@ The design chooses:
 5. Annual checkout intent and idempotency.
 6. Webhook ledger and annual payment activation.
 7. Billing profile, GST, invoice metadata.
-8. Admin Portal checkout and polling.
+8. OmInsights UI checkout and polling.
 9. Payment/invoice history.
 10. Razorpay test-mode E2E.
 11. Monthly subscriptions.

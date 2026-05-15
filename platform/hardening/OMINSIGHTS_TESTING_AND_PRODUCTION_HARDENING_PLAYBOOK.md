@@ -2,7 +2,7 @@
 
 This is the cross-repo muscle-memory checklist for OmInsights agents and engineers.
 It captures structural lessons that apply across Business Service, Context Engine,
-MCP Server, Admin Portal, File Processing, and future workflow or integration services.
+MCP Server, OmInsights UI, File Processing, and future workflow or integration services.
 
 Use it when a change touches runtime contracts, cross-service behavior, persistence,
 tool execution, caching, auth, external integrations, or release signoff.

@@ -4,7 +4,7 @@ Status: product strategy, validation thesis, and phased implementation roadmap
 Version: 2.5
 Last updated: 2026-05-12
 Audience: OmInsights product, engineering, and AI agents
-Scope: Legal vertical depth across Admin Portal UI, Business Service, Context Engine, MCP tools, document processing, and third-party court-data adapters
+Scope: Legal vertical depth across OmInsights UI, Business Service, Context Engine, MCP tools, document processing, and third-party court-data adapters
 
 This document is not a playbook or LLD. It captures the current product thesis after market research. Architecture laws remain in:
 
@@ -1663,7 +1663,7 @@ File Processing:
 - owns parsing/chunking/OCR where document ingestion requires it.
 - legal-specific parsing should be config/tool-driven, not hardcoded in UI.
 
-Admin Portal:
+OmInsights UI:
 
 - renders matter workflow and review states.
 - never calls court providers or Context Engine directly.

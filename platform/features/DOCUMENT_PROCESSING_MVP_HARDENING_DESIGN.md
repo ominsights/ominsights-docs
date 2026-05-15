@@ -55,7 +55,7 @@ These must not change during implementation.
 
 | Invariant | Design Rule |
 |-----------|-------------|
-| UI boundary | Admin Portal calls Business Service only |
+| UI boundary | OmInsights UI calls Business Service only |
 | BS ownership | Business Service owns auth, tenant scope, upload acceptance, metadata, project assignment, and trigger |
 | FP ownership | File Processing owns parse, chunk, embed, vector write, processed reference files, and status update |
 | MCP ownership | MCP owns retrieval from `document_chunks` |

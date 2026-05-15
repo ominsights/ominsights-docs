@@ -3,7 +3,7 @@
 Status: Draft requirements for review. No design, task breakdown, or implementation is approved by this document.
 Version: 0.1
 Last updated: 2026-05-05
-Audience: OmInsights product, Business Service, Admin Portal UI, release reviewers, and future Kiro/Codex agents
+Audience: OmInsights product, Business Service, OmInsights UI, release reviewers, and future Kiro/Codex agents
 Kiro spec: `.kiro/specs/payment-architecture-gate/requirements.md`
 
 This document is the durable `ominsights-docs` copy of the Payment Architecture Gate requirements. The Kiro spec mirrors these requirements so implementation agents can work in a requirements-first flow.
