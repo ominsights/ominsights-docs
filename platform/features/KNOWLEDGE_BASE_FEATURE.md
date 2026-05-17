@@ -196,7 +196,8 @@ Context Engine
 | Repository | `repositories/knowledge_base_repository.py` | MongoDB CRUD, resolution query |
 | Service | `services/knowledge_base_service.py` | Business logic, validation, toggle, resolve |
 | Model | `models/knowledge_base.py` | `KBEntryType`, `KBEntryStatus`, `KBScope` |
-| Routes | `api/v1/user/kb_routes.py` | User CRUD + internal resolve/track-usage |
+| User routes | `api/v1/user/knowledge_base/` | User CRUD, stats, and style extraction |
+| Internal routes | `api/v1/internal/knowledge_base_routes.py` | Internal resolve/track-usage callbacks |
 
 **API Endpoints:**
 

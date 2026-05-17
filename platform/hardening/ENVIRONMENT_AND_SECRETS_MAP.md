@@ -51,8 +51,8 @@ as a typo, not a supported convention.
 | File Processing Worker | LlamaParse | Optional parser | API key | Local `LLAMAPARSE_API_KEY`; prod secret only if parser provider uses it | LlamaParse parser mode fails |
 | Business Service | SQS input queue | Document-processing handoff | Lambda IAM role | Prod `/ominsights/prod/infra/input-queue-url` | Uploads cannot enqueue processing |
 | Business Service | Razorpay | Payment orders and webhooks | Razorpay key id, key secret, webhook secret | Local direct env; prod Secrets Manager when live money enabled | Billing checkout/webhook validation fails |
-| Business Service | eCourts India | Optional legal provider proof | Bearer or query token | Local direct env; prod secret name | Provider proof endpoints fail |
-| Business Service | Indian Kanoon | Optional legal provider proof | Provider token | Local direct env; prod secret name | Provider proof endpoints fail |
+| Business Service | eCourts India | Legal matter import/refresh provider | Bearer or query token | Local direct env; prod secret name | Legal import and refresh fail |
+| Business Service | Indian Kanoon | Reserved legal authority-search provider | Provider token | Local direct env; prod secret name | Future authority lookup fails when enabled |
 
 ## Cross-Service Auth Map
 
@@ -142,14 +142,13 @@ as a typo, not a supported convention.
 | `CONTEXT_ENGINE_SESSION_SUMMARY_TIMEOUT_SECONDS` | Session summary timeout | config_value | `.env.example` | `10` | Env/default | Required | Summary route hangs/fails |
 | `INTERNAL_SERVICE_API_KEY` / `BS_INTERNAL_API_KEY` | CE -> BS internal key expected by BS | credential | `.env.example` | `<internal-service-api-key>` | `INTERNAL_SERVICE_API_KEY_SECRET_NAME` resolves `ominsights/prod/internal-service-api-key` | Required in strict envs | Internal KB/turn-signal calls fail |
 | `MCP_SERVER_URL` | MCP internal endpoint for BS invalidation | service_url | `.env.example` | `http://localhost:8001` | `http://{alb-dns}` via BS CDK | Required for invalidation | Tool cache invalidation fails |
-| `LEGAL_PROVIDER_PROOF_ENABLED` | Legal provider proof gate | config_value | `.env.example` | `false` | Env/default false in strict envs | Optional | External provider proof unavailable |
 | `LEGAL_ECOURTS_INDIA_BASE_URL` | eCourts provider base URL | service_url | `.env.example` | `https://webapi.ecourtsindia.com` | Env/default | Required if provider enabled | eCourts calls fail |
-| `LEGAL_ECOURTS_INDIA_API_TOKEN` / `LEGAL_ECOURTS_INDIA_API_TOKEN_SECRET_NAME` | eCourts token | credential | `.env.example` | empty | BS CDK `ominsights/prod/legal/ecourts-india-api-token` | Required when proof enabled | eCourts proof fails |
+| `LEGAL_ECOURTS_INDIA_API_TOKEN` / `LEGAL_ECOURTS_INDIA_API_TOKEN_SECRET_NAME` | eCourts token | credential | `.env.example` | empty | BS CDK `ominsights/prod/legal/ecourts-india-api-token` | Required when Legal import/refresh is enabled | eCourts import/refresh fails |
 | `LEGAL_ECOURTS_INDIA_AUTH_MODE` | eCourts auth style | config_value | `.env.example` | `bearer` | BS Lambda env | Required if provider enabled | Provider auth fails |
 | `LEGAL_ECOURTS_INDIA_API_KEY_QUERY_PARAM` | Query auth param name | config_value | `.env.example` | `api_key` | Env/default | Optional | Query-param mode fails |
 | `LEGAL_ECOURTS_INDIA_TIMEOUT_SECONDS` | eCourts timeout | config_value | `.env.example` | `15` | Env/default | Required if provider enabled | Provider calls hang/fail |
-| `LEGAL_INDIAN_KANOON_BASE_URL` | Indian Kanoon base URL | service_url | `.env.example` | `https://api.indiankanoon.org` | Env/default | Optional | Provider proof fails |
-| `LEGAL_INDIAN_KANOON_API_TOKEN` / `LEGAL_INDIAN_KANOON_API_TOKEN_SECRET_NAME` | Indian Kanoon token | credential | `.env.example` | empty | Secrets/env when enabled | Required if provider enabled | Provider proof fails |
+| `LEGAL_INDIAN_KANOON_BASE_URL` | Indian Kanoon base URL | service_url | `.env.example` | `https://api.indiankanoon.org` | Env/default | Optional/reserved | Future authority lookup fails when enabled |
+| `LEGAL_INDIAN_KANOON_API_TOKEN` / `LEGAL_INDIAN_KANOON_API_TOKEN_SECRET_NAME` | Indian Kanoon token | credential | `.env.example` | empty | Secrets/env when enabled | Required only when authority lookup is enabled | Future authority lookup fails when enabled |
 | `LEGAL_INDIAN_KANOON_TIMEOUT_SECONDS` | Indian Kanoon timeout | config_value | `.env.example` | `15` | Env/default | Optional | Provider calls hang/fail |
 
 ### Razorpay Live Go-Live Delta
@@ -307,7 +306,6 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | Flag | Owner | Local Default | Prod Source/Default | Effect |
 |---|---|---|---|---|
 | `CUSTOM_TOOL_AUTHORING_ENABLED` | BS/UI | BS examples false; UI local flag true for UX only | BS CDK false; UI prod false | Enables custom tool mutation surfaces; backend remains authoritative |
-| `LEGAL_PROVIDER_PROOF_ENABLED` | BS | false in examples | false unless explicitly enabled | Allows external legal provider proof calls |
 | `RAZORPAY_TEST_MODE` | BS | true | true unless live-money cutover | Switches payment mode and validation requirements |
 | `prompt.domain_overlays.enabled` | CE | false | YAML/default | Enables explicit domain overlay prompts |
 | `grounding_guard.enabled/mode/fail_open` | CE | true / observation / true | YAML/default | Adds answer grounding telemetry |
@@ -332,7 +330,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 
 | Service | Must Validate Before Accepting Requests |
 |---|---|
-| Business Service | In `stage`/`prod`: MongoDB URI/secret, JWT signing material, `FRONTEND_URL`, `CONTEXT_ENGINE_URL`, CE API key, internal service API key, S3 bucket when `FILE_STORAGE_TYPE=s3`, Razorpay secrets when live mode is enabled, legal provider token when proof is enabled |
+| Business Service | In `stage`/`prod`: MongoDB URI/secret, JWT signing material, `FRONTEND_URL`, `CONTEXT_ENGINE_URL`, CE API key, internal service API key, S3 bucket when `FILE_STORAGE_TYPE=s3`, Razorpay secrets when live mode is enabled, and legal provider token when Legal import/refresh is enabled |
 | Context Engine | In non-local profiles: `CE_API_KEY`; CE DB must not be `business-service`; CORS/dev body logging must fail safe outside local/dev/test |
 | MCP Server | In `stage`/`prod`: `MONGODB_URI`; `MCP_MONGODB_DATABASE` should remain `mcp-server`; local provider is forbidden outside local/dev/test unless explicit test override |
 | File Processing | In non-local profiles: S3 documents bucket, worker queue URL for router, MongoDB URI/secret, provider alignment via `REQUIRED_EMBEDDING_PROVIDER`, OpenAI key when OpenAI embeddings are selected |
@@ -348,7 +346,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | `ominsights/prod/ce-api-key` | Coordinated rotation required | Update secret, refresh BS and CE together; browser unaffected |
 | `ominsights/prod/internal-service-api-key` | Coordinated rotation required | Update secret, refresh BS and CE together |
 | Razorpay webhook secret | Yes with webhook provider update | Update provider dashboard and secret, refresh BS before accepting callbacks |
-| eCourts/Indian Kanoon tokens | Yes | Update secret, refresh BS runtime before provider proof use |
+| eCourts/Indian Kanoon tokens | Yes | Update secret, refresh BS runtime before provider workflows use it |
 
 ## Audit Findings And Fix Status
 

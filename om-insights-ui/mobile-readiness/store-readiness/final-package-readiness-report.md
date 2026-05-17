@@ -8,6 +8,7 @@
 - Release validation scripts exist:
   - `typecheck`
   - `validate:pwa-metadata`
+  - `validate:store-readiness`
   - `validate:prod-build`
   - `verify:release`
 - Repo includes packaging architecture and runbooks for PWA, Capacitor, and store prep.
@@ -37,6 +38,8 @@
 - Hardened production build determinism by disabling network-dependent font inlining in `angular.json` (`optimization.fonts.inline=false`).
 - Hardened reusable/workspace controls with explicit non-submit button types and accessible input labels.
 - Hardened `validate:prod-build` to fail if required runtime PWA artifacts are missing or production source maps are emitted.
+- Added `scripts/validate-store-readiness.mjs` and wired it into `verify:release` so repo-side store prep checks cover Capacitor config, PWA shell metadata, store asset folders, and mobile-readiness docs.
+- Added `.clawpatch/` to UI `.gitignore` so local patch/review tool state is not committed.
 
 ## C) Build/validation commands and status
 
@@ -44,6 +47,7 @@
 - `CI=true npm run build -- --configuration=production`: pass
 - `npm run validate:pwa-metadata`: pass
 - `npm run validate:prod-build`: pass
+- `npm run validate:store-readiness`: pass; external store gates are reported as warnings because they require owner accounts, signing assets, legal URLs, and device QA.
 - `npm run verify:release`: pass
 - `npm run screenshots -- --mode=mock`: required before mobile beta signoff; not a replacement for physical-device QA.
 - `npx playwright test -c tests/responsive/playwright.responsive.config.ts tests/responsive/mobile-interactions.spec.ts`: required before mobile beta signoff.

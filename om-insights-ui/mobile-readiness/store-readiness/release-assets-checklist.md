@@ -7,6 +7,10 @@
 - UI repo `assets/store/ios/` for iOS-specific exports
 - UI repo `assets/store/screenshots/` for finalized store screenshots
 
+Automated repo-side check:
+- [x] `npm run validate:store-readiness` verifies the folder structure, Capacitor packaging config, PWA shell metadata, and mobile-readiness doc links.
+- [ ] Final store-approved assets are present in those folders.
+
 ## Naming convention
 
 - Icon files:

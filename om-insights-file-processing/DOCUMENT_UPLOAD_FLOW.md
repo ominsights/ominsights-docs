@@ -44,7 +44,7 @@ PRODUCTION:
 | Endpoint | `POST /api/v1/businesses/me/documents` | Same |
 | Auth | JWT Bearer token | Same |
 | Validation | PDF/DOC/DOCX/TXT, max 10 MB | Same |
-| Code | `api/v1/user/routes.py → upload_document()` | Same |
+| Code | `api/v1/user/documents/document_routes.py → upload_document()` | Same |
 
 The Angular UI sends a multipart form upload. The route reads the file bytes, validates type and size, then hands off to `DocumentService.upload_document()`.
 
@@ -395,7 +395,7 @@ This table is a historical readiness snapshot, not a current production health c
 
 | File | Service | Purpose |
 |---|---|---|
-| `api/v1/user/routes.py` | BS | Upload endpoint, triggers processing |
+| `api/v1/user/documents/document_routes.py` | BS | Upload endpoint, triggers processing |
 | `services/document_service.py` | BS | File storage + MongoDB record |
 | `services/document_processing_trigger.py` | BS | Local: direct call to FP |
 | `config/settings.py` | BS | `file_storage_type`, `local_upload_dir` |

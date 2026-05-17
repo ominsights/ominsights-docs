@@ -8,27 +8,27 @@ Make OmInsights web app installable and stable as an app-shell candidate without
 
 ### HTML (`src/index.html`)
 
-- [ ] `<link rel="manifest" href="manifest.webmanifest">` exists
-- [ ] `<meta name="viewport" content="... viewport-fit=cover">` exists
-- [ ] `<meta name="theme-color">` configured
-- [ ] Apple mobile web-app meta tags configured
-- [ ] Icons linked for Apple touch / favicon
+- [x] `<link rel="manifest" href="manifest.webmanifest">` exists
+- [x] `<meta name="viewport" content="... viewport-fit=cover">` exists
+- [x] `<meta name="theme-color">` configured
+- [x] Apple mobile web-app meta tags configured
+- [x] Icons linked for Apple touch / favicon
 - [ ] Font loading does not block first paint on install path
 
 ### Manifest (`public/manifest.webmanifest`)
 
-- [ ] `name`, `short_name`, `start_url`, `scope`, `display`, `background_color`, `theme_color`
-- [ ] `description` present
-- [ ] Maskable icon present in an install-compatible format
+- [x] `name`, `short_name`, `start_url`, `scope`, `display`, `background_color`, `theme_color`
+- [x] `description` present
+- [x] Maskable icon present in an install-compatible format
 - [x] PNG icon at 192x192
 - [x] PNG icon at 512x512
-- [ ] At least one additional icon for home-screen thumb targets (e.g. 180x180)
-- [ ] `orientation` and `lang` are set intentionally
-- [ ] No private/dev-only endpoints hardcoded in manifest
+- [x] At least one additional icon for home-screen thumb targets (e.g. 180x180)
+- [x] `orientation` and `lang` are set intentionally
+- [x] No private/dev-only endpoints hardcoded in manifest
 
 ### App-shell behavior
 
-- [ ] Safe-area handling exists for top/bottom fixed regions.
+- [x] Safe-area handling exists for top/bottom fixed regions.
 - [ ] Primary actions remain reachable at 320/375/390/430/768/1024/1440+.
 - [ ] Scrollable overlays and drawers stay within viewport.
 - [ ] Keyboard open/close state does not trap composer/CTA.
@@ -40,6 +40,7 @@ Make OmInsights web app installable and stable as an app-shell candidate without
 - `npm run build`
 - `npm run build -- --configuration=production`
 - `npm run validate:pwa-metadata`
+- `npm run validate:store-readiness`
 
 ### App installability + regressions
 

@@ -1,5 +1,10 @@
 # Shell vs Vertical Classification Audit
 
+> NOT CURRENT RUNTIME TRUTH for exact file paths. This is a historical
+> classification audit from 2026-05-05. For current Business Service API
+> layout, use `.ai-playbooks/bs-playbook.md`,
+> `.ai-playbooks/bs-agnostic-core-lld.md`, and the live repo tree.
+
 Date: 2026-05-05
 Scope: `.ai-playbooks/bs-agnostic-core-lld.md`, `.ai-playbooks/bs-vertical-depth-lld.md`, `.ai-playbooks/ui-agnostic-shell-lld.md`, `.ai-playbooks/ui-vertical-depth-lld.md`, `.ai-playbooks/bs-playbook.md`, `.ai-playbooks/ui-playbook.md`; every Python function/class under `om-insights-business-service/api/`; every Angular `*.component.ts` and `*.service.ts` symbol under `om-insights-ui/src/app/`.
 

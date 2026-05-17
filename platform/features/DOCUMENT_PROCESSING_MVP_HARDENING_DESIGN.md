@@ -215,7 +215,7 @@ Requirement coverage:
 
 Pre-P1 behavior:
 
-- `api/v1/user/routes.py` uploads raw bytes and creates metadata.
+- `api/v1/user/documents/document_routes.py` uploads raw bytes and creates metadata.
 - It then calls `trigger_document_processing()`.
 - If trigger fails, the route returns `UPLOAD_FAILED`, but raw file and `documents` metadata can already exist.
 
@@ -246,7 +246,7 @@ Implementation touchpoints:
 
 | File | Change |
 |------|--------|
-| `om-insights-business-service/api/v1/user/routes.py` | Split the broad `try/except` around upload, trigger, and usage recording |
+| `om-insights-business-service/api/v1/user/documents/document_routes.py` | Split the broad `try/except` around upload, trigger, and usage recording |
 | `om-insights-business-service/services/document_service.py` | Reuse `delete_document()` for trigger-failure cleanup |
 | `om-insights-business-service/tests/` | Add route/service tests for trigger failure and usage-record failure behavior |
 

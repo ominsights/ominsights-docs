@@ -266,48 +266,24 @@ System-initiated plan changes must never mark records deleted or physically remo
 
 ## 10. Backend Package And Known Architecture Debt
 
-All new code lives under:
+Current backend package layout:
 
 ```text
-om-insights-business-service/api/v1/business_mode/
+om-insights-business-service/
+  api/v1/billing/              # route shells for plans, subscription, checkout, webhooks
+  api/v1/billing/dependencies.py # BusinessModeScope and entitlement FastAPI guards
+  services/business_mode/      # plan, usage, rate-limit, entitlement, subscription, payment logic
+  repositories/business_mode/  # MongoDB persistence
+  models/business_mode/        # entities and DTOs
+  adapters/payments/           # Razorpay/payment-provider adapters
 ```
 
-Files:
-
-```text
-enums.py
-models.py
-config.py
-repositories.py
-plan_service.py
-usage_service.py
-entitlement_service.py
-subscription_service.py
-guards.py
-rate_limit_service.py
-dependencies.py
-router.py
-```
-
-This is a conscious Phase 2.5 feature-module package, not the permanent core-layer target. Business Mode is a core platform capability, but it was kept self-contained to avoid spreading entitlement code across many top-level folders before payments are live.
-
-Future target when Razorpay/payment integration ships or another core service needs direct entitlement calls:
-
-```text
-services/plan_service.py
-services/entitlement_service.py
-services/usage_service.py
-services/billing_service.py
-repositories/subscription_repository.py
-repositories/usage_repository.py
-models/subscription.py
-api/v1/subscription/router.py
-```
+The earlier Phase 2.5 `api/v1/business_mode/` feature-module packaging is retired. Business Mode is a core platform capability, not a vertical, so new work follows normal Route -> Service -> Repository -> Adapter layering and is wired through `container.py`.
 
 Feature-bundle rule for this module:
-- `get_business_mode_bundle()` may remain while Business Mode services only call each other and routes/verticals call guards.
-- Promote key services to `container.py` when PaymentService, RegistrationService, or another core service needs them.
-- Keep `@lru_cache` documented as Lambda warm-reuse behavior; clear it if Mongo adapter lifecycle changes.
+- Do not recreate `get_business_mode_bundle()` or another parallel DI cache.
+- Add new Business Mode dependencies as lazy `container.py` properties.
+- Keep FastAPI dependency functions as thin wrappers over the container.
 
 Scope construction rule:
 - Build entitlement scope through `BusinessModeScope.from_user(...)` for core routes.
@@ -404,4 +380,4 @@ Planned payment layer:
 
 ## 15. Warm Runtime Cache Characteristic
 
-`get_business_mode_bundle()` uses `@lru_cache`, matching the main app container and vertical-local container pattern. The cached bundle owns repository instances that hold MongoDB collection handles from the shared adapter. This is intentional for Lambda warm reuse. If MongoDB connection lifecycle or reconnect behavior changes, clear this cache or rebuild the bundle during adapter reconfiguration.
+Business Mode uses the main `container.py` warm-runtime cache. Repository, service, and payment-adapter instances are lazy properties on the singleton container, which is the only runtime lifecycle boundary for MongoDB collection handles and settings.

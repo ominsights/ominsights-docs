@@ -55,15 +55,15 @@ These files contain the live-money switch comments:
 - `om-insights-business-service/config/settings.py`
   - live/test mode is configuration-only;
   - no code branch should swap to a fake adapter.
-- `om-insights-business-service/api/v1/business_mode/dependencies.py`
-  - runtime adapter is `RazorpayAdapter`.
-- `om-insights-business-service/api/v1/business_mode/razorpay_adapter.py`
+- `om-insights-business-service/api/v1/billing/dependencies.py`
+  - payment services resolve through the main container, not a parallel bundle.
+- `om-insights-business-service/adapters/payments/razorpay_adapter.py`
   - only public checkout key is returned to browser;
   - provider notes remain minimal and non-sensitive.
-- `om-insights-business-service/api/v1/business_mode/webhook_routes.py`
+- `om-insights-business-service/api/v1/billing/webhook_routes.py`
   - webhook route has no JWT dependency;
   - Razorpay signature verification is the auth boundary.
-- `om-insights-business-service/api/v1/business_mode/payment_service.py`
+- `om-insights-business-service/services/business_mode/payment_service.py`
   - subscription activation happens only after provider-truth validation.
 - `om-insights-ui/src/app/core/services/razorpay-checkout.service.ts`
   - no fake success shortcut is allowed in the UI.
@@ -92,10 +92,10 @@ Required post-deploy checks:
 ```bash
 cd om-insights-business-service
 python3 -m py_compile \
-  api/v1/business_mode/payment_service.py \
-  api/v1/business_mode/razorpay_adapter.py \
-  api/v1/business_mode/webhook_routes.py \
-  api/v1/business_mode/payment_routes.py
+  services/business_mode/payment_service.py \
+  adapters/payments/razorpay_adapter.py \
+  api/v1/billing/webhook_routes.py \
+  api/v1/billing/payment_routes.py
 python3 -m pytest tests/business_mode tests/verticals/legal -q
 python3 scripts/setup_mongodb_indexes.py
 
@@ -187,4 +187,3 @@ Enable live checkout for real users only when:
 - Do not introduce monthly subscriptions in the same release.
 - Do not add self-serve refunds in the same release.
 - Do not migrate or delete user matter data because of billing state.
-

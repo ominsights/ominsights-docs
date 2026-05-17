@@ -179,6 +179,9 @@ Use AWS hosting when these are complete:
 - [ ] ACM certificate and CloudFront DNS validation path are understood.
 - [ ] S3 bucket policy and CloudFront origin access control are configured.
 - [ ] CloudFront behavior does not conflict with future app/API routing.
+- [ ] Web-app CloudFront/S3 fallback returns `/index.html` for SPA deep links
+      such as `/legal`, auth routes, and `/my/**`; do not create per-route S3
+      objects for Angular routes.
 
 Recommended AWS split later:
 

@@ -871,7 +871,7 @@ grounding_guard:
 - `context_engine/memory/langchain_history_adapter.py` — `ce_meta` round-trip between CE messages and LangChain messages
 - `context_engine/memory/kb_context_loader.py` — internal CE -> Business Service turn-signal tracker
 - `om-insights-business-service/models/turn_signals.py` / `repositories/turn_signal_repository.py` / `services/turn_signal_service.py` — raw turn-signal ingestion
-- `om-insights-business-service/api/v1/internal_analytics_routes.py` — internal `POST /v1/business/{business_id}/turn-signals`
+- `om-insights-business-service/api/v1/internal/analytics_routes.py` — internal `POST /v1/business/{business_id}/turn-signals`
 
 **Config:** `memory.rollup_every_n_turns` (12), `memory.keep_last_messages` (12), `memory.compression_enabled` (true), `memory.max_summary_tokens` (2400), `memory.summary_update_every_n_turns` (1), `memory.mongo_persist_every_n_turns` (3), `memory.mongo_keep_messages` (16), `llm.roles.summarization.*`, `post_llm.dispatch_mode` (`inprocess`), `post_llm.timeout_seconds` (50), `post_llm.max_inflight_tasks` (24), `post_llm.turn_signal_timeout_seconds` (8.0), `post_llm.post_turn_hook_timeout_seconds` (5.0), `post_llm.persistence.max_workers` (8), `post_llm.persistence.session_timeout_seconds` (40), `post_llm.persistence.business_summary_timeout_seconds` (5), `post_llm.persistence.mongo_retry_attempts` (2), `post_llm.persistence.mongo_retry_backoff_seconds` (1.0).
 
@@ -1315,7 +1315,7 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `context_engine_url` | `"http://localhost:8000"` | `query_routes.py` / Lambda query proxy | Base URL for Business Service -> Context Engine proxy |
 | `context_engine_query_timeout_seconds` | `55.0` | `query_routes.py` / Lambda query proxy | Browser query ingress timeout on the Business Service proxy path |
 | `context_engine_session_summary_timeout_seconds` | `10.0` | `query_routes.py` / Lambda query proxy | Session-summary proxy timeout |
-| `internal_service_api_key` | `""` | `internal_auth.py`, CE `KBContextLoader` | Auth key for CE -> Business Service internal KB and analytics routes |
+| `internal_service_api_key` | `""` | `api/v1/internal/dependencies.py`, CE `KBContextLoader` | Auth key for CE -> Business Service internal KB and analytics routes |
 | `turn_signals_collection` | `"turn_signals"` | `TurnSignalRepository` | Raw append-only analytics collection for Step 12 events |
 | `turn_signals_ttl_days` | `90` | `TurnSignalRepository` | TTL for raw Step 12 turn-signal retention |
 

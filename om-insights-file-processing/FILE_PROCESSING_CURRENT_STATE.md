@@ -53,7 +53,7 @@ This document does not:
 
 | Status | Who Sets It | What It Guarantees | Evidence |
 |--------|-------------|-------------------|----------|
-| `uploaded` | Business Service | File bytes stored (S3 or local), document metadata record exists in MongoDB, processing not yet started | `api/v1/user/routes.py` upload_document() |
+| `uploaded` | Business Service | File bytes stored (S3 or local), document metadata record exists in MongoDB, processing not yet started | `api/v1/user/documents/document_routes.py` upload_document() |
 | `processing` | FP Gate (prod only) | In prod: Router gate accepted the message, validated no duplicates/limits/rate, and marked document before forwarding to worker queue. In local dev, this status is normally not set because the worker is called directly; documents move from `uploaded` to `completed` or `failed`. | `gate.py` _mark_processing(), `app.py` (local bypass) |
 | `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB chunks published into tenant query scope, reference files written to S3/local processed storage, status updated. Secondary vector stores may fail non-fatally. | `pipeline.py` process(), _write_to_vector_stores(), _publish_vector_stores() |
 | `completed` (knowledge_base mode) | FP Worker pipeline | Parsed and reference files written to S3. Zero chunks by design — KB mode only needs extracted text, not vector chunks. | `pipeline.py` process(), knowledge_base branch |
@@ -299,7 +299,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Phase guidance:** Do not broaden format support yet. Re-enable `.doc` only when a capable parser provider is selected and tested.
 
-**Evidence:** `api/v1/user/routes.py` allowed extensions exclude `.doc`; `document-upload-modal.component.ts` accepts `.pdf,.docx,.txt`; `tests/test_user_document_upload_route.py` rejects `application/msword`.
+**Evidence:** `api/v1/user/documents/document_routes.py` allowed extensions exclude `.doc`; `document-upload-modal.component.ts` accepts `.pdf,.docx,.txt`; `tests/test_user_document_upload_route.py` rejects `application/msword`.
 
 ---
 
@@ -311,7 +311,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Residual risk:** This is an application-level race defense, not a distributed transaction across documents/chunks/S3. Periodic orphan cleanup is still useful for historical residue and rare failure windows.
 
-**Evidence:** `document_service.py` `DocumentDeletionCleanupError`, `_delete_from_s3()`, `_delete_s3_prefix()`; `api/v1/user/routes.py` delete route 500 mapping; `pipeline.py` `_rollback_artifacts_after_failure()`, `_delete_from_vector_stores()`, `_delete_reference_files()`; `test_document_service.py`; `test_user_document_upload_route.py`; `test_pipeline_vector_store_contract.py`.
+**Evidence:** `document_service.py` `DocumentDeletionCleanupError`, `_delete_from_s3()`, `_delete_s3_prefix()`; `api/v1/user/documents/document_routes.py` delete route 500 mapping; `pipeline.py` `_rollback_artifacts_after_failure()`, `_delete_from_vector_stores()`, `_delete_reference_files()`; `test_document_service.py`; `test_user_document_upload_route.py`; `test_pipeline_vector_store_contract.py`.
 
 ---
 
@@ -335,7 +335,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Impact:** Empty uploads cannot create zombie document metadata locally or in production.
 
-**Evidence:** `api/v1/user/routes.py` upload boundary check; `test_user_document_upload_route.py`; live E2E QA on 2026-05-12.
+**Evidence:** `api/v1/user/documents/document_routes.py` upload boundary check; `test_user_document_upload_route.py`; live E2E QA on 2026-05-12.
 
 ---
 
@@ -347,7 +347,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Phase guidance:** Do not build malware scanning now for the current pre-prod path. Before accepting broader Office/image uploads in production, decide whether BS/S3 should quarantine and scan files before FP parses them.
 
-**Evidence:** `api/v1/user/routes.py` and the UI upload modal accept only PDF/DOCX/TXT today; current FP has no scan/quarantine step before parser execution.
+**Evidence:** `api/v1/user/documents/document_routes.py` and the UI upload modal accept only PDF/DOCX/TXT today; current FP has no scan/quarantine step before parser execution.
 
 ---
 

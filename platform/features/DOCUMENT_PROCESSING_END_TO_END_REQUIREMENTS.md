@@ -266,7 +266,7 @@ Business Service route:
 
 - Code route: `POST /me/documents`
 - Effective user API path: `/businesses/me/documents`
-- File: `om-insights-business-service/api/v1/user/routes.py`
+- File: `om-insights-business-service/api/v1/user/documents/document_routes.py`
 
 Request:
 
@@ -831,7 +831,7 @@ Needed production signals:
 | ID | Requirement | Current Status | Evidence |
 |----|-------------|----------------|----------|
 | DP-R1 | Browser must call Business Service, not FP/CE/MCP directly | Implemented | UI services use BS API paths |
-| DP-R2 | BS must validate auth, business scope, type, size, project, and entitlement before processing | Implemented | `api/v1/user/routes.py` upload route |
+| DP-R2 | BS must validate auth, business scope, type, size, project, and entitlement before processing | Implemented | `api/v1/user/documents/document_routes.py` upload route |
 | DP-R3 | BS must store raw bytes and create `documents` metadata before triggering FP | Implemented | `DocumentService.upload_document()` |
 | DP-R4 | Production FP must use Router Lambda gate before Worker Lambda | Implemented | FP CDK stack and `RouterService` |
 | DP-R5 | Local FP must run the same worker pipeline | Implemented | `app.py` wraps `WorkerService.process_record()` |
@@ -1008,7 +1008,7 @@ These are not "build now" tasks. They are gates before real legal production dat
 | UI document chat | `om-insights-ui/src/app/shared/components/modals/document-chat-modal/` |
 | UI query API | `om-insights-ui/src/app/core/services/query.service.ts` |
 | UI business API | `om-insights-ui/src/app/core/services/business.service.ts` |
-| BS upload/list/delete routes | `om-insights-business-service/api/v1/user/routes.py` |
+| BS upload/list/delete routes | `om-insights-business-service/api/v1/user/documents/document_routes.py` |
 | BS document service | `om-insights-business-service/services/document_service.py` |
 | BS document repository | `om-insights-business-service/repositories/document_repository.py` |
 | BS processing trigger | `om-insights-business-service/services/document_processing_trigger.py` |

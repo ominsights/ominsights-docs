@@ -1488,7 +1488,7 @@ assert 'turn_signals' in colls, "turn_signals collection MISSING from business-s
 # RESULT: FAILS — collection does not exist
 ```
 
-**Impact:** The CE Post-LLM phase fires `HTTP POST /business/{id}/turn-signals` to BS, and the BS route at `api/v1/internal_analytics_routes.py` handles it — but either:
+**Impact:** The CE Post-LLM phase fires `HTTP POST /business/{id}/turn-signals` to BS, and the BS route at `api/v1/internal/analytics_routes.py` handles it — but either:
 - The route isn't creating the collection (lazy MongoDB auto-creation may work)
 - The route is failing silently
 - The data is stored under a different collection name
