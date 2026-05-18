@@ -1,7 +1,7 @@
 # Context Engine — Architecture Deep Dive
 
-> **Version:** 1.4.0  
-> **Last Updated:** April 2026  
+> **Version:** 1.5.0
+> **Last Updated:** May 2026
 > **Status:** LIVE — Tier 1 cache, KB two-pass, execution policy, typed envelopes, execution warnings  
 > **Note:** Current-state behavior is described as live. Proposed upgrades are marked **DESIGN TARGET**.
 
@@ -12,7 +12,7 @@
 The Context Engine is the AI brain of OmInsights. It processes every user query through a 3-phase pipeline, manages conversation memory, orchestrates tool execution via MCP Server, and builds domain-aware prompts.
 
 **Entry point:** `context_engine/app.py` (FastAPI)  
-**Main orchestrator:** `context_engine/service/context_engine_service.py`  
+**Main orchestrator:** `context_engine/pipeline/orchestrator.py` (`ContextEnginePipelineOrchestrator`)
 **Port:** 8000
 
 ---
@@ -25,7 +25,7 @@ Request → CacheInterceptor (Phase 0)
               ├─ Layer 2: Dedup Guard → Exact Match → Hit? Return (< 1ms)
               ├─ Tier 2: Session Semantic Cache → Hit? Skip Phase 1, LLM only
               │
-              └─ Miss → ContextEngineService
+              └─ Miss → ContextEnginePipelineOrchestrator
                               │
                         ┌─────┴─────┐
                         │ PRE-LLM   │  Phase 1: Context planning + loading
@@ -61,7 +61,9 @@ All phases are injectable via protocols (dependency inversion). Swap implementat
 
 ## Phase 1: PRE-LLM
 
-**File:** `phases/pre_llm/default_pre_llm_phase.py`
+**File:** `phases/pre_llm/default_pre_llm_phase.py` (phase adapter)
+**Recipe:** `pipeline/recipes/pre_llm.py`
+**Steps:** `pipeline/steps/pre_llm/`
 
 ### Step 0.5: Context Needs Detection
 
@@ -465,7 +467,7 @@ Invalidation: Business Service webhook clears all entries for a business.
 
 ### Layer 2: Dedup Guard
 
-**File:** `cache/dedup/cache_interceptor.py`, `cache/dedup/exact_match_cache.py`
+**File:** `cache/interceptor.py`, `cache/response/exact_cache.py`
 
 Session-scoped exact match. Catches page refreshes and double-submits only.
 
@@ -518,7 +520,7 @@ New query arrives (after Layer 2 dedup miss)
   │   Sorted by citation_score descending (most-cited chunks first).
   │
   └─ HIT: Merged payload → CacheInterceptor attaches to request.metadata
-     → ContextEngineService skips Phase 1, builds lightweight prompt:
+     → ContextEnginePipelineOrchestrator skips Phase 1, builds lightweight prompt:
        [SystemMessage: "Use this cached context to answer..."]
        [SystemMessage: cached tool results (top 20 chunks)]
        [SystemMessage: previous response on this topic]
@@ -528,7 +530,7 @@ New query arrives (after Layer 2 dedup miss)
        (no full persistence — compression/summary catches up next pipeline run)
 ```
 
-**Citation Scoring** (in `cache_interceptor.py._score_tool_results()`):
+**Citation Scoring** (in `cache/response/citation_scorer.py`):
 
 After the LLM responds on a full pipeline run, before caching the turn, each tool result chunk is scored by word overlap with the response. Chunks the LLM actually cited get `citation_score=1`. Over multiple turns, chunks cited repeatedly accumulate higher scores. When the confidence-weighted merge combines evidence from multiple turns, it sorts by citation_score — the most-proven chunks appear first in the LLM's context.
 
@@ -575,7 +577,7 @@ cache/
 │   ├── embedding_service.py # Local embedding model (all-MiniLM-L6-v2)
 │   └── similarity_evaluator.py  # Semantic matching primitive
 ├── dedup/                   # Layer 2: Dedup guard
-│   ├── cache_interceptor.py # Wraps service, orchestrates all cache layers
+│   ├── interceptor.py       # Wraps orchestrator, owns response-cache facade
 │   ├── cache_stats.py       # Distributed Redis counters
 │   ├── exact_match_cache.py # Tier 1 exact match (3-min TTL)
 │   ├── semantic_cache_v2.py # Old Tier 2 (DEPRECATED, replaced by session/)
@@ -844,7 +846,7 @@ Every CE response includes an `execution_warnings` list — not just in debug mo
 - `warning` — unexpected but handled (tool fallback, query rewrite failure)
 - `degraded` — answer quality may be affected (session memory fallback, KB refinement failure)
 
-**Architecture:** Warnings accumulate on the per-request `RequestTracker.warnings` list (not on any singleton). The `ContextEngineService` serializes them into the response dict. The `CacheInterceptor` merges its own warnings (cache-level) with the service's warnings (pipeline-level).
+**Architecture:** Warnings accumulate on the per-request `RequestTracker.warnings` list (not on any singleton). The `ContextEnginePipelineOrchestrator` serializes them into the response dict. The `CacheInterceptor` merges its own warnings (cache-level) with the orchestrator's warnings (pipeline-level).
 
 ---
 
@@ -877,8 +879,8 @@ class ExecutionPolicy(BaseModel):
 | `max_tool_calls` | After LLM selection + dedup | `client/mcp/client.py` |
 | `must_cite` | System prompt Layer 4.6 | `fusion/message_builder.py` |
 | `max_response_tokens` | LLM invocation via `llm.bind()` | `phases/llm/default_llm_phase.py` |
-| `skip_cache` | Cache interceptor bypass | `cache/cache_interceptor.py` |
-| `cache_write` | Cache write guard | `cache/cache_interceptor.py` |
+| `skip_cache` | Cache interceptor bypass | `cache/interceptor.py` |
+| `cache_write` | Cache write guard | `cache/interceptor_helpers.py` / `cache/response/write_back.py` |
 | `llm_tier` | Stored on MCPContext (not routed yet) | `fusion/mcp_context_assembler.py` |
 | `require_tool` | Seed field (not enforced yet) | — |
 
@@ -995,7 +997,7 @@ Summary of the 14-step live path:
 [Step 10] Phase 2: LLM invocation (gpt-5, 120s timeout, policy.max_response_tokens override)
 [Step 11] Phase 2.5: KB refinement (conditional — only when templates/exemplars selected)
 [Step 12] Phase 3: Fire-and-forget persistence (Redis + MongoDB every 3 turns + KB usage tracking)
-[Step 13] Response: ContextEngineService dict + ContextStrategyTrace → CacheInterceptor → MCPResponse
+[Step 13] Response: ContextEnginePipelineOrchestrator bundle + ContextStrategyTrace → CacheInterceptor → MCPResponse
 [Step 14] UI: QueryService parses response, displays text + tools_used badges
 ```
 
