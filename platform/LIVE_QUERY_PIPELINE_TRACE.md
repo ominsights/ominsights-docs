@@ -1,7 +1,7 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 2.9.1
-> **Last Updated:** May 7, 2026
+> **Version:** 3.0.0
+> **Last Updated:** May 18, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
 > **Changes in v2.0:** Domain/tier propagation (Q1), session ID alignment (Q2), three-layer cache redesign (Q3/Q4)
@@ -10,15 +10,16 @@
 > **Changes in v2.3:** Step 6 (standalone query rewrite) eliminated — merged into Step 5C as ContextPlanRefiner. LLM refinement gated to follow_up/comparative/generative+KB queries only. Strict rewrite safety checks (entity drift, length, confidence). Original query always preserved in context_strategy trace.
 > **Changes in v2.4:** Browser CE key removed. UI query/session-summary calls go through Business Service proxy; CE remains server-to-server.
 > **Changes in v2.5:** Step 8 now has metadata-driven typed artifacts: request-local artifact board, provider/consumer scheduling from `provides/requires`, admission control (`max_tokens`, `max_items`, `prefer`), trace recording, and sanitized MCP execution logs.
-> **Changes in v2.6:** Step 8 auto-materializes missing provider tools before execution. The rule is metadata-only: if a selected tool requires an artifact and no selected tool provides it, CE may insert one eligible provider from the already filtered tool set. Eligibility requires safe `side_effect` metadata (`none`/`read`), no custom tool slug, satisfiable provider dependencies, `ExecutionPolicy.max_tool_calls` headroom, max 1 insertion, effective query + request filters only, and full tracing in `context_strategy.actual.auto_inserted_tools`.
+> **Changes in v2.6:** Step 8 auto-materializes missing provider tools before execution. The rule is metadata-only: if a selected tool requires an artifact and no selected tool provides it, CE may insert one eligible provider from the already filtered tool set. Eligibility requires safe `side_effect` metadata (`none`/`read`), auto-selectable/provider metadata, satisfiable provider dependencies, `ExecutionPolicy.max_tool_calls` headroom, max 1 insertion, effective query + request filters only, and full tracing in `context_strategy.actual.auto_inserted_tools`.
 > **Changes in v2.7:** Step 11 KB refinement is now a constrained Pass 2. It skips structured/raw_json modes, selects KB artifacts with deterministic precedence and token caps, carries bounded evidence forward from Pass 1, requires structured JSON output from the refinement model, validates critical facts before accepting the rewrite, fails open to Pass 1 on degradation, and records combined Pass 1 + Pass 2 token usage. Step 10 token extraction is now dict-aware for providers that return `usage_metadata` as a mapping.
 > **Changes in v2.7.1:** Step 11 KB refinement now validates named entities (organizations, proper names, document titles) alongside amounts/dates/references. Confidence scoring (0.0-1.0) determines acceptance threshold (≥0.85). KB refinement metrics exposed in `context_strategy.actual`: `kb_refinement_triggered`, `kb_refinement_accepted`, `kb_refinement_confidence`, `kb_refinement_template_coverage_pct`, `kb_refinement_missing_fields`, `kb_refinement_pass2_tokens`. Evidence extraction improved for nested tool result payloads.
-> **Changes in v2.8.0:** Step 12 now emits one unified post-query `turn_signals` event to Business Service instead of a KB-only tracking callback. Post-LLM persistence has a bounded in-process dispatch lane (`max_inflight_tasks`, dedicated executor, `essential` degrade mode), per-message metadata now survives Redis + LangChain round-trips, Mongo summary checkpoint writes retry before downgrading to partial success, and `persistence_outcome` structured logs make async durability visible. CE, Business Service, and MCP direct runtime manifests were also refreshed to the current stable-compatible dependency sets verified in local runtime.
+> **Changes in v2.8.0:** Post-LLM persistence has a bounded in-process dispatch lane (`max_inflight_tasks`, dedicated executor, `essential` degrade mode), per-message metadata now survives Redis + LangChain round-trips, Mongo summary checkpoint writes retry before downgrading to partial success, and `persistence_outcome` structured logs make async durability visible. CE, Business Service, and MCP direct runtime manifests were also refreshed to the current stable-compatible dependency sets verified in local runtime.
 > **Changes in v2.8.1:** Step 13 now has a typed public response contract (`ce_response.v1`) and a separate internal response bundle. Cache metadata is nested under `data.cache`, `tools_used` and generic `sources` are first-class fields, synchronous `token_usage` is surfaced, exact cache hits return the full response shape, and the Business Service proxy now preserves structured CE error bodies and trace headers instead of collapsing them into generic `CE_ERROR` strings.
 > **Changes in v2.8.2:** Step 14 now normalizes the CE/BS response envelope once in `QueryService`, preserves the richer assistant metadata shape through Ask AI sessions, renders multiple tool badges and source references in the main chat and query box, and fixes rerun semantics so `selected_tools` stay a user control while `tools_used` remain an observed outcome.
-> **Changes in v2.8.3:** Semantic-cache-hit turns now dispatch the normal post-LLM bookkeeping lane, so `turn_signals`, `persistence_outcome`, and Mongo summary checkpoints stay truthful on cache-heavy sessions. Document chat also preserves and re-renders the richer assistant metadata contract (`toolsUsed`, `sources`, `tokenUsage`, `contextStrategy`, `cache`, `requestId`, `traceId`) instead of flattening back to a plain transcript.
+> **Changes in v2.8.3:** Semantic-cache-hit turns now dispatch the normal post-LLM bookkeeping lane, so `persistence_outcome`, Mongo summary checkpoints, KB usage tracking, and eval hooks stay truthful on cache-heavy sessions. Document chat also preserves and re-renders the richer assistant metadata contract (`toolsUsed`, `sources`, `tokenUsage`, `contextStrategy`, `cache`, `requestId`, `traceId`) instead of flattening back to a plain transcript.
 > **Changes in v2.9.0:** Step 11.5 Answer Grounding Guard implemented in observation mode. Deterministic runtime truth contract: derives GroundingMode from existing CE signals, runs synchronous grounding checks after KB refinement, writes guard result to `context_strategy.actual`, emits versioned eval events via PostTurnHookProtocol, and handles exact cache hits with stored/synthesized guard metadata. Observation mode never modifies responses. Includes golden eval suite (15 fixture cases) and EvalEventWriter as first real post-turn hook.
 > **Changes in v2.9.1:** Step 11.5 release-gate hardening is now reflected in the trace. Full `GroundingGuardResult` and serialized tool evidence flow into eval events and cache metadata; exact cache hits reuse or synthesize guard metadata before emitting `cache_hit_served`; CE fails startup when `CE_API_KEY` is missing outside local/dev/test; CE and MCP reject local deterministic LLM providers outside local/dev/test unless explicitly test-overridden. This update also records the now-implemented active-focus working-memory path.
+> **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is `ContextEnginePipelineOrchestrator` wrapped by `CacheInterceptor`; normal query execution is a Python-composed recipe, semantic-cache continuation and structured extraction are named recipes, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -106,7 +107,10 @@ The browser never sends CE service credentials. Angular calls the authenticated 
 ### Step 3: Context Engine Entrypoint
 
 **Files:**
-- `context_engine/app.py` — FastAPI app, startup, middleware
+- `context_engine/app.py` — stable FastAPI import surface only
+- `context_engine/bootstrap/app_factory.py` — app construction
+- `context_engine/bootstrap/lifespan.py` / `runtime_warmup.py` / `middleware.py` — startup, shutdown, warmup, edge middleware
+- `context_engine/security/auth.py` / `startup_guards.py` — API-key dependency and non-local startup safety
 - `context_engine/api/routers/query.py` — route definition
 - `context_engine/handler.py` — bridge to service layer
 
@@ -121,15 +125,15 @@ query.py: context_engine_handler(mcp_request, request)
   -> handler.py: process_request(mcp_request, trace_id)
     -> setup_request_context(trace_id, business_id, session_id)
     -> container = ContainerManager.get_container()
-    -> service = container.cache_interceptor()   <-- NOT context_engine_service
+    -> service = container.cache_interceptor()   <-- wraps the pipeline orchestrator
     -> return await service.process_request(request, trace_id)
 ```
 
-**Critical:** The handler calls `cache_interceptor()`, not `context_engine_service()`. CacheInterceptor wraps the service — this is Phase 0.
+**Critical:** The handler calls `cache_interceptor()`, not the orchestrator directly. CacheInterceptor is Phase 0 and wraps the `context_engine_service` provider, which is a compatibility alias for `ContextEnginePipelineOrchestrator`.
 
 **Deployment safety:** CE and MCP both reject local deterministic LLM providers in non-local environments. `LLM_PROVIDER=local` (CE) and the MCP local provider path are only allowed in local/dev/test, unless `ALLOW_LOCAL_LLM_PROVIDER_FOR_TESTS=true` is explicitly set for controlled test harnesses.
 
-**Evidence:** `handler.py`, `query.py`, `app.py`, CE `core_infra_container.py`, MCP `llm_client.py`.
+**Evidence:** `handler.py`, `query.py`, `bootstrap/*`, `security/*`, CE `core_infra_container.py`, CE `di/infra/*`, MCP `executor/llm/*`.
 
 ---
 
@@ -138,16 +142,16 @@ query.py: context_engine_handler(mcp_request, request)
 The Context Engine uses a four-layer cache architecture. Each layer protects a different expensive operation at a different point in the pipeline.
 
 **Files:**
-- `cache/dedup/cache_interceptor.py` — Orchestrates Layer 2 + Tier 2 (wraps service)
+- `cache/interceptor.py` — Orchestrates Layer 2 + Tier 2 (wraps service)
 - `cache/core/cache_scope.py` — CacheScope (`business_id + session_id + RequestExecutionSignature`)
 - `cache/core/request_execution_signature.py` — response correctness signature for filters, tools, policy, KB IDs, and response shape
-- `cache/dedup/exact_match_cache.py` — Layer 2 dedup guard
-- `cache/dedup/tiered_cache.py` — Tier 1 exact + Tier 2 session semantic orchestrator
-- `cache/session/session_semantic_cache.py` — Tier 2 session semantic cache
-- `cache/session/eligibility.py` — Cacheable query classifier + hard-entity guardrail
+- `cache/response/exact_cache.py` — Layer 2 dedup guard
+- `cache/response/tiered_cache.py` — Tier 1 exact + Tier 2 session semantic orchestrator
+- `cache/response/session_semantic_cache.py` — Tier 2 session semantic cache
+- `cache/response/eligibility.py` — Cacheable query classifier + hard-entity guardrail
 - `cache/tool/mcp_tool_cache.py` — Layer 1 tool result cache (semantic + exact)
 - `cache/core/similarity_evaluator.py` — Reusable semantic matching primitive
-- `fusion/message_builder.py` — Layer 0 prefix caching (message ordering)
+- `fusion/prompt/message_builder.py` — Layer 0 prefix caching (message ordering)
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -191,7 +195,7 @@ The Context Engine uses a four-layer cache architecture. Each layer protects a d
    - Tier 1 exact match (Redis GET, <1ms). HIT → return instantly with full `ce_response.v1` shape.
    - Tier 2 session semantic (if enabled): eligibility check → embed context → similarity match → hard-entity guardrail → confidence-weighted merge. HIT → attach payload to `request.metadata["session_cache_payload"]`.
 6. If Tier 1 exact hit: CacheInterceptor reuses cached guard metadata or synthesizes `would_revalidate_cache` for pre-guard entries, dispatches a lightweight `cache_hit_served` hook, and skips the service.
-7. If Tier 2 hit: `ContextEngineService` detects payload, skips Phase 1, builds lightweight prompt, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
+7. If Tier 2 hit: `ContextEnginePipelineOrchestrator` selects `SemanticCacheContinuationRecipe`, skips Phase 1, builds lightweight prompt, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
 8. If miss: full pipeline runs. After response: fire-and-forget cache write (dedup + session semantic with citation-scored tool results and full grounding guard metadata).
 
 **Data flow on Tier 2 hit:**
@@ -200,26 +204,46 @@ CacheInterceptor → inject recent messages → TieredCache.get()
   → Tier 1 miss → Tier 2: SessionSemanticCache.get()
     → HGETALL metadata → embed(query + context) → find_all_matches()
     → hard-entity guardrail per match → MGET payloads → merge + dedup + citation sort
-  → attach to request.metadata → ContextEngineService
-    → detect session_cache_payload → build lightweight prompt
+  → attach to request.metadata → ContextEnginePipelineOrchestrator
+    → select SemanticCacheContinuationRecipe → build lightweight prompt
     → LLM phase (skip Phase 1) → Step 11.5 grounding guard
     → Step 12 post-LLM bookkeeping/eval hooks → return
 ```
 
-**Evidence:** `cache_interceptor.py`, `tiered_cache.py`, `session_semantic_cache.py`, `eligibility.py`, `request_execution_signature.py`, `context_engine_service.py`.
+**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `pipeline/orchestrator.py`, `pipeline/recipes/query.py`, `pipeline/recipes/semantic_cache_continuation.py`.
 
 ---
 
-### Step 5: Phase 1 Pre-LLM — Context Needs Detection + Conditional Loading
+### Step 5: Phase 1 Pre-LLM — Python-Composed Capability Recipe
 
 **Files:**
-- `context_engine/fusion/context_needs_detector.py` — DeterministicContextNeedsDetector
+- `context_engine/pipeline/phases/pre_llm/default_pre_llm_phase.py` — thin phase adapter
+- `context_engine/pipeline/recipes/pre_llm.py` — canonical Pre-LLM step order
+- `context_engine/pipeline/steps/pre_llm/context_needs.py` — context-needs step
+- `context_engine/pipeline/steps/pre_llm/context_loading.py` — session/resource loading step
+- `context_engine/pipeline/steps/pre_llm/context_plan_refinement.py` — optional plan refinement + active focus step
+- `context_engine/pipeline/steps/pre_llm/mcp_context_assembly.py` — MCPContext assembly step
+- `context_engine/pipeline/steps/pre_llm/tool_execution.py` — MCP Server tool stage step
+- `context_engine/pipeline/steps/pre_llm/prompt_build.py` — prompt construction step
+- `context_engine/fusion/planning/context_needs_detector.py` — DeterministicContextNeedsDetector
 - `context_engine/models/context_strategy.py` — ContextPlan, ContextStrategyTrace
-- `context_engine/phases/pre_llm/default_pre_llm_phase.py` — DefaultPreLLMPhase
-- `context_engine/memory/context_loader.py` — ContextLoader (session memory)
-- `context_engine/memory/parallel_context_loader.py` — ParallelContextLoader
-- `context_engine/memory/kb_context_loader.py` — KBContextLoader
+- `context_engine/memory/context_loading/context_loader.py` — ContextLoader (session memory)
+- `context_engine/memory/context_loading/parallel_context_loader.py` — ParallelContextLoader
+- `context_engine/adapters/business_service/knowledge_base_client.py` — Business Service KB context/usage adapter
 - `context_engine/memory/business_memory/business_memory_store.py` — BusinessSummaryStore
+
+**Live architecture decision:** Pre-LLM is still one protocol-compatible phase to the query recipe, but its internals now run as an ordered Python recipe:
+
+```
+ContextNeedsStep
+  → SessionAndResourceLoadingStep
+  → ContextPlanRefinementStep
+  → MCPContextAssemblyStep
+  → ToolExecutionStep
+  → PromptBuildStep
+```
+
+This is intentionally not YAML-driven yet. `pipeline/registry.py` is the passive future seam for config-driven step resolution, but current runtime uses explicit Python recipes because the sequence is easier to test, debug, and review while the number of real pipeline variants is small.
 
 **Config:** `session_memory.ttl_seconds` (259200 = 72h), `memory.max_token_limit` (4800), `kb.business_service_url` (localhost:8005), `kb.resolve_timeout` (2.0s), `kb.default_token_budget` (2000), `context_needs.cross_session.enabled` (true), `context_needs.kb_candidate_detection.enabled` (true), `context_loading.cross_session.max_summaries` (3).
 
@@ -281,7 +305,7 @@ Output: `ContextPlan` dataclass with all signals above, attached to `MCPContext.
 4. No Python-side sorting. No loading all sessions into memory.
 5. Returns max 3 cross-session summaries aggregated into `cross_session_context` string.
 
-**Sub-step 5c: KB Entries** (conditional — `KBContextLoader`) — TWO PATHS:
+**Sub-step 5c: KB Entries** (conditional — `BusinessServiceKnowledgeBaseClient`) — TWO PATHS:
 
 **Path 1: User-selected KB** (explicit UI selection):
 1. **Guard:** `request.metadata.kb_entry_ids` is present and non-empty.
@@ -345,7 +369,7 @@ Sub-steps 5a, 5b, 5c run via `asyncio.gather` with per-task timeouts (2s default
 **Data read:** Redis (session memory), MongoDB (cross-session summaries, conditional), Business Service HTTP (KB entries, conditional).
 **Data passed forward:** `langchain_memory`, `session_context`, `ParallelLoadResult`, refined `ContextPlan` (attached to MCPContext), and optional `active_focus` working-memory state.
 
-**Evidence:** `context_needs_detector.py`, `context_plan_refiner.py`, `active_focus_resolver.py`, `default_pre_llm_phase.py`, `parallel_context_loader.py`, `kb_context_loader.py`, `business_memory_store.py`.
+**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/*`, `fusion/planning/context_needs_detector.py`, `fusion/planning/context_plan_refiner.py`, `fusion/planning/active_focus_resolver.py`, `pipeline/phases/pre_llm/default_pre_llm_phase.py`, `memory/context_loading/parallel_context_loader.py`, `adapters/business_service/knowledge_base_client.py`, `memory/business_memory/business_memory_store.py`.
 
 ---
 
@@ -353,7 +377,7 @@ Sub-steps 5a, 5b, 5c run via `asyncio.gather` with per-task timeouts (2s default
 
 Standalone rewrite was folded into Step 5d as ContextPlan refinement. This removes a rewrite-only LLM stage and uses the same optional fast-model call to refine downstream query interpretation, layout hints, KB candidate signal, and trace metadata.
 
-**Evidence:** `default_pre_llm_phase.py`, `context_plan_refiner.py`, `context_strategy.py`.
+**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/context_plan_refinement.py`, `fusion/planning/context_plan_refiner.py`, `models/context_strategy.py`.
 
 ---
 
@@ -395,12 +419,12 @@ MCPContext:
 ### Step 8: Phase 1 Pre-LLM — MCP Tool Discovery and Execution
 
 **Files:**
-- `context_engine/client/mcp/client.py` — MCPClient._run_tools_async()
-- `context_engine/client/mcp/transport.py` — MultiServerTransport (persistent Streamable HTTP sessions)
-- `context_engine/client/mcp/tool_loader.py` — MCPToolLoader (with CE-side definition cache)
-- `context_engine/client/mcp/tool_selector.py` — LLMToolSelector (ContextPlan-aware advisory hints)
-- `context_engine/client/mcp/tool_executor.py` — ToolInvoker (Layer 1 cache + deadline-aware)
-- `context_engine/client/mcp/artifacts.py` — in-request artifact board + admission control
+- `context_engine/adapters/mcp_server/adapter.py` — MCPServerToolStageAdapter.run_tools_async()
+- `context_engine/adapters/mcp_server/transport/multi_server.py` — MultiServerTransport (persistent Streamable HTTP sessions)
+- `context_engine/adapters/mcp_server/discovery/loader.py` — MCPToolLoader (with CE-side definition cache)
+- `context_engine/adapters/mcp_server/selection/selector.py` — LLMToolSelector (ContextPlan-aware advisory hints)
+- `context_engine/adapters/mcp_server/execution/invoker.py` — ToolInvoker (Layer 1 cache + deadline-aware)
+- `context_engine/adapters/mcp_server/materialization/artifact_board.py` — in-request artifact board + admission control
 - `mcp_server/tools/tool_gateway.py` — register_tool_gateway (server side)
 - `mcp_server/executor/tool_executor.py` — ToolExecutor (server side)
 - `mcp_server/app.py` — Streamable HTTP `/mcp`
@@ -431,10 +455,10 @@ MCPContext:
 - Validate against available tools. Warn on invalid tools (`INVALID_ACTIVE_TOOLS`).
 - Build tool_calls directly with query injected into args.
 - Skip LLM selection entirely (~500ms + $0.001 saved).
-- Custom tools (slug starts with `custom_`) are ONLY available via this path.
+- Tools marked `selection_visibility="explicit_only"` are ONLY available through explicit selection. CE does not infer this from slug prefixes.
 
 **Path 2: LLM auto-selection** (no `active_tools`):
-1. Exclude custom tools from LLM selection set.
+1. Exclude tools whose metadata says `selection_visibility="explicit_only"`.
 2. **ContextPlan-aware advisory ranking** (not filtering):
    - `_preferred_categories_for_strategy()` maps query_type to preferred tool categories:
      - `factual`/`follow_up` → `["search", "lookup"]`
@@ -465,12 +489,12 @@ Before executing each cache-eligible tool, `ToolInvoker` checks `MCPToolCache`:
 - Cache miss: execute tool via MCP Server, cache result with embedding (fire-and-forget).
 - Runtime artifact calls skip Layer 1 cache. If CE injects upstream artifacts into a tool call, exact-cache lookup/write is disabled for that call to avoid giant cache keys and stale artifact-specific analysis.
 
-MCPClient now has an in-request artifact board for selected tools that declare metadata:
+MCPServerToolStageAdapter now has an in-request artifact board for selected tools that declare metadata:
 1. Tool metadata may declare `provides` artifact types, e.g. `document_search -> evidence_chunks`.
 2. Tool metadata may declare `requires` artifact types plus `input_contract.accepted_context`, e.g. analyzers accept `evidence_chunks` with `max_tokens`, `max_items`, and `prefer: top_ranked`.
 3. **Auto-materialization**: Before DAG scheduling, CE checks if any selected tool requires an artifact that no other selected tool provides. If so, CE auto-inserts the best available safe provider tool (for example, a retrieval provider for `evidence_chunks`). Rules:
    - Only tools with declared `side_effect: "none"` or `side_effect: "read"` are eligible for auto-insertion. Missing side-effect metadata is treated as unsafe.
-   - Custom tools (`custom_*`) are never auto-inserted.
+   - Explicit-only tools are never auto-inserted. The rule is metadata-driven through `selection_visibility`, not name-prefix driven.
    - Max 1 auto-insertion per request (config: `mcp.auto_materialization.max_insertions`) and never beyond `ExecutionPolicy.max_tool_calls`.
    - Auto-inserted tools receive only the effective request query and generic `request.filters` (`document_id`, `project_id`, or future scoped filters). CE does not copy artifact payloads, secrets, or tool-specific fields.
    - Provider dependencies must already be satisfiable from selected providers; CE does not recursively invent a hidden multi-step plan.
@@ -487,13 +511,13 @@ MCPClient now has an in-request artifact board for selected tools that declare m
 6. CE records artifact trace fields in `context_strategy.actual`: `artifact_count`, `artifact_types`, `artifact_admission_count`, `artifact_truncation_count`, `tool_graph_phases`, `tool_artifacts`, `artifact_admissions`, `auto_inserted_tools`.
 7. MCP durable execution logs sanitize artifact payloads. `mcp-server.tool_executions.input` stores artifact metadata (`artifact_id`, producer, schema version, token estimate, item count, truncation), not raw document snippets.
 
-For each admitted tool call, MCPClient calls `execute_tool()` on MCP Server via MCP protocol:
+For each admitted tool call, MCPServerToolStageAdapter calls `execute_tool()` on MCP Server via MCP protocol:
 1. **tool_gateway.py** performs access control: tier check (`is_available_for_tier`), domain check (`is_available_for_vertical`).
 2. **tool_executor.py** loads tool from registry, routes by `implementation_type`:
    - `TEMPLATE`: resolvers enrich input → validate JSON schema → fill prompt template → call LLM → return
    - `NATIVE`: validate → resolvers enrich → handler.execute() (e.g., document_search does vector search)
 3. Logs execution to `mcp-server.tool_executions` collection with artifact payload sanitization.
-4. Updates tool analytics (total_executions, success_rate, avg_latency_ms).
+4. Updates tool analytics through atomic raw counters (`total_executions`, `total_successes`, `total_latency_ms`). `success_rate` and `avg_latency_ms` are derived on read.
 5. Performance alerting: warning at 8s, error at 25s.
 6. Execution timeout: bounded by remaining deadline, cap 18s, min_required 1s. On timeout/deadline exhaustion: `TOOL_EXECUTION_SKIPPED` warning.
 
@@ -531,16 +555,16 @@ If ALL tool results are empty AND user didn't manually pick tools:
 
 **Why this matters:** Step 8 is the intelligence bridge between CE's context plan and MCP's tool execution. The current design follows the same production direction as MCP structured tool output (`outputSchema` / `structuredContent`), graph-style state transitions, and agent tracing/guardrail patterns: tools declare contracts, orchestration records state, and runtime payloads are bounded before reaching downstream prompts.
 
-**Evidence:** `client.py`, `artifacts.py`, `transport.py`, `tool_loader.py`, `tool_selector.py`, `tool_executor.py`, `tool_gateway.py`, `mcp_server/models/tool.py`, `scripts/seed_tools.py`.
+**Evidence:** `adapters/mcp_server/adapter.py`, `adapters/mcp_server/delegates.py`, `adapters/mcp_server/transport/*`, `adapters/mcp_server/discovery/*`, `adapters/mcp_server/selection/*`, `adapters/mcp_server/preparation/*`, `adapters/mcp_server/execution/*`, `adapters/mcp_server/materialization/*`, `adapters/mcp_server/recovery/*`, `adapters/mcp_server/postprocessing/*`, `mcp_server/tools/tool_gateway.py`, `mcp_server/models/tool.py`, `scripts/seed_tools.py`.
 
 ---
 
 ### Step 9: Phase 1 Pre-LLM — Prompt Assembly
 
 **Files:**
-- `context_engine/fusion/prompt_builder.py` — PromptBuilder.synthesize()
-- `context_engine/fusion/message_builder.py` — DefaultMessageBuilder
-- `context_engine/fusion/prompt_composer.py` — PromptComposer (YAML-driven)
+- `context_engine/fusion/prompt/prompt_builder.py` — PromptBuilder.synthesize()
+- `context_engine/fusion/prompt/message_builder.py` — DefaultMessageBuilder
+- `context_engine/fusion/prompt/prompt_composer.py` — PromptComposer (YAML-driven)
 - `context_engine/fusion/smart_context_manager.py` — SmartContextManager
 - `context_engine/models/context_strategy.py` — ContextPlan (budget source)
 
@@ -611,10 +635,10 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 ### Step 10: Phase 2 — LLM Invocation
 
 **Files:**
-- `context_engine/phases/llm/default_llm_phase.py` — DefaultLLMPhase
-- `context_engine/phases/llm/model_selector.py` — DefaultModelSelector
-- `context_engine/models/model_selection.py` — ModelSelectionResult
-- `context_engine/service/context_engine_service.py` — orchestration
+- `context_engine/pipeline/phases/llm/default_llm_phase.py` — DefaultLLMPhase
+- `context_engine/pipeline/phases/llm/model_selector.py` — DefaultModelSelector
+- `context_engine/pipeline/phases/llm/models.py` — ModelSelectionResult
+- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — orchestration
 
 **Config:** `llm.model` (gpt-4.1), `llm.temperature` (0.1), `llm.timeout_seconds` (45), `llm.provider` (openai/bedrock), `llm.tier_timeouts.fast|standard|strong` (25/45/60), `llm.roles.fast`, `llm.roles.strong`.
 
@@ -644,8 +668,13 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 ### Step 11: Phase 2.5 — KB Refinement (Conditional)
 
 **Files:**
-- `context_engine/phases/kb_refinement/default_kb_refinement_phase.py` — KBRefinementPhase
-- `context_engine/service/context_engine_service.py` — conditional invocation + combined usage propagation
+- `context_engine/pipeline/phases/kb_refinement/default_kb_refinement_phase.py` — Pass 2 orchestrator
+- `context_engine/pipeline/phases/kb_refinement/constants.py` — prompts and defaults
+- `context_engine/pipeline/phases/kb_refinement/context_blocks.py` — template/evidence context construction
+- `context_engine/pipeline/phases/kb_refinement/response_parser.py` — structured JSON parsing
+- `context_engine/pipeline/phases/kb_refinement/fact_validator.py` — source/fact preservation checks
+- `context_engine/pipeline/steps/query/kb_refinement.py` — query recipe step
+- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe invocation + combined usage propagation
 - `context_engine/di/context_engine_container.py` / `di/core_infra_container.py` — dedicated `refinement_llm` role
 
 **Config:** `llm.roles.refinement.*`, `kb_refinement.timeout_seconds` (30), `kb_refinement.min_response_chars` (300), `kb_refinement.template_max_tokens` (6000), `kb_refinement.evidence_max_tokens` (2000), `kb_refinement.max_templates` (1), `kb_refinement.max_exemplars` (2), `kb_refinement.max_checklists` (1).
@@ -664,7 +693,7 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 Pass 2 is a constrained formatting/compiler pass, not a second freeform reasoning pass. Pass 1 remains the source of truth for the answer; Pass 2 may improve structure and template conformance, but it is not allowed to silently degrade factual fidelity.
 
 **Flow:**
-1. `ContextEngineService` passes four things into refinement:
+1. `QueryKBRefinementStep` passes four things into refinement:
    - Pass 1 response text
    - `response_mode`
    - bounded `ToolMessage` evidence from Step 8/9
@@ -721,7 +750,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 **Data transformed:** Text answer -> template-aligned answer with source-grounded refinement checks.
 **Data produced:** Refined response text (or original Pass 1 text) + combined token usage metrics + KB refinement trace in `context_strategy.actual`.
 
-**Evidence:** `default_kb_refinement_phase.py`, `context_engine_service.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
+**Evidence:** `pipeline/phases/kb_refinement/default_kb_refinement_phase.py`, `pipeline/phases/kb_refinement/context_blocks.py`, `pipeline/phases/kb_refinement/response_parser.py`, `pipeline/phases/kb_refinement/fact_validator.py`, `pipeline/steps/query/kb_refinement.py`, `pipeline/recipes/query.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
 
 ---
 
@@ -729,18 +758,20 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 
 > ✅ **STATUS: IMPLEMENTED — OBSERVATION MODE**
 > Spec: `.kiro/specs/answer-grounding-guard/`
-> This step runs synchronously inside `ContextEngineService.process_request()` after KB refinement (Step 11) and before response envelope construction (Step 13). It is NOT a new pipeline phase.
+> This step runs synchronously as `QueryAnswerGroundingStep` inside the normal query recipe after KB refinement (Step 11) and before response envelope construction (Step 13). It is a pipeline step, not a separate deployable phase or network service.
 
 **Files:**
 - `context_engine/grounding/default_guard.py` — DefaultAnswerGroundingGuard
 - `context_engine/grounding/mode_deriver.py` — GroundingModeDeriver
 - `context_engine/grounding/evidence_extractor.py` — GroundingEvidenceExtractor
-- `context_engine/models/grounding.py` — GroundingMode, GroundingAction, GroundingGuardResult
-- `context_engine/core/interfaces.py` — AnswerGroundingGuardProtocol
-- `context_engine/evaluation/event_writer.py` — EvalEventWriter (PostTurnHookProtocol)
-- `context_engine/evaluation/event_store.py` — MongoEvalEventStore
-- `context_engine/service/context_engine_service.py` — inline guard call
-- `cache/dedup/cache_interceptor.py` — exact cache hit metadata check
+- `context_engine/grounding/models.py` — GroundingMode, GroundingAction, GroundingGuardResult
+- `context_engine/grounding/protocols.py` — AnswerGroundingGuardProtocol
+- `context_engine/grounding/evaluation/event_writer.py` — EvalEventWriter (PostTurnHookProtocol)
+- `context_engine/grounding/evaluation/event_store.py` — MongoEvalEventStore
+- `context_engine/pipeline/steps/query/answer_grounding.py` — query recipe guard step
+- `context_engine/pipeline/steps/answer_grounding.py` — shared guard evaluator wrapper
+- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe selection and step order
+- `cache/interceptor.py` — exact cache hit metadata check
 
 **Purpose:** Deterministic runtime truth contract. Evaluates whether the final LLM response is grounded in the evidence the CE actually retrieved. First version is **observation mode only** — annotates responses without modifying them.
 
@@ -858,22 +889,26 @@ grounding_guard:
 **Data produced:** Response-safe guard fields written to `context_strategy.actual`; full `GroundingGuardResult` carried internally for cache/eval; eval events emitted async via PostTurnHookProtocol.
 **Data NOT read:** MongoDB, Redis, MCP Server, Business Service — the guard uses only data already available in the service at guard time.
 
-**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `models/grounding.py`, `core/interfaces.py`, `evaluation/event_writer.py`, `context_engine_service.py`, `cache_interceptor.py`.
+**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `grounding/models.py`, `grounding/protocols.py`, `grounding/evaluation/event_writer.py`, `pipeline/steps/query/answer_grounding.py`, `pipeline/steps/answer_grounding.py`, `pipeline/recipes/query.py`, `cache/interceptor.py`.
 
 ---
 
-### Step 12: Phase 3 — Post-LLM Async Persistence + Turn Signals
+### Step 12: Phase 3 — Post-LLM Async Persistence + Hooks
 
 **Files:**
-- `context_engine/phases/post_llm/default_post_llm_phase.py` — dispatch, backpressure, turn-signal emission
-- `context_engine/memory/persistence_coordinator.py` — session persistence, summary maintenance, Mongo checkpoints
+- `context_engine/pipeline/phases/post_llm/default_post_llm_phase.py` — dispatch, backpressure, KB usage, post-turn hooks
+- `context_engine/pipeline/phases/post_llm/hooks.py` — hook payload serialization and bounded dispatch
+- `context_engine/pipeline/phases/post_llm/kb_usage.py` — KB entry-id and token-usage helpers
+- `context_engine/memory/persistence/persistence_coordinator.py` — PostLLM write orchestration
+- `context_engine/memory/persistence/session_writer.py` — session persistence, summary maintenance, compression/rollup
+- `context_engine/memory/persistence/business_summary_checkpoint.py` — Mongo summary checkpoint writes/retries
+- `context_engine/memory/persistence/message_conversion.py` / `turn_metadata.py` — conversion and response-safe turn metadata
 - `context_engine/memory/session_memory/redis_session_memory_store.py` — atomic-ish Redis writes + message metadata persistence
-- `context_engine/memory/langchain_history_adapter.py` — `ce_meta` round-trip between CE messages and LangChain messages
-- `context_engine/memory/kb_context_loader.py` — internal CE -> Business Service turn-signal tracker
-- `om-insights-business-service/models/turn_signals.py` / `repositories/turn_signal_repository.py` / `services/turn_signal_service.py` — raw turn-signal ingestion
-- `om-insights-business-service/api/v1/internal/analytics_routes.py` — internal `POST /v1/business/{business_id}/turn-signals`
+- `context_engine/memory/session_memory/langchain_history_adapter.py` — `ce_meta` round-trip between CE messages and LangChain messages
+- `context_engine/adapters/business_service/knowledge_base_client.py` — internal CE -> Business Service KB usage tracker
+- `context_engine/grounding/evaluation/event_writer.py` — current post-turn eval hook
 
-**Config:** `memory.rollup_every_n_turns` (12), `memory.keep_last_messages` (12), `memory.compression_enabled` (true), `memory.max_summary_tokens` (2400), `memory.summary_update_every_n_turns` (1), `memory.mongo_persist_every_n_turns` (3), `memory.mongo_keep_messages` (16), `llm.roles.summarization.*`, `post_llm.dispatch_mode` (`inprocess`), `post_llm.timeout_seconds` (50), `post_llm.max_inflight_tasks` (24), `post_llm.turn_signal_timeout_seconds` (8.0), `post_llm.post_turn_hook_timeout_seconds` (5.0), `post_llm.persistence.max_workers` (8), `post_llm.persistence.session_timeout_seconds` (40), `post_llm.persistence.business_summary_timeout_seconds` (5), `post_llm.persistence.mongo_retry_attempts` (2), `post_llm.persistence.mongo_retry_backoff_seconds` (1.0).
+**Config:** `memory.rollup_every_n_turns`, `memory.keep_last_messages`, `memory.compression_enabled`, `memory.max_summary_tokens`, `memory.summary_update_every_n_turns`, `memory.mongo_persist_every_n_turns`, `memory.mongo_keep_messages`, `llm.roles.summarization.*`, typed `post_llm` settings (`dispatch_mode`, `timeout_seconds`, `max_inflight_tasks`, `kb_usage_timeout_seconds`, `post_turn_hook_timeout_seconds`, persistence worker/timeouts/retries).
 
 **Flow:**
 1. `DefaultPostLLMPhase.execute()` schedules `asyncio.create_task(_persist_turn_background(...))` and returns immediately to the user.
@@ -895,44 +930,45 @@ grounding_guard:
    - every 3 turns, full mode only
    - writes rolling summary + last 16 raw messages to MongoDB `longterm_summaries`
    - retries 2 times with 1s backoff before downgrading the persistence result to partial
-7. After persistence, CE emits **one unified turn-signal event**:
-   - `POST /v1/business/{business_id}/turn-signals` to Business Service internal analytics route
+7. After persistence, CE tracks KB usage through the narrow Business Service KB adapter when the resolved KB context has entry IDs:
+   - `BusinessServiceKnowledgeBaseClient.track_kb_usage()`
+   - calls `POST /v1/business/{business_id}/knowledge-base/track-usage`
    - internal service key required
-   - payload includes: `signal_version`, `request_id`, `trace_id`, `session_id`, `turn_number`, `query_type`, `response_mode`, `document_scoped`, `tool_selection_source`, `tools_selected`, `tools_auto_inserted`, `tools_empty_result`, `retrieval_recovery_used`, `cache_tier_hit`, combined Pass 1/Pass 2 token usage, `document_ids`, `document_filenames`, `kb_entry_ids`, KB refinement flags, and `persistence_status`
-8. Business Service stores the event in the raw append-only `turn_signals` collection and folds KB usage increments into the same write path:
-   - collection TTL default: 90 days
-   - primary raw-event indexes: `(business_id, timestamp)`, `(business_id, session_id, timestamp)`, `(business_id, query_type, timestamp)`
-9. Post-turn hooks run after persistence / turn-signal work using the shared `post_turn_hooks` provider:
+   - bounded by `post_llm.kb_usage_timeout_seconds`
+   - failure is recorded in `persistence_outcome`, never propagated to the user path
+8. Post-turn hooks run after persistence / KB usage work using the shared `post_turn_hooks` provider:
    - current hook: `EvalEventWriter`
    - full turns emit `turn_completed`
    - exact cache hits emit `cache_hit_served` from CacheInterceptor without running the full Post-LLM phase
    - hook payloads include response text, request scope, cache tier, serialized tool evidence, tool result count, and the full/synthesized grounding guard result
    - hooks are fail-open and bounded by `post_llm.post_turn_hook_timeout_seconds`
-10. CE emits a structured `persistence_outcome` log event with:
+9. CE emits a structured `persistence_outcome` log event with:
    - `status`: `success` / `partial` / `failed`
-   - `persistence_mode`: `full` / `essential`
-   - `session_persisted`, `compression_applied`, `summary_updated`, `mongo_written`, `turn_signals_tracked`
+   - `persistence_mode`: `full` / `essential` / `hooks_only`
+   - `session_persisted`, `compression_applied`, `summary_updated`, `mongo_written`, `kb_usage_tracked`
    - `post_turn_hooks_succeeded`, `post_turn_hooks_failed`
    - timing metadata for Redis/session/Mongo work
 
-**Data persisted:** Redis session memory with per-message metadata, rolling summary in Redis meta, MongoDB `longterm_summaries` checkpoints, raw Business Service `turn_signals` analytics events, KB usage increments, internal MongoDB `eval_events` when the eval writer is enabled.
+**Data persisted:** Redis session memory with per-message metadata, rolling summary in Redis meta, MongoDB `longterm_summaries` checkpoints, Business Service KB usage increments, internal MongoDB `eval_events` when the eval writer is enabled.
 **Data discarded:** Nothing on the user path — post-LLM work is additive and degrade-open.
 
-**Current live note:** There is no separate KB-only `/track-usage` callback anymore in the main Step 12 path. KB usage is folded into the `turn_signals` ingestion event.
+**Current live note:** Step 12 does not emit Business Service `turn_signals` in the live CE code. KB usage tracking and eval events are the active post-turn side effects.
 
 **On failure:** Logged but never propagated. The user already has their response. Partial failures are surfaced in `persistence_outcome`, not in the synchronous CE response.
 
-**Evidence:** `default_post_llm_phase.py`, `persistence_coordinator.py`, `redis_session_memory_store.py`, `langchain_history_adapter.py`, Business Service `turn_signal_*`.
+**Evidence:** `pipeline/phases/post_llm/default_post_llm_phase.py`, `pipeline/phases/post_llm/hooks.py`, `pipeline/phases/post_llm/kb_usage.py`, `memory/persistence/persistence_coordinator.py`, `memory/persistence/session_writer.py`, `memory/persistence/business_summary_checkpoint.py`, `memory/session_memory/redis_session_memory_store.py`, `memory/session_memory/langchain_history_adapter.py`, `adapters/business_service/knowledge_base_client.py`, `grounding/evaluation/event_writer.py`.
 
 ---
 
 ### Step 13: Response Construction and Return
 
 **Files:**
-- `context_engine/service/context_engine_service.py` — builds `CEResponseData`, returns `InternalResponseBundle`
+- `context_engine/pipeline/steps/query/public_response.py` — public response construction step
+- `context_engine/pipeline/response_builder.py` — response/source/context-strategy helpers
+- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe selection and response bundle return
 - `context_engine/models/mcp_response.py` — typed Step 13 models (`CEResponseData`, `InternalResponseBundle`, `CacheMetadata`, `TokenUsageSummary`, `SourceRef`)
 - `context_engine/models/context_strategy.py` — `ContextStrategyTrace`
-- `context_engine/cache/dedup/cache_interceptor.py` — exact-hit parity + nested cache metadata injection
+- `context_engine/cache/interceptor.py` — exact-hit parity + nested cache metadata injection
 - `context_engine/api/routers/query.py` — `ContextEngineQueryResponse` wrapping
 - `om-insights-business-service/api/v1/user/query_routes.py` — proxy preserves CE JSON error bodies + `X-Trace-ID`
 
@@ -983,8 +1019,8 @@ grounding_guard:
 }
 ```
 
-**What ContextEngineService does now:**
-- Builds the public `CEResponseData` via `_build_public_response(...)`
+**What the public response step does now:**
+- Builds the public `CEResponseData` via `build_public_response(...)`
 - Extracts `tools_used` from tool messages / preferred tool summary
 - Extracts generic `sources` from tool payloads without leaking raw chunks
 - Surfaces synchronous `token_usage` as `pass1/pass2/total`
@@ -1071,7 +1107,7 @@ For cache hit paths, a minimal trace is built with `cache_hit: true`, `cache_tie
 
 **Proxy note:** When CE returns a non-200 JSON error body, Business Service now forwards that body and `X-Trace-ID` instead of collapsing everything into a generic `CE_ERROR`. This preserves `trace_id` and `error_context.stage/component` at the browser boundary.
 
-**Evidence:** `context_engine_service.py`, `mcp_response.py`, `context_strategy.py`, `cache_interceptor.py`, CE `query.py`, BS `query_routes.py`.
+**Evidence:** `pipeline/steps/query/public_response.py`, `pipeline/response_builder.py`, `pipeline/orchestrator.py`, `pipeline/recipes/query.py`, `mcp_response.py`, `context_strategy.py`, `cache/interceptor.py`, CE `query.py`, BS `query_routes.py`.
 
 ---
 
@@ -1202,7 +1238,7 @@ flowchart TD
   PublicResponse --> CacheWrite["🔄 Async: Cache write-behind<br/>Stores response + scored tool_results +<br/>context_strategy + full GroundingGuardResult"]
   PublicResponse --> PostLLM["🔄 Async: Phase 3 Post-LLM<br/>(fire-and-forget, bounded lane, backpressure)"]
   PostLLM --> Persist["Redis session commit + summary<br/>Mongo checkpoint (every 3 turns, retries)"]
-  PostLLM --> TurnSignals["Business Service turn_signals POST<br/>(raw analytics event + KB usage)"]
+  PostLLM --> KBUsage["Business Service KB usage tracking<br/>/knowledge-base/track-usage"]
   PostLLM --> EvalHooks["🪝 PostTurnHookProtocol<br/>EvalEventWriter → eval.v1 event to Mongo<br/>(includes full guard result + tool evidence)"]
   PublicResponse --> BSReturn
 ```
@@ -1244,12 +1280,12 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `memory.mongo_keep_messages` | `16` | `PersistenceCoordinator` | Raw messages saved to MongoDB |
 | `memory.track_kb_in_summary` | `true` | `PersistenceCoordinator` | Track KB entries in summary metadata |
 | `kb.enabled` | `true` | `ParallelContextLoader` | Master switch for KB loading |
-| `kb.business_service_url` | `"http://localhost:8005"` | `KBContextLoader` | Business Service URL for /resolve |
-| `kb.resolve_timeout` | `2.0` | `KBContextLoader` | HTTP timeout per attempt |
-| `kb.default_token_budget` | `2000` | `KBContextLoader` | Max tokens for user-selected KB context |
-| `kb.max_entries_per_request` | `8` | `KBContextLoader` | Max KB entries per query |
-| `kb.auto_apply_token_budget` | `900` | `KBContextLoader` | Token budget for detector-triggered ambient KB |
-| `kb.auto_apply_max_entries` | `3` | `KBContextLoader` | Max auto-apply ambient entries |
+| `kb.business_service_url` | `"http://localhost:8005"` | `BusinessServiceKnowledgeBaseClient` | Business Service URL for /resolve |
+| `kb.resolve_timeout` | `2.0` | `BusinessServiceKnowledgeBaseClient` | HTTP timeout per attempt |
+| `kb.default_token_budget` | `2000` | `BusinessServiceKnowledgeBaseClient` | Max tokens for user-selected KB context |
+| `kb.max_entries_per_request` | `8` | `BusinessServiceKnowledgeBaseClient` | Max KB entries per query |
+| `kb.auto_apply_token_budget` | `900` | `BusinessServiceKnowledgeBaseClient` | Token budget for detector-triggered ambient KB |
+| `kb.auto_apply_max_entries` | `3` | `BusinessServiceKnowledgeBaseClient` | Max auto-apply ambient entries |
 | `kb_refinement.timeout_seconds` | `30` | `KBRefinementPhase` | Max wait for Pass 2 refinement |
 | `kb_refinement.min_response_chars` | `300` | `KBRefinementPhase` | Minimum Pass 1 response length before refinement |
 | `kb_refinement.template_max_tokens` | `6000` | `KBRefinementPhase` | Hard cap for template/checklist/exemplar block |
@@ -1259,28 +1295,28 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `kb_refinement.max_checklists` | `1` | `KBRefinementPhase` | Max checklists selected for Pass 2 |
 | `grounding_guard.enabled` | `true` | `ContextEngineContainer` | Wires or skips Step 11.5 guard and eval writer |
 | `grounding_guard.mode` | `"observation"` | `DefaultAnswerGroundingGuard` | Observation records guard metadata without modifying responses; enforcement is future-gated |
-| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `ContextEngineService` | Guard errors produce warnings and never crash the request |
+| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `QueryAnswerGroundingStep` | Guard errors produce warnings and never crash the request |
 | `grounding_guard.max_evidence_chars` | `20000` | `GroundingEvidenceExtractor` | Evidence text cap for deterministic guard checks |
 | `grounding_guard.max_response_chars_for_checks` | `12000` | `DefaultAnswerGroundingGuard` | Response text cap for deterministic guard checks |
 | `mcp.servers.default.url` | `"http://127.0.0.1:8001/mcp"` | `MultiServerTransport` | MCP Server endpoint (Streamable HTTP) |
 | `mcp.servers.default.transport` | `"http"` | `MultiServerTransport` | Production transport protocol (`http` maps to Streamable HTTP) |
-| `mcp.timeout` | `20` | `MCPClient` | Legacy cap retained for compatibility with existing config readers |
-| `mcp.request_deadline_seconds` | `20` | `MCPClient` | Overall Step 8 budget under the live Business Service proxy path; intentionally leaves headroom inside the 55s BS proxy SLA for Pass 1 synthesis and optional Pass 2 refinement |
-| `mcp.tool_discovery.timeout_seconds` | `3` | `MCPClient` | Tool discovery timeout |
+| `mcp.timeout` | `20` | `MCPServerToolStageAdapter` | Legacy cap retained for compatibility with existing config readers |
+| `mcp.request_deadline_seconds` | `20` | `MCPServerToolStageAdapter` | Overall Step 8 budget under the live Business Service proxy path; intentionally leaves headroom inside the 55s BS proxy SLA for Pass 1 synthesis and optional Pass 2 refinement |
+| `mcp.tool_discovery.timeout_seconds` | `3` | `MCPServerToolStageAdapter` | Tool discovery timeout |
 | `mcp.tool_discovery.cache_ttl_seconds` | `300` | `MCPToolLoader` | CE-side tool definition cache TTL |
-| `mcp.tool_selection.timeout_seconds` | `8` | `MCPClient` | Tool selection LLM timeout |
-| `mcp.tool_selection.max_history_messages` | `8` | `ToolSelector` | Conversation context for tool selection |
-| `mcp.tool_execution.timeout_seconds` | `18` | `MCPClient` | Per-tool execution timeout |
-| `mcp.retrieval_recovery.generation_timeout_seconds` | `2` | `MCPClient` | Alternative query generation timeout |
-| `mcp.retrieval_recovery.min_budget_seconds` | `5` | `MCPClient` | Min remaining budget to attempt recovery |
-| `mcp.auto_materialization.enabled` | `true` | `MCPClient` | Auto-insert missing provider tools |
-| `mcp.auto_materialization.max_insertions` | `1` | `MCPClient` | Max auto-inserted tools per request |
-| `mcp.auto_materialization.allowed_side_effects` | `["none", "read"]` | `MCPClient` | Only auto-insert tools with these declared side effects; missing side-effect metadata is unsafe |
+| `mcp.tool_selection.timeout_seconds` | `8` | `MCPServerToolStageAdapter` | Tool selection LLM timeout |
+| `mcp.tool_selection.max_history_messages` | `8` | `LLMToolSelector` | Conversation context for tool selection |
+| `mcp.tool_execution.timeout_seconds` | `18` | `MCPServerToolStageAdapter` | Per-tool execution timeout |
+| `mcp.retrieval_recovery.generation_timeout_seconds` | `2` | `RetrievalRecovery` | Alternative query generation timeout |
+| `mcp.retrieval_recovery.min_budget_seconds` | `5` | `RetrievalRecovery` | Min remaining budget to attempt recovery |
+| `mcp.auto_materialization.enabled` | `true` | `MCPServerToolStageAdapter` | Auto-insert missing provider tools |
+| `mcp.auto_materialization.max_insertions` | `1` | `MCPServerToolStageAdapter` | Max auto-inserted tools per request |
+| `mcp.auto_materialization.allowed_side_effects` | `["none", "read"]` | `MCPServerToolStageAdapter` | Only auto-insert tools with these declared side effects; missing side-effect metadata is unsafe |
 | `mcp.postprocessing.aoss_threshold` | `80.0` | `ToolResultProcessor` | Min relevance score for chunks |
 | `post_llm.dispatch_mode` | `"inprocess"` | `DefaultPostLLMPhase` | Current Step 12 dispatch seam; future queue-backed worker replaces this boundary |
 | `post_llm.timeout_seconds` | `50` | `DefaultPostLLMPhase` | Request-owned bookkeeping timeout for background post-LLM work |
 | `post_llm.max_inflight_tasks` | `24` | `DefaultPostLLMPhase` | Backpressure threshold before Step 12 downgrades to `essential` mode |
-| `post_llm.turn_signal_timeout_seconds` | `8.0` | `DefaultPostLLMPhase` | Timeout for CE -> Business Service internal `turn_signals` POST |
+| `post_llm.kb_usage_timeout_seconds` | `8.0` | `DefaultPostLLMPhase` | Timeout for CE -> Business Service KB usage tracking |
 | `post_llm.post_turn_hook_timeout_seconds` | `5.0` | `DefaultPostLLMPhase`, `CacheInterceptor` | Per-hook timeout for `turn_completed` and `cache_hit_served` PostTurnHookProtocol handlers |
 | `post_llm.persistence.max_workers` | `8` | `PersistenceCoordinator` | Dedicated executor width for background persistence |
 | `post_llm.persistence.session_timeout_seconds` | `40` | `PersistenceCoordinator` | Timeout for session-memory commit + summary maintenance |
@@ -1315,16 +1351,14 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `context_engine_url` | `"http://localhost:8000"` | `query_routes.py` / Lambda query proxy | Base URL for Business Service -> Context Engine proxy |
 | `context_engine_query_timeout_seconds` | `55.0` | `query_routes.py` / Lambda query proxy | Browser query ingress timeout on the Business Service proxy path |
 | `context_engine_session_summary_timeout_seconds` | `10.0` | `query_routes.py` / Lambda query proxy | Session-summary proxy timeout |
-| `internal_service_api_key` | `""` | `api/v1/internal/dependencies.py`, CE `KBContextLoader` | Auth key for CE -> Business Service internal KB and analytics routes |
-| `turn_signals_collection` | `"turn_signals"` | `TurnSignalRepository` | Raw append-only analytics collection for Step 12 events |
-| `turn_signals_ttl_days` | `90` | `TurnSignalRepository` | TTL for raw Step 12 turn-signal retention |
+| `internal_service_api_key` | `""` | `api/v1/internal/dependencies.py`, CE `BusinessServiceKnowledgeBaseClient` | Auth key for CE -> Business Service internal KB resolve/track routes |
 
-### Validated Runtime Baseline (May 7, 2026)
+### Validated Runtime Baseline (May 18, 2026)
 
 | Service | Verified Runtime Baseline | Why It Matters |
 |---|---|---|
-| Context Engine | `langchain 1.2.15`, `langchain-core 1.3.2`, `langchain-openai 1.2.1`, `langchain-classic 1.0.4`, `langgraph 1.1.9`, `mcp 1.27.0`, `openai 2.32.0`, `fastapi 0.136.1`, `pydantic 2.13.3` | Step 8-12 behavior in this trace was validated against this live CE runtime. |
-| Business Service | `fastapi 0.136.1`, `openai 2.32.0`, `pydantic 2.13.3`, `pymongo 4.17.0`, `mangum 0.21.0` | Proxy ingress, internal analytics routes, and turn-signal ingestion were validated against this stack. |
+| Context Engine | `langchain 1.2.15`, `langchain-core 1.3.2`, `langchain-openai 1.2.1`, `langchain-classic 1.0.4`, `langgraph 1.1.9`, `mcp 1.27.0`, `openai 2.32.0`, `fastapi 0.136.1`, `pydantic 2.13.3` | Step 8-13 behavior in this trace was validated against this live CE runtime and the merged May 18 pipeline/large-file split. |
+| Business Service | `fastapi 0.136.1`, `openai 2.32.0`, `pydantic 2.13.3`, `pymongo 4.17.0`, `mangum 0.21.0` | Proxy ingress and internal KB resolve/track routes are the CE-facing BS contracts in this trace. |
 | MCP Server | `mcp 1.27.0`, `openai 2.32.0`, `pydantic 2.13.3`, `motor 3.7.1`, `pymongo 4.17.0`, `dependency-injector 4.49.0`, `uvicorn 0.46.0`, `aioboto3 15.5.0`, `boto3/botocore 1.40.61` | Streamable HTTP, seeded tool contracts, and executor imports were validated against this compatible MCP runtime. |
 
 ### Environment Variables (Override YAML)
@@ -1424,4 +1458,4 @@ Do not add these by hardcoding tool names in CE. The durable pattern is still: t
 
 ---
 
-*End of pipeline trace. Current-state claims validated against source code and local runtime verification in the workspace as of May 7, 2026. Proposed items marked **DESIGN TARGET** or listed in appendices are intentionally forward-looking.*
+*End of pipeline trace. Current-state claims validated against source code and local runtime verification in the workspace as of May 18, 2026. Proposed items marked **DESIGN TARGET** or listed in appendices are intentionally forward-looking.*
