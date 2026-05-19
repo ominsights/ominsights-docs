@@ -1,6 +1,6 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 3.2.0
+> **Version:** 3.5.0
 > **Last Updated:** May 19, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
@@ -24,6 +24,7 @@
 > **Changes in v3.2.0:** CE routes now resolve through `RecipeRequestProcessor` to exactly one named route recipe. `/v1/context-engine` uses `ConversationalQueryRecipe`; `/v1/context-engine/extract` uses `StructuredExtractionRecipe`; Pre-LLM is recipe-owned through named profiles; shared steps live in `pipeline/steps/` and do not import recipe packages.
 > **Changes in v3.3.0:** CE recipe DI is now route-owned. `ContextEngineContainer` composes `ConversationalQueryContainer` and `StructuredExtractionContainer`; each recipe container declares its own profile, executor, recipe, and processor dependencies. Structured extraction remains lean and does not wire session memory, KB loading, prompt build, LLM synthesis, grounding, or PostLLM.
 > **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception wraps `conversational_query.processor` directly, and structured extraction calls `structured_extraction.processor` directly.
+> **Changes in v3.5.0:** `RunPreLLMProfileStep` now validates each route recipe's declared Pre-LLM output contract before downstream steps run. Conversational query requires full prompt-ready output; structured extraction requires only tool-ready output and intentionally permits empty `final_messages`.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -225,6 +226,7 @@ CacheInterceptor → inject recent messages → TieredCache.get()
 - `context_engine/di/recipes/structured_extraction.py` — structured extraction dependency container
 - `context_engine/pipeline/recipes/conversational_query/pre_llm_profile.py` — conversational query Pre-LLM profile
 - `context_engine/pipeline/recipes/structured_extraction/pre_llm_profile.py` — structured extraction Pre-LLM profile
+- `context_engine/pipeline/steps/run_pre_llm_profile.py` — recipe profile runner and output-contract validation boundary
 - `context_engine/pipeline/steps/pre_llm/context_needs.py` — context-needs step
 - `context_engine/pipeline/steps/pre_llm/context_loading.py` — session/resource loading step
 - `context_engine/pipeline/steps/pre_llm/context_plan_refinement.py` — optional plan refinement + active focus step
@@ -242,12 +244,17 @@ CacheInterceptor → inject recent messages → TieredCache.get()
 
 ```
 ContextNeedsStep
-  → SessionAndResourceLoadingStep
+  → ParallelStepGroup("context_loading")
+      → SessionMemoryLoadingStep
+      → KnowledgeBaseLoadingStep
+      → CrossSessionLoadingStep
   → ContextPlanRefinementStep
   → MCPContextAssemblyStep
   → ToolExecutionStep
   → PromptBuildStep
 ```
+
+After a profile completes, `RunPreLLMProfileStep` validates the route-specific output contract. Conversational query must produce `mcp_context`, `tool_result`, `langchain_memory`, and non-empty prompt messages inside `PreLLMResult`. Structured extraction must produce `mcp_context` and `tool_result`, but does not need prompt messages or session memory.
 
 This is intentionally not YAML-driven yet. `pipeline/registry.py` is the passive future seam for config-driven step resolution, but current runtime uses explicit Python recipes because the sequence is easier to test, debug, and review while the number of real pipeline variants is small.
 
