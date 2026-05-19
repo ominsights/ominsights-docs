@@ -104,8 +104,8 @@ Threshold: files over 300 lines are flagged. Test files are included because lar
 | CE: `context_engine/grounding/mode_deriver.py` | 144 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/handler.py` | 33 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/__init__.py` | 17 | No | No major mix flagged in this audit. | None. | N/A |
-| CE: `context_engine/memory/business_memory/__init__.py` | 1 | No | No major mix flagged in this audit. | None. | N/A |
-| CE: `context_engine/memory/business_memory/business_memory_store.py` | 182 | No | No major mix flagged in this audit. | None. | N/A |
+| CE: `context_engine/memory/session_checkpoints/__init__.py` | 1 | No | No major mix flagged in this audit. | None. | N/A |
+| CE: `context_engine/memory/session_checkpoints/session_checkpoint_store.py` | 182 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/compression_strategy.py` | 311 | Yes | Compression heuristics, token estimates, and thresholds are mixed. | Extract token estimator if reused by prompt/cache modules. | Safe with strategy tests. |
 | CE: `context_engine/memory/context_loader.py` | 251 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/intelligent_compressor.py` | 323 | Yes | Conversation compression prompt logic, thresholds, and LLM invocation sit together. | Extract prompt templates and compression policy if more strategies are added. | Safe with compressor tests. |
@@ -113,7 +113,7 @@ Threshold: files over 300 lines are flagged. Test files are included because lar
 | CE: `context_engine/memory/langchain_history_adapter.py` | 126 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/local_llm.py` | 197 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/parallel_context_loader.py` | 212 | No | No major mix flagged in this audit. | None. | N/A |
-| CE: `context_engine/memory/persistence_coordinator.py` | 577 | Yes | Session-memory writes, rolling summaries, Mongo summary persistence, business summary checkpointing, retries, and graceful-degradation behavior are mixed. | Extract session writer, summary checkpoint writer, and retry/backoff helper while preserving fail-open semantics. | Safe but needs persistence-path tests and no-regression checks around background PostLLM. |
+| CE: `context_engine/memory/persistence_coordinator.py` | 577 | Yes | Session-memory writes, rolling summaries, Mongo summary persistence, session checkpoint checkpointing, retries, and graceful-degradation behavior are mixed. | Extract session writer, summary checkpoint writer, and retry/backoff helper while preserving fail-open semantics. | Safe but needs persistence-path tests and no-regression checks around background PostLLM. |
 | CE: `context_engine/memory/session_memory/__init__.py` | 1 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/session_memory/inmemory_session_memory_store.py` | 240 | No | No major mix flagged in this audit. | None. | N/A |
 | CE: `context_engine/memory/session_memory/redis_session_memory_store.py` | 346 | Yes | Redis connection behavior, serialization, summaries, and fallback are in one store. | Extract serializers and Redis key helpers if persistence behavior changes. | Safe with memory persistence tests. |

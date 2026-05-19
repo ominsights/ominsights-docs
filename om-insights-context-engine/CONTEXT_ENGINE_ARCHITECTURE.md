@@ -231,7 +231,7 @@ Memory only owns conversation state. It does not own LLM providers or Business S
 memory/
   context_loading/   # session/context reads before LLM
   session_memory/    # Redis and in-memory session stores
-  business_memory/   # longterm_summaries store
+  session_checkpoints/   # session_memory_checkpoints store
   compression/       # compression strategies that receive LLM dependency
   persistence/       # post-turn writes
 ```
@@ -240,7 +240,7 @@ Persistence is split by write concern:
 
 - `persistence_coordinator.py` orchestrates PostLLM writes
 - `session_writer.py` owns session-store writes, rolling summaries, compression/rollup
-- `business_summary_checkpoint.py` owns Mongo summary checkpoints and retry
+- `session_checkpoint_writer.py` owns Mongo session checkpoints and retry
 - `message_conversion.py` owns LangChain/CE message conversion
 - `turn_metadata.py` owns vertical-agnostic metadata extraction
 
