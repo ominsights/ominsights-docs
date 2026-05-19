@@ -1,6 +1,6 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 3.6.0
+> **Version:** 3.7.0
 > **Last Updated:** May 19, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
@@ -23,7 +23,7 @@
 > **Changes in v3.1.0:** Step 8 now includes CE-owned evidence planning before MCP provider execution. Required evidence is planned deterministically, optional evidence is LLM-planned only when scoped and strictly validated, provider calls dedupe across required/optional consumers, sufficiency is explicit (`min_items`, `requires_citations`, `on_insufficient`), passive filenames are labels only, and missing/malformed planner output does not trigger evidence guessing.
 > **Changes in v3.2.0:** CE routes now resolve through `RecipeRequestProcessor` to exactly one named route recipe. `/v1/context-engine` uses `ConversationalQueryRecipe`; `/v1/context-engine/extract` uses `StructuredExtractionRecipe`; Pre-LLM is recipe-owned through named profiles; shared steps live in `pipeline/steps/` and do not import recipe packages.
 > **Changes in v3.3.0:** CE recipe DI is now route-owned. `ContextEngineContainer` composes `ConversationalQueryContainer` and `StructuredExtractionContainer`; each recipe container declares its own profile, executor, recipe, and processor dependencies. Structured extraction remains lean and does not wire session memory, KB loading, prompt build, LLM synthesis, grounding, or PostLLM.
-> **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception wraps `conversational_query.processor` directly, and structured extraction calls `structured_extraction.processor` directly.
+> **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception uses recipe-container processors directly, and structured extraction calls `structured_extraction.processor` directly.
 > **Changes in v3.5.0:** `RunPreLLMProfileStep` now validates each route recipe's declared Pre-LLM output contract before downstream steps run. Conversational query requires full prompt-ready output; structured extraction requires only tool-ready output and intentionally permits empty `final_messages`.
 > **Changes in v3.6.0:** Every response `context_strategy` now includes top-level `recipe_name`, including conversational query, semantic-cache continuation, exact-cache hit, and structured extraction paths. Runtime execution units live under `pipeline/executors/`; any "Phase" labels in this trace are stage labels, not package names.
 > **Changes in v3.7.0:** Semantic response-cache hits now run the dedicated `conversational_semantic_cache_continuation` recipe selected by `CacheInterceptor`; client-supplied `session_cache_payload` is ignored.
@@ -132,11 +132,11 @@ query.py: context_engine_handler(mcp_request, request)
   -> handler.py: process_conversational_query_request(mcp_request, trace_id)
     -> setup_request_context(trace_id, business_id, session_id)
     -> container = ContainerManager.get_container()
-    -> service = container.cache_interceptor()   <-- wraps the conversational query processor
+    -> service = container.cache_interceptor()   <-- selects exact hit, semantic hit recipe, or conversational query recipe
     -> return await service.process_request(request, trace_id)
 ```
 
-**Critical:** The conversational query handler calls `cache_interceptor()`, not the recipe processor directly. CacheInterceptor is Phase 0 and wraps `conversational_query.processor` directly. Structured extraction calls `structured_extraction.processor` directly because it does not use conversational response caching.
+**Critical:** The conversational query handler calls `cache_interceptor()`, not a recipe processor directly. CacheInterceptor is Phase 0: exact cache hits return a cached response bundle, Tier 2 semantic hits run `conversational_semantic_cache_continuation`, and misses/bypasses run `conversational_query`. Structured extraction calls `structured_extraction.processor` directly because it does not use conversational response caching.
 
 **Deployment safety:** CE and MCP both reject local deterministic LLM providers in non-local environments. `LLM_PROVIDER=local` (CE) and the MCP local provider path are only allowed in local/dev/test, unless `ALLOW_LOCAL_LLM_PROVIDER_FOR_TESTS=true` is explicitly set for controlled test harnesses.
 
@@ -204,6 +204,8 @@ The Context Engine uses a four-layer cache architecture. Each layer protects a d
 6. If Tier 1 exact hit: CacheInterceptor reuses cached guard metadata or synthesizes `would_revalidate_cache` for pre-guard entries, dispatches a lightweight `cache_hit_served` hook, and skips the service.
 7. If Tier 2 hit: CacheInterceptor selects `conversational_semantic_cache_continuation`. The recipe builds lightweight Pre-LLM context from cached evidence, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
 8. If miss: full pipeline runs. After response: fire-and-forget cache write (dedup + session semantic with citation-scored tool results and full grounding guard metadata).
+
+Future guardrail: keep exact/semantic/miss selection inline while it is this small. If cache-hit recipe variants reach three or more branches, or selection depends on tenant/policy/vertical context, extract a `CacheHitRecipeSelector`.
 
 **Data flow on Tier 2 hit:**
 ```
@@ -400,8 +402,8 @@ Standalone rewrite was folded into Step 5d as ContextPlan refinement. This remov
 ### Step 7: Phase 1 Pre-LLM — MCP Context Assembly
 
 **Files:**
-- `context_engine/fusion/mcp_context_assembler.py` — DefaultMCPContextAssembler
-- `context_engine/fusion/kb_resolution_mapper.py` — map_raw_kb_to_resolved_context
+- `context_engine/fusion/assembly/mcp_context_assembler.py` — DefaultMCPContextAssembler
+- `context_engine/fusion/assembly/kb_resolution_mapper.py` — map_raw_kb_to_resolved_context
 - `context_engine/models/mcp_context.py` — MCPContext
 - `context_engine/models/execution_policy.py` — ExecutionPolicy
 
@@ -596,7 +598,7 @@ If ALL tool results are empty AND user didn't manually pick tools:
 - `context_engine/fusion/prompt/prompt_builder.py` — PromptBuilder.synthesize()
 - `context_engine/fusion/prompt/message_builder.py` — DefaultMessageBuilder
 - `context_engine/fusion/prompt/prompt_composer.py` — PromptComposer (YAML-driven)
-- `context_engine/fusion/smart_context_manager.py` — SmartContextManager
+- `context_engine/fusion/optimization/smart_context_manager.py` — SmartContextManager
 - `context_engine/models/context_strategy.py` — ContextPlan (budget source)
 
 **Config:** `performance.max_context_tokens` (48000), `context_strategy.apply_budgets` (false — observability-only).
