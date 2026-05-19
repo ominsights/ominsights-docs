@@ -98,10 +98,10 @@ CacheInterceptor
   -> RecipeRequestProcessor
       -> ConversationalQueryRecipe
           -> SemanticCacheContinuationStep
-          -> PreLLMProfileStep(conversational_query_pre_llm)
+          -> RunPreLLMProfileStep(conversational_query_pre_llm)
           -> LLMSynthesisStep
           -> KBRefinementStep
-          -> GroundedAnswerStep
+          -> AnswerGroundingStep
           -> PostLLMStep
           -> PublicResponseStep
 ```
@@ -128,7 +128,7 @@ api/routers/structured_extraction.py
   -> handler.process_structured_extraction_request()
   -> RecipeRequestProcessor
   -> StructuredExtractionRecipe
-      -> PreLLMProfileStep(structured_extraction_pre_llm)
+      -> RunPreLLMProfileStep(structured_extraction_pre_llm)
       -> StructuredResponseStep
   -> raw structured payload response
 ```
@@ -139,7 +139,7 @@ Structured extraction is not part of the canonical answer-synthesis path.
 
 ## Recipe-Owned Pre-LLM Profiles
 
-Pre-LLM is not a phase adapter. Each route recipe owns a named profile that composes the universal step pool:
+Pre-LLM is not an executor. Each route recipe owns a named profile that composes the universal step pool:
 
 ```text
 pipeline/recipes/conversational_query/pre_llm_profile.py
@@ -158,7 +158,17 @@ pipeline/recipes/conversational_query/pre_llm_profile.py
   -> PromptBuildStep
 ```
 
-Structured extraction has its own `pipeline/recipes/structured_extraction/pre_llm_profile.py`. It currently preserves the same context/tool/prompt-build behavior as the historical raw-JSON path, but the profile is separate so extraction can later remove prompt assembly without touching conversational query behavior.
+Structured extraction has its own lean `pipeline/recipes/structured_extraction/pre_llm_profile.py`:
+
+```text
+pipeline/recipes/structured_extraction/pre_llm_profile.py
+  -> ContextNeedsStep
+  -> MCPContextAssemblyStep
+  -> ToolExecutionStep
+  -> ToolResultPreLLMResultStep
+```
+
+It intentionally skips session memory loading, KB loading, cross-session loading, context-plan refinement, and prompt building. Raw JSON extraction is tool-backed and does not pay conversational-query synthesis latency.
 
 Why Python recipes, not YAML now:
 
@@ -371,15 +381,16 @@ Protocols live beside the domain they govern:
 - `adapters/mcp_server/protocols.py`
 - `fusion/protocols.py`
 - `memory/*/protocols.py`
-- `pipeline/phases/*/protocols.py`
+- `pipeline/executors/*/protocols.py`
+- `pipeline/executors/protocols.py`
 - `pipeline/protocols.py`
 
 Do not recreate `context_engine/core/` as a central protocol registry.
 
 Models follow the same rule:
 
-- shared request/response/phase/policy contracts stay in `context_engine/models/`
-- domain-owned models live beside their owner, for example `grounding/models.py`, `grounding/evaluation/models.py`, `cache/tool/models.py`, `adapters/mcp_server/models.py`, `pipeline/phases/llm/models.py`, `memory/context_loading/models.py`
+- shared request/response/pipeline-result/policy contracts stay in `context_engine/models/`
+- domain-owned models live beside their owner, for example `grounding/models.py`, `grounding/evaluation/models.py`, `cache/tool/models.py`, `adapters/mcp_server/models.py`, `pipeline/executors/llm/models.py`, `memory/context_loading/models.py`
 
 ---
 
