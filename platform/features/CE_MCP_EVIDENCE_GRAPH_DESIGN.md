@@ -84,7 +84,7 @@ Current code anchors:
 
 | Area | Path |
 |---|---|
-| CE Pre-LLM recipe | `om-insights-context-engine/context_engine/pipeline/recipes/pre_llm.py` |
+| CE Pre-LLM profiles | `om-insights-context-engine/context_engine/pipeline/recipes/conversational_query/pre_llm_profile.py`, `om-insights-context-engine/context_engine/pipeline/recipes/structured_extraction/pre_llm_profile.py` |
 | CE MCP tool stage adapter | `om-insights-context-engine/context_engine/adapters/mcp_server/adapter.py` |
 | CE artifact materialization | `om-insights-context-engine/context_engine/adapters/mcp_server/materialization/` |
 | CE trusted evidence scope | `om-insights-context-engine/context_engine/scope/evidence_scope.py` |
@@ -491,7 +491,7 @@ After LLM planning:
 Proposed placement:
 
 ```text
-Pre-LLM recipe:
+Pre-LLM profile:
   1. context_needs
   2. context_loading
   3. context_plan_refinement
