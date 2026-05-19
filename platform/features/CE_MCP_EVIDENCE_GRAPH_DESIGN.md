@@ -57,7 +57,7 @@ This causes several problems:
 | Problem | Why it matters |
 |---|---|
 | Evidence decision is implicit | The system does not explicitly decide whether evidence is needed, which source to use, or whether ambiguity requires clarification. |
-| Resolver guesses document intent | `AutoDocumentResolver` can select the wrong uploaded document for ambiguous queries. In legal workflows, wrong evidence is worse than no evidence. |
+| Resolver guesses document intent | Historical problem: MCP query-to-`document_id` guessing could select the wrong uploaded document for ambiguous queries. Current direction is deterministic: MCP hydrates only explicit IDs; BS/CE must provide or plan trusted scope. |
 | One evidence source dominates | Resolver logic primarily understands uploaded documents and cannot model external authorities, accounting ledgers, court records, or future vertical sources as first-class providers. |
 | Full-text fallback is too blunt | Some paths resolve large document text when curated chunks would be cheaper, safer, and more relevant. |
 | Tool needs are underspecified | `requires` and `accepted_context` exist, but optional evidence is not planned intelligently. |
@@ -199,7 +199,7 @@ The key change is the CE evidence step:
 EvidencePlanningContext -> EvidenceGraph -> MCP provider execution -> EvidenceResult -> SufficiencyCheck
 ```
 
-This replaces the current implicit model:
+This replaces the historical implicit model:
 
 ```text
 Missing tool input -> MCP resolver guesses/fetches -> tool executes
