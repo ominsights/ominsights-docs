@@ -1,8 +1,8 @@
 # Context Engine Architecture
 
-> **Version:** 2.0.0  
-> **Last Updated:** May 18, 2026  
-> **Status:** Current runtime truth for `om-insights-context-engine/` after the pipeline, adapter, cache, memory, grounding, and large-file split work.
+> **Version:** 2.1.0
+> **Last Updated:** May 19, 2026
+> **Status:** Current runtime truth for `om-insights-context-engine/` after the pipeline, adapter, cache, memory, grounding, large-file split, and CE-owned evidence-planning work.
 
 ## How To Use This Document
 
@@ -24,6 +24,7 @@ Context Engine is the AI runtime brain. It owns:
 - context planning and memory loading
 - prompt assembly
 - MCP Server tool-stage orchestration
+- evidence planning and evidence sufficiency decisions
 - model routing and LLM invocation
 - optional KB Pass 2 refinement
 - answer grounding observation
@@ -142,6 +143,10 @@ pipeline/recipes/pre_llm.py
   -> ContextPlanRefinementStep
   -> MCPContextAssemblyStep
   -> ToolExecutionStep
+      -> tool discovery/selection/preparation
+      -> CE evidence planning
+      -> MCP provider execution/materialization
+      -> sufficiency-aware consumer execution
   -> PromptBuildStep
 ```
 
@@ -165,16 +170,44 @@ Executable retrieval scope is:
 - `filters.document_id`
 - `filters.document_ids`
 - `filters.project_id`
-- trusted active focus only where the current code explicitly supports it
+- trusted active focus only when it contains concrete `document_id` or `document_ids`
 
 Not executable scope:
 
 - passive `document_filenames`
+- filename-only active focus
 - uploaded document inventory
 - user selected a tool
 - matter ID before BS resolves it to concrete document IDs
 
+`filters.document_ids=[]` is an explicit zero-document scope. It must not fall back to all documents. Blank document IDs such as `[" "]` are not scope.
+
 Rule: Business Service resolves product record scope. CE and MCP execute only concrete document/project scope.
+
+---
+
+## Evidence Planning
+
+Evidence planning is CE-owned and runs inside `MCPServerToolStageAdapter` after tool selection/preparation and before MCP provider execution.
+
+Current implementation:
+
+| Concern | Live behavior |
+|---|---|
+| Required evidence | Planned deterministically from selected tool `requires`, provider `provides`, trusted scope, provider schema, and policy. |
+| Optional evidence | Planned by a strict JSON LLM planner only when trusted scope exists, then validated against selected tools, provider catalog, source, budget, and sufficiency contracts. |
+| Evidence provider | Phase 1 provider is MCP `document_search`, which provides `evidence_chunks` from uploaded documents. |
+| Sufficiency | `EvidencePlanNode` carries `min_items`, `requires_citations`, and `on_insufficient`. Required consumers block when provider output is below the contract. Optional consumers may degrade. |
+| Deduplication | Required and optional consumers sharing artifact/provider/source/scope reuse one provider node and merge target tools and strongest sufficiency. |
+| Scope safety | Providers must support the exact planned scope fields. CE will not plan `document_ids=[]` through a provider that can only accept `document_id`. |
+| Planner failure | Bad/missing planner output records `planner_invalid` and CE does not guess evidence. |
+
+Rules:
+
+- CE decides whether evidence is required, optional, missing, or insufficient.
+- MCP executes selected provider tools and returns artifacts; MCP resolvers should remain mechanical input enrichment.
+- Filenames help the optional planner judge relevance but are labels only, never retrieval scope.
+- Legacy artifact auto-materialization remains only for non-evidence artifacts and compatibility paths when no CE evidence plan exists.
 
 ---
 
@@ -381,4 +414,3 @@ Do not:
 - put provider-specific LLM wrappers under `memory/`
 - hardcode vertical/domain behavior in CE core Python
 - infer document retrieval scope from tool choice alone
-
