@@ -1,7 +1,7 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 3.0.0
-> **Last Updated:** May 18, 2026
+> **Version:** 3.1.0
+> **Last Updated:** May 19, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
 > **Changes in v2.0:** Domain/tier propagation (Q1), session ID alignment (Q2), three-layer cache redesign (Q3/Q4)
@@ -20,6 +20,7 @@
 > **Changes in v2.9.0:** Step 11.5 Answer Grounding Guard implemented in observation mode. Deterministic runtime truth contract: derives GroundingMode from existing CE signals, runs synchronous grounding checks after KB refinement, writes guard result to `context_strategy.actual`, emits versioned eval events via PostTurnHookProtocol, and handles exact cache hits with stored/synthesized guard metadata. Observation mode never modifies responses. Includes golden eval suite (15 fixture cases) and EvalEventWriter as first real post-turn hook.
 > **Changes in v2.9.1:** Step 11.5 release-gate hardening is now reflected in the trace. Full `GroundingGuardResult` and serialized tool evidence flow into eval events and cache metadata; exact cache hits reuse or synthesize guard metadata before emitting `cache_hit_served`; CE fails startup when `CE_API_KEY` is missing outside local/dev/test; CE and MCP reject local deterministic LLM providers outside local/dev/test unless explicitly test-overridden. This update also records the now-implemented active-focus working-memory path.
 > **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is `ContextEnginePipelineOrchestrator` wrapped by `CacheInterceptor`; normal query execution is a Python-composed recipe, semantic-cache continuation and structured extraction are named recipes, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
+> **Changes in v3.1.0:** Step 8 now includes CE-owned evidence planning before MCP provider execution. Required evidence is planned deterministically, optional evidence is LLM-planned only when scoped and strictly validated, provider calls dedupe across required/optional consumers, sufficiency is explicit (`min_items`, `requires_citations`, `on_insufficient`), passive filenames are labels only, and missing/malformed planner output does not trigger evidence guessing.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -479,7 +480,20 @@ MCPContext:
 2. Cap to `policy.max_tool_calls` (default 3, max 10).
 3. Inject `request.filters` (for example `document_id`, `document_ids`, `project_id`) into tool call args. This is the CE-side half of project/document-scoped querying; MCP tool schemas and handlers must still declare and consume those fields.
 
-**Sub-step 8e: Tool Execution (Layer 1 Cache + Artifact-Aware Scheduling)**
+**Sub-step 8e: Evidence Planning**
+
+CE plans evidence after selected tool calls are prepared and before MCP provider execution:
+
+1. Build `EvidencePlan` from selected tool contracts and available provider metadata.
+2. Required `evidence_chunks` consumers are planned deterministically from `requires`, `provides`, trusted scope, provider input schema, budget, and policy.
+3. Optional `evidence_chunks` consumers use a strict JSON LLM planner only when trusted document/project scope exists. Output is validated against selected tools, provider catalog, accepted artifacts, source, budget, and sufficiency.
+4. Passive `document_filenames` and filename-only active focus are labels for relevance judgment only; they are not retrieval scope.
+5. Providers must support the exact planned scope fields. For example, `document_ids=[]` can only be planned through a provider that accepts `document_ids`.
+6. Required and optional nodes sharing artifact/provider/source/scope dedupe into one provider call and merge target consumers plus strongest sufficiency.
+7. If the planner is missing, malformed, over budget, blocked by policy, or scope is missing, CE records a typed planning status such as `planner_invalid`, `scope_required`, `provider_unavailable`, `budget_exceeded`, or `policy_blocked`. CE does not guess evidence.
+8. The response-safe trace is stored in `context_strategy.actual.evidence_plan`, with status/mode/node count alongside tool/artifact traces.
+
+**Sub-step 8f: Tool Execution (Layer 1 Cache + Artifact-Aware Scheduling)**
 
 Before executing each cache-eligible tool, `ToolInvoker` checks `MCPToolCache`:
 - **Search tools** (`document_search`): semantic similarity matching on query embeddings within document scope. Hit = cosine similarity ≥ 0.85. Metadata/payload split — HGETALL fetches only embeddings, payload fetched on confirmed hit.
@@ -489,10 +503,11 @@ Before executing each cache-eligible tool, `ToolInvoker` checks `MCPToolCache`:
 - Cache miss: execute tool via MCP Server, cache result with embedding (fire-and-forget).
 - Runtime artifact calls skip Layer 1 cache. If CE injects upstream artifacts into a tool call, exact-cache lookup/write is disabled for that call to avoid giant cache keys and stale artifact-specific analysis.
 
-MCPServerToolStageAdapter now has an in-request artifact board for selected tools that declare metadata:
+MCPServerToolStageAdapter now has CE evidence-plan application plus an in-request artifact board for selected tools that declare metadata:
 1. Tool metadata may declare `provides` artifact types, e.g. `document_search -> evidence_chunks`.
 2. Tool metadata may declare `requires` artifact types plus `input_contract.accepted_context`, e.g. analyzers accept `evidence_chunks` with `max_tokens`, `max_items`, and `prefer: top_ranked`.
-3. **Auto-materialization**: Before DAG scheduling, CE checks if any selected tool requires an artifact that no other selected tool provides. If so, CE auto-inserts the best available safe provider tool (for example, a retrieval provider for `evidence_chunks`). Rules:
+3. **Evidence-plan application**: CE inserts planned provider calls before consumers, records sufficiency requirements on target calls, and skips legacy optional evidence auto-materialization when a CE plan exists or planner setup is invalid.
+4. **Non-evidence auto-materialization**: Before DAG scheduling, CE can still check if any selected tool requires a non-evidence artifact that no selected/planned tool provides. If so, CE auto-inserts the best available safe provider tool. Rules:
    - Only tools with declared `side_effect: "none"` or `side_effect: "read"` are eligible for auto-insertion. Missing side-effect metadata is treated as unsafe.
    - Explicit-only tools are never auto-inserted. The rule is metadata-driven through `selection_visibility`, not name-prefix driven.
    - Max 1 auto-insertion per request (config: `mcp.auto_materialization.max_insertions`) and never beyond `ExecutionPolicy.max_tool_calls`.
@@ -501,15 +516,16 @@ MCPServerToolStageAdapter now has an in-request artifact board for selected tool
    - Prefer providers with fewer `requires` of their own after the safety checks pass.
    - Traced in `context_strategy.actual.auto_inserted_tools`.
    - Config-gated: `mcp.auto_materialization.enabled` (default: true).
-4. CE derives execution batches from `requires/provides`, not hardcoded tool names:
+5. CE derives execution batches from `requires/provides`, not hardcoded tool names:
    - If no selected tool declares artifact metadata, execution remains the old single parallel batch.
    - If selected tools include provider/consumer dependencies, providers run first, artifacts are extracted into the board, consumers run after admission control.
-5. Artifact admission is generic:
+6. Artifact admission is generic:
    - the artifact declares `schema_version` and `rank_by`
    - the consumer declares `target_arg`, `max_tokens`, `max_items`, and `prefer`
    - CE truncates/sorts by declared metadata only; it does not know vertical semantics
-6. CE records artifact trace fields in `context_strategy.actual`: `artifact_count`, `artifact_types`, `artifact_admission_count`, `artifact_truncation_count`, `tool_graph_phases`, `tool_artifacts`, `artifact_admissions`, `auto_inserted_tools`.
-7. MCP durable execution logs sanitize artifact payloads. `mcp-server.tool_executions.input` stores artifact metadata (`artifact_id`, producer, schema version, token estimate, item count, truncation), not raw document snippets.
+7. Sufficiency is enforced before consumer execution. If required evidence returns fewer than `min_items` and `on_insufficient="block"`, the consumer returns `EVIDENCE_INSUFFICIENT` instead of running on weak evidence.
+8. CE records artifact trace fields in `context_strategy.actual`: `artifact_count`, `artifact_types`, `artifact_admission_count`, `artifact_truncation_count`, `tool_graph_phases`, `tool_artifacts`, `artifact_admissions`, `auto_inserted_tools`, and evidence-planning fields.
+9. MCP durable execution logs sanitize artifact payloads. `mcp-server.tool_executions.input` stores artifact metadata (`artifact_id`, producer, schema version, token estimate, item count, truncation), not raw document snippets.
 
 For each admitted tool call, MCPServerToolStageAdapter calls `execute_tool()` on MCP Server via MCP protocol:
 1. **tool_gateway.py** performs access control: tier check (`is_available_for_tier`), domain check (`is_available_for_vertical`).
@@ -521,7 +537,7 @@ For each admitted tool call, MCPServerToolStageAdapter calls `execute_tool()` on
 5. Performance alerting: warning at 8s, error at 25s.
 6. Execution timeout: bounded by remaining deadline, cap 18s, min_required 1s. On timeout/deadline exhaustion: `TOOL_EXECUTION_SKIPPED` warning.
 
-**Sub-step 8f: Retrieval Recovery (deadline-aware)**
+**Sub-step 8g: Retrieval Recovery (deadline-aware)**
 
 If ALL tool results are empty AND user didn't manually pick tools:
 1. Resolve retrieval tool from metadata: first by `category: "search"` from tool definitions, then by configured `fallback_tools` list. No hardcoded tool names in runtime logic.
@@ -534,7 +550,7 @@ If ALL tool results are empty AND user didn't manually pick tools:
 **Config:** `mcp.retrieval_recovery.tool_categories` (["search"]), `mcp.retrieval_recovery.fallback_tools` (["document_search"]), `mcp.retrieval_recovery.generation_timeout_seconds` (2), `mcp.retrieval_recovery.min_budget_seconds` (5).
 
 **Current focus-aware retrieval behavior:**
-1. Auto-materialized provider args inherit high-confidence singular `active_focus.document_id` (or focused filename when no document ID exists) when the request has focus but no explicit `filters.document_id`.
+1. Evidence planning and compatibility materialization may use high-confidence `active_focus.document_id` or `active_focus.document_ids` when no explicit request filter exists. Filename-only focus is a label and does not authorize retrieval.
 2. Explicit request filters still win. Active focus is only a fallback for auto-materialized provider base args and does not mutate the original user request.
 3. Focus state is traced in `context_strategy.active_focus` so debugging can distinguish explicit document scope from working-memory focus.
 
@@ -546,7 +562,7 @@ If ALL tool results are empty AND user didn't manually pick tools:
 2. Search telemetry should record vector/text/lexical attempts, result counts, top scores, threshold rejects, and whether focus scope was applied. Today the logs show which layer won, but not why earlier layers failed silently.
 3. Focus-aware tool-cache keys should be reviewed after more live traces. Current scope covers explicit `document_id`, `document_ids`, and `project_id`; future focal-state fingerprints may still be useful for ambiguous follow-ups that only have filename/entity anchors.
 
-**Sub-step 8g: Post-processing**
+**Sub-step 8h: Post-processing**
 - `ToolResultProcessor`: filters low-relevance chunks (below `aoss_threshold` of 80.0).
 - Returns `ToolStageResult` with `selection_message`, `tool_calls`, `tool_result_messages`, `execution_warnings`.
 
@@ -1189,10 +1205,9 @@ flowchart TD
   Discover --> PolicyFilter{"Policy filter?<br/>allowed_tools / blocked_tools"}
   PolicyFilter --> Select["Step 8b-8d: Tool Selection<br/>Path 1: active_tools → direct (skip LLM)<br/>Path 2: LLM selector with strategy hints<br/>Then: dedupe + cap (max 3) + inject filters"]
 
-  Select --> AutoMat{"Missing provider<br/>for required artifact?"}
-  AutoMat -- "yes" --> InsertProvider["Auto-materialize safe provider<br/>(read-only, max 1 insertion,<br/>within policy.max_tool_calls)"]
-  AutoMat -- "no" --> Execute
-  InsertProvider --> Execute["Step 8e: Execute tools via MCP<br/>Deadline-aware (20s total budget)<br/>Layer 1 tool cache: semantic for search, exact for others"]
+  Select --> EvidencePlan["Step 8e: CE Evidence Planning<br/>required deterministic; optional LLM only when scoped<br/>validate provider, scope, budget, sufficiency"]
+  EvidencePlan --> InsertProvider["Apply EvidencePlan<br/>insert provider nodes, dedupe consumers,<br/>record min_items/on_insufficient"]
+  InsertProvider --> Execute["Step 8f: Execute tools via MCP<br/>Deadline-aware (20s total budget)<br/>Layer 1 tool cache: semantic for search, exact for others"]
 
   Execute --> MCP["MCP Server tool_gateway<br/>✅ tier/domain access control<br/>⛔ local LLM blocked outside dev/test<br/>Route: native handler OR template LLM"]
   MCP --> ToolMessages["ToolMessage results with metadata<br/>(project_scoped, document_id, scores, content)"]
@@ -1353,11 +1368,11 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `context_engine_session_summary_timeout_seconds` | `10.0` | `query_routes.py` / Lambda query proxy | Session-summary proxy timeout |
 | `internal_service_api_key` | `""` | `api/v1/internal/dependencies.py`, CE `BusinessServiceKnowledgeBaseClient` | Auth key for CE -> Business Service internal KB resolve/track routes |
 
-### Validated Runtime Baseline (May 18, 2026)
+### Validated Runtime Baseline (May 19, 2026)
 
 | Service | Verified Runtime Baseline | Why It Matters |
 |---|---|---|
-| Context Engine | `langchain 1.2.15`, `langchain-core 1.3.2`, `langchain-openai 1.2.1`, `langchain-classic 1.0.4`, `langgraph 1.1.9`, `mcp 1.27.0`, `openai 2.32.0`, `fastapi 0.136.1`, `pydantic 2.13.3` | Step 8-13 behavior in this trace was validated against this live CE runtime and the merged May 18 pipeline/large-file split. |
+| Context Engine | `langchain 1.2.15`, `langchain-core 1.3.2`, `langchain-openai 1.2.1`, `langchain-classic 1.0.4`, `langgraph 1.1.9`, `mcp 1.27.0`, `openai 2.32.0`, `fastapi 0.136.1`, `pydantic 2.13.3` | Step 8-13 behavior in this trace was validated against this live CE runtime, including the May 19 evidence-planning path. |
 | Business Service | `fastapi 0.136.1`, `openai 2.32.0`, `pydantic 2.13.3`, `pymongo 4.17.0`, `mangum 0.21.0` | Proxy ingress and internal KB resolve/track routes are the CE-facing BS contracts in this trace. |
 | MCP Server | `mcp 1.27.0`, `openai 2.32.0`, `pydantic 2.13.3`, `motor 3.7.1`, `pymongo 4.17.0`, `dependency-injector 4.49.0`, `uvicorn 0.46.0`, `aioboto3 15.5.0`, `boto3/botocore 1.40.61` | Streamable HTTP, seeded tool contracts, and executor imports were validated against this compatible MCP runtime. |
 
@@ -1407,6 +1422,7 @@ This section is intentionally a current-state matrix, not a historical bug ledge
 | Active focus | CE resolves request-local `active_focus` from filters, filenames, recent message metadata/content, or summary. It is stored in `mcp_context.memory` and `context_strategy.active_focus`. | Step 5e, Step 7 |
 | Model routing | `ExecutionPolicy.llm_tier` routes synthesis to fast/standard/strong model selections with per-tier timeout metadata in `context_strategy.actual`. | Step 10 |
 | Project-scoped retrieval | CE injects `project_id` filters into tool args. MCP `document_search` accepts `project_id`, resolves project document IDs, searches scoped chunks, and returns project scope metadata. | Step 8 |
+| CE evidence planning | CE creates a response-safe `EvidencePlan` before MCP provider execution. Required evidence is deterministic; optional evidence is scoped and validated; sufficiency blocks weak required evidence. | Step 8 |
 | Answer grounding | Step 11.5 runs inline after KB refinement and before response construction. Observation mode records truth metadata and never mutates responses. | Step 11.5 |
 | Eval events | `EvalEventWriter` handles full turns and exact cache hits. Payloads include serialized tool evidence and full/synthesized `GroundingGuardResult`. | Step 11.5, Step 12 |
 | Response contract | CE returns `ce_response.v1` with tools, sources, token usage, cache metadata, warnings, and `context_strategy`. Internal-only tool messages and full guard result stay off the public payload. | Step 13 |
@@ -1449,7 +1465,7 @@ Step 8 is the bridge between CE intelligence and MCP execution. The current desi
 | P1 | **ToolGraphCompiler validation** | Bad `provides/requires/input_contract/output_artifacts` metadata should be caught before user traffic. | Validate tool metadata at MCP startup/seed time; fail seed or mark tool disabled if invalid. |
 | P1 | **Native MCP structured output** | Parsing serialized tool JSON/text is still more fragile than native structured content. | Move gateway/tool executors toward `outputSchema` and structured content where SDK support is stable. |
 | P1 | **Category/timeout-class-aware tool execution timeouts** | Search tools and LLM template tools have different latency profiles. | Use `timeout_class` or `category` metadata to bound each tool call inside the 20s Step 8 deadline. |
-| P2 | **Multi-provider preference scoring** | Auto-materialization currently picks the simplest eligible provider. | Add optional provider priority metadata and keep CE generic: highest safe priority, then simplest provider. |
+| P2 | **Multi-provider preference scoring** | Evidence planning currently prefers uploaded-document providers first and otherwise relies on available metadata, not rich source ranking. | Add optional provider priority/source-fit metadata and keep CE generic: highest safe priority, then strongest source fit. |
 | P2 | **Artifact resource refs for large payloads** | Single-turn in-memory payloads are fine now; workflow execution will need replayable references. | Add `artifact_ref` support backed by workflow storage/S3/Mongo when Workflow Engine ships. |
 | P2 | **Tool guardrails per tool metadata** | External/write tools need stricter validation than read-only retrieval. | Add metadata-driven input/output guardrails and require idempotency keys for side-effect tools. |
 | P3 | **Tool-graph eval harness** | Trace fields tell us what happened; evals tell us whether it improved answers. | Record query type, selected tools, artifacts, truncation, focus state, and user feedback; tune contracts from data. |
@@ -1458,4 +1474,4 @@ Do not add these by hardcoding tool names in CE. The durable pattern is still: t
 
 ---
 
-*End of pipeline trace. Current-state claims validated against source code and local runtime verification in the workspace as of May 18, 2026. Proposed items marked **DESIGN TARGET** or listed in appendices are intentionally forward-looking.*
+*End of pipeline trace. Current-state claims validated against source code and local runtime verification in the workspace as of May 19, 2026. Proposed items marked **DESIGN TARGET** or listed in appendices are intentionally forward-looking.*
