@@ -85,6 +85,7 @@ Current code anchors:
 | Area | Path |
 |---|---|
 | CE Pre-LLM profiles | `om-insights-context-engine/context_engine/pipeline/recipes/conversational_query/pre_llm_profile.py`, `om-insights-context-engine/context_engine/pipeline/recipes/structured_extraction/pre_llm_profile.py` |
+| CE recipe DI containers | `om-insights-context-engine/context_engine/di/recipes/conversational_query.py`, `om-insights-context-engine/context_engine/di/recipes/structured_extraction.py` |
 | CE MCP tool stage adapter | `om-insights-context-engine/context_engine/adapters/mcp_server/adapter.py` |
 | CE artifact materialization | `om-insights-context-engine/context_engine/adapters/mcp_server/materialization/` |
 | CE trusted evidence scope | `om-insights-context-engine/context_engine/scope/evidence_scope.py` |
