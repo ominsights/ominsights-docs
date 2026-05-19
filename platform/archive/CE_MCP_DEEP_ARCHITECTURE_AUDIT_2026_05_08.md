@@ -1,5 +1,7 @@
 # CE/MCP Deep Architecture Audit
 
+> **NOT CURRENT RUNTIME TRUTH.** Historical audit snapshot from May 8, 2026. It mentions pre-refactor names such as `ContextEngineService`, `core/interfaces.py`, and phase-era wiring. Use `om-insights-context-engine/CONTEXT_ENGINE_ARCHITECTURE.md`, `platform/LIVE_QUERY_PIPELINE_TRACE.md`, `.ai-playbooks/ce-mcp-playbook.md`, and `.kiro/steering/context-engine.md` for current CE/MCP architecture law.
+
 _Generated from live repository scans on 2026-05-08. Scope: `om-insights-context-engine/` and `om-insights-mcp-servers/`. Analysis only; no service code changes._
 
 ## Executive Summary

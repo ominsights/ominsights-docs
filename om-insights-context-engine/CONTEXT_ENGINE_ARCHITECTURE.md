@@ -1,8 +1,8 @@
 # Context Engine Architecture
 
-> **Version:** 2.2.0
+> **Version:** 2.3.0
 > **Last Updated:** May 19, 2026
-> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
+> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
 ## How To Use This Document
 
@@ -398,7 +398,30 @@ Models follow the same rule:
 
 `CoreInfraContainer` is the foundation-story map. Provider factories, env overlays, guards, and validation live under `di/infra/`.
 
-`ContextEngineContainer` is the pipeline-story map. Feature provider families live under `di/containers/`.
+`ContextEngineContainer` is the pipeline-story composition root. Reusable capability provider families live under `di/containers/`; route recipe/profile/executor/processor wiring lives under `di/recipes/`.
+
+```text
+CoreInfraContainer
+  -> ContextEngineContainer
+       -> CachingContainer
+       -> MCPServerAdapterContainer
+       -> ContextLoadingContainer
+       -> FusionContainer
+       -> ModelRoutingContainer
+       -> AnswerQualityContainer
+       -> PostTurnContainer
+       -> ConversationalQueryContainer
+       -> StructuredExtractionContainer
+```
+
+Route recipe containers declare only the capabilities their use case needs:
+
+| Container | Owns | Deliberately Does Not Own |
+|---|---|---|
+| `ConversationalQueryContainer` | conversational Pre-LLM runner, LLM executor, KB refinement executor, grounding executor, PostLLM executor, recipe, processor | route handler, cache interceptor, shared infra singletons |
+| `StructuredExtractionContainer` | lean tool-only Pre-LLM runner, structured extraction recipe, processor | session memory, KB loading, prompt build, LLM synthesis, KB refinement, grounding, PostLLM |
+
+Parent aliases such as `context_engine_service`, `structured_extraction_processor`, `llm_executor`, and `post_llm_executor` remain for existing handlers, tests, and bootstrap code.
 
 Typed settings are validated views over YAML:
 
@@ -419,7 +442,7 @@ YAML remains the source of truth. New container-read config keys must update:
 Do:
 
 - keep `RecipeRequestProcessor` as a telemetry/error wrapper for exactly one named recipe
-- add new request paths as named recipes with their own `pre_llm_profile.py`
+- add new request paths as named recipes with their own `pre_llm_profile.py` and `di/recipes/{use_case}.py`
 - add new capability steps only when a pipeline may include/exclude/replace them
 - keep external communication behind narrow adapters
 - keep runtime vertical-agnostic and metadata-driven

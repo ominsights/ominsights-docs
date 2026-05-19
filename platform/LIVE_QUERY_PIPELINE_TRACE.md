@@ -22,6 +22,7 @@
 > **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is recipe-driven, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
 > **Changes in v3.1.0:** Step 8 now includes CE-owned evidence planning before MCP provider execution. Required evidence is planned deterministically, optional evidence is LLM-planned only when scoped and strictly validated, provider calls dedupe across required/optional consumers, sufficiency is explicit (`min_items`, `requires_citations`, `on_insufficient`), passive filenames are labels only, and missing/malformed planner output does not trigger evidence guessing.
 > **Changes in v3.2.0:** CE routes now resolve through `RecipeRequestProcessor` to exactly one named route recipe. `/v1/context-engine` uses `ConversationalQueryRecipe`; `/v1/context-engine/extract` uses `StructuredExtractionRecipe`; Pre-LLM is recipe-owned through named profiles; shared steps live in `pipeline/steps/` and do not import recipe packages.
+> **Changes in v3.3.0:** CE recipe DI is now route-owned. `ContextEngineContainer` composes `ConversationalQueryContainer` and `StructuredExtractionContainer`; each recipe container declares its own profile, executor, recipe, and processor dependencies. Structured extraction remains lean and does not wire session memory, KB loading, prompt build, LLM synthesis, grounding, or PostLLM.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -212,13 +213,15 @@ CacheInterceptor → inject recent messages → TieredCache.get()
     → Step 12 post-LLM bookkeeping/eval hooks → return
 ```
 
-**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `pipeline/steps/semantic_cache_continuation.py`.
+**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `di/recipes/conversational_query.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `pipeline/steps/semantic_cache_continuation.py`.
 
 ---
 
 ### Step 5: Phase 1 Pre-LLM — Recipe-Owned Capability Profile
 
 **Files:**
+- `context_engine/di/recipes/conversational_query.py` — conversational query dependency container
+- `context_engine/di/recipes/structured_extraction.py` — structured extraction dependency container
 - `context_engine/pipeline/recipes/conversational_query/pre_llm_profile.py` — conversational query Pre-LLM profile
 - `context_engine/pipeline/recipes/structured_extraction/pre_llm_profile.py` — structured extraction Pre-LLM profile
 - `context_engine/pipeline/steps/pre_llm/context_needs.py` — context-needs step
@@ -767,7 +770,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 **Data transformed:** Text answer -> template-aligned answer with source-grounded refinement checks.
 **Data produced:** Refined response text (or original Pass 1 text) + combined token usage metrics + KB refinement trace in `context_strategy.actual`.
 
-**Evidence:** `pipeline/executors/kb_refinement/default_kb_refinement_executor.py`, `pipeline/executors/kb_refinement/context_blocks.py`, `pipeline/executors/kb_refinement/response_parser.py`, `pipeline/executors/kb_refinement/fact_validator.py`, `pipeline/steps/kb_refinement.py`, `pipeline/recipes/conversational_query/recipe.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
+**Evidence:** `pipeline/executors/kb_refinement/default_kb_refinement_executor.py`, `pipeline/executors/kb_refinement/context_blocks.py`, `pipeline/executors/kb_refinement/response_parser.py`, `pipeline/executors/kb_refinement/fact_validator.py`, `pipeline/steps/kb_refinement.py`, `pipeline/recipes/conversational_query/recipe.py`, `di/recipes/conversational_query.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
 
 ---
 
