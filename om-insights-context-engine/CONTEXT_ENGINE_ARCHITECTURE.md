@@ -1,8 +1,8 @@
 # Context Engine Architecture
 
-> **Version:** 2.5.0
+> **Version:** 2.6.0
 > **Last Updated:** May 19, 2026
-> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles with runtime output contracts, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
+> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles with runtime output contracts, recipe-name observability, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
 ## How To Use This Document
 
@@ -78,6 +78,8 @@ Security rule: every `/v1/context-engine*` route needs an explicit auth/abuse de
 
 CE uses one in-process pipeline. Pre-LLM, LLM, KB refinement, grounding, and PostLLM are not separate network services.
 
+Runtime execution units live under `context_engine/pipeline/executors/`; `context_engine/pipeline/phases/` and top-level `context_engine/phases/` are intentionally absent. "Phase" labels in trace docs are human-readable pipeline stages, not package names.
+
 Network splitting phases would add latency and failure modes without a scaling benefit. Future extraction should happen by capability boundary, not by adding hops between every phase.
 
 Best future extraction candidates:
@@ -136,6 +138,8 @@ api/routers/structured_extraction.py
 ```
 
 Structured extraction is not part of the canonical answer-synthesis path.
+
+Every route recipe stamps response metadata with top-level `context_strategy.recipe_name`. This field is present on normal conversational responses, semantic-cache continuations, exact-cache hits, and structured extraction responses so production metrics can be filtered by use case without inferring from route or tool state.
 
 ---
 

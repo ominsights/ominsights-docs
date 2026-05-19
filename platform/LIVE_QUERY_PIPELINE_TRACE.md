@@ -1,6 +1,6 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 3.5.0
+> **Version:** 3.6.0
 > **Last Updated:** May 19, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
@@ -25,6 +25,7 @@
 > **Changes in v3.3.0:** CE recipe DI is now route-owned. `ContextEngineContainer` composes `ConversationalQueryContainer` and `StructuredExtractionContainer`; each recipe container declares its own profile, executor, recipe, and processor dependencies. Structured extraction remains lean and does not wire session memory, KB loading, prompt build, LLM synthesis, grounding, or PostLLM.
 > **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception wraps `conversational_query.processor` directly, and structured extraction calls `structured_extraction.processor` directly.
 > **Changes in v3.5.0:** `RunPreLLMProfileStep` now validates each route recipe's declared Pre-LLM output contract before downstream steps run. Conversational query requires full prompt-ready output; structured extraction requires only tool-ready output and intentionally permits empty `final_messages`.
+> **Changes in v3.6.0:** Every response `context_strategy` now includes top-level `recipe_name`, including conversational query, semantic-cache continuation, exact-cache hit, and structured extraction paths. Runtime execution units live under `pipeline/executors/`; any "Phase" labels in this trace are stage labels, not package names.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -1035,7 +1036,7 @@ grounding_guard:
     "pass2_output": 450,
     "total": 5750
   },
-  "context_strategy": { "schema_version": "context_strategy.v1", "query_type": "factual", "...": "..." },
+  "context_strategy": { "schema_version": "context_strategy.v1", "recipe_name": "conversational_query", "query_type": "factual", "...": "..." },
   "execution_warnings": [],
   "cache": {
     "hit": false,
@@ -1058,6 +1059,7 @@ grounding_guard:
 ```json
 {
   "schema_version": "context_strategy.v1",
+  "recipe_name": "conversational_query",
   "query_type": "factual",
   "layout_hint": "evidence_first",
   "needs_cross_session": false,
@@ -1120,7 +1122,7 @@ For cache hit paths, a minimal trace is built with `cache_hit: true`, `cache_tie
       "pass2_output": 0,
       "total": 5000
     },
-    "context_strategy": { "schema_version": "context_strategy.v1", "query_type": "factual", ... },
+    "context_strategy": { "schema_version": "context_strategy.v1", "recipe_name": "conversational_query", "query_type": "factual", ... },
     "debug_logs": [],
     "execution_warnings": [],
     "cache": {
