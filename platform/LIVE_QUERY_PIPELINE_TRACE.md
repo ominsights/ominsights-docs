@@ -652,9 +652,9 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 ### Step 10: Phase 2 — LLM Invocation
 
 **Files:**
-- `context_engine/pipeline/phases/llm/default_llm_phase.py` — DefaultLLMPhase
-- `context_engine/pipeline/phases/llm/model_selector.py` — DefaultModelSelector
-- `context_engine/pipeline/phases/llm/models.py` — ModelSelectionResult
+- `context_engine/pipeline/executors/llm/default_llm_executor.py` — DefaultLLMExecutor
+- `context_engine/pipeline/executors/llm/model_selector.py` — DefaultModelSelector
+- `context_engine/pipeline/executors/llm/models.py` — ModelSelectionResult
 - `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — orchestration
 
 **Config:** `llm.model` (gpt-4.1), `llm.temperature` (0.1), `llm.timeout_seconds` (45), `llm.provider` (openai/bedrock), `llm.tier_timeouts.fast|standard|strong` (25/45/60), `llm.roles.fast`, `llm.roles.strong`.
@@ -678,18 +678,18 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 **Data read:** Final message sequence from Step 9.
 **Data produced:** Response text string + token usage metrics.
 
-**Evidence:** `default_llm_phase.py`.
+**Evidence:** `default_llm_executor.py`.
 
 ---
 
 ### Step 11: Phase 2.5 — KB Refinement (Conditional)
 
 **Files:**
-- `context_engine/pipeline/phases/kb_refinement/default_kb_refinement_phase.py` — Pass 2 orchestrator
-- `context_engine/pipeline/phases/kb_refinement/constants.py` — prompts and defaults
-- `context_engine/pipeline/phases/kb_refinement/context_blocks.py` — template/evidence context construction
-- `context_engine/pipeline/phases/kb_refinement/response_parser.py` — structured JSON parsing
-- `context_engine/pipeline/phases/kb_refinement/fact_validator.py` — source/fact preservation checks
+- `context_engine/pipeline/executors/kb_refinement/default_kb_refinement_executor.py` — Pass 2 orchestrator
+- `context_engine/pipeline/executors/kb_refinement/constants.py` — prompts and defaults
+- `context_engine/pipeline/executors/kb_refinement/context_blocks.py` — template/evidence context construction
+- `context_engine/pipeline/executors/kb_refinement/response_parser.py` — structured JSON parsing
+- `context_engine/pipeline/executors/kb_refinement/fact_validator.py` — source/fact preservation checks
 - `context_engine/pipeline/steps/kb_refinement.py` — conversational query recipe step
 - `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — recipe invocation + combined usage propagation
 - `context_engine/di/context_engine_container.py` / `di/core_infra_container.py` — dedicated `refinement_llm` role
@@ -715,7 +715,7 @@ Pass 2 is a constrained formatting/compiler pass, not a second freeform reasonin
    - `response_mode`
    - bounded `ToolMessage` evidence from Step 8/9
    - Pass 1 token usage for combined accounting
-2. `KBRefinementPhase` selects KB artifacts with deterministic precedence:
+2. `DefaultKBRefinementExecutor` selects KB artifacts with deterministic precedence:
    - max 1 template
    - max 1 checklist
    - max 2 exemplars
@@ -767,7 +767,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 **Data transformed:** Text answer -> template-aligned answer with source-grounded refinement checks.
 **Data produced:** Refined response text (or original Pass 1 text) + combined token usage metrics + KB refinement trace in `context_strategy.actual`.
 
-**Evidence:** `pipeline/phases/kb_refinement/default_kb_refinement_phase.py`, `pipeline/phases/kb_refinement/context_blocks.py`, `pipeline/phases/kb_refinement/response_parser.py`, `pipeline/phases/kb_refinement/fact_validator.py`, `pipeline/steps/kb_refinement.py`, `pipeline/recipes/conversational_query/recipe.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
+**Evidence:** `pipeline/executors/kb_refinement/default_kb_refinement_executor.py`, `pipeline/executors/kb_refinement/context_blocks.py`, `pipeline/executors/kb_refinement/response_parser.py`, `pipeline/executors/kb_refinement/fact_validator.py`, `pipeline/steps/kb_refinement.py`, `pipeline/recipes/conversational_query/recipe.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
 
 ---
 
@@ -775,7 +775,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 
 > ✅ **STATUS: IMPLEMENTED — OBSERVATION MODE**
 > Spec: `.kiro/specs/answer-grounding-guard/`
-> This step runs synchronously as `GroundedAnswerStep` inside the conversational query recipe after KB refinement (Step 11) and before response envelope construction (Step 13). It is a pipeline step, not a separate deployable phase or network service.
+> This step runs synchronously as `AnswerGroundingStep` inside the conversational query recipe after KB refinement (Step 11) and before response envelope construction (Step 13). It is a pipeline step, not a separate deployable phase or network service.
 
 **Files:**
 - `context_engine/grounding/default_guard.py` — DefaultAnswerGroundingGuard
@@ -785,8 +785,8 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 - `context_engine/grounding/protocols.py` — AnswerGroundingGuardProtocol
 - `context_engine/grounding/evaluation/event_writer.py` — EvalEventWriter (PostTurnHookProtocol)
 - `context_engine/grounding/evaluation/event_store.py` — MongoEvalEventStore
-- `context_engine/pipeline/steps/grounded_answer.py` — conversational query guard step
-- `context_engine/pipeline/steps/answer_grounding.py` — shared guard evaluator wrapper
+- `context_engine/pipeline/steps/answer_grounding.py` — conversational query guard step
+- `context_engine/pipeline/executors/grounding/grounding_guard_executor.py` — shared no-IO guard executor
 - `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — route processor and recipe step order
 - `cache/interceptor.py` — exact cache hit metadata check
 
@@ -906,16 +906,16 @@ grounding_guard:
 **Data produced:** Response-safe guard fields written to `context_strategy.actual`; full `GroundingGuardResult` carried internally for cache/eval; eval events emitted async via PostTurnHookProtocol.
 **Data NOT read:** MongoDB, Redis, MCP Server, Business Service — the guard uses only data already available in the service at guard time.
 
-**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `grounding/models.py`, `grounding/protocols.py`, `grounding/evaluation/event_writer.py`, `pipeline/steps/grounded_answer.py`, `pipeline/steps/answer_grounding.py`, `pipeline/recipes/conversational_query/recipe.py`, `cache/interceptor.py`.
+**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `grounding/models.py`, `grounding/protocols.py`, `grounding/evaluation/event_writer.py`, `pipeline/steps/answer_grounding.py`, `pipeline/executors/grounding/grounding_guard_executor.py`, `pipeline/recipes/conversational_query/recipe.py`, `cache/interceptor.py`.
 
 ---
 
 ### Step 12: Phase 3 — Post-LLM Async Persistence + Hooks
 
 **Files:**
-- `context_engine/pipeline/phases/post_llm/default_post_llm_phase.py` — dispatch, backpressure, KB usage, post-turn hooks
-- `context_engine/pipeline/phases/post_llm/hooks.py` — hook payload serialization and bounded dispatch
-- `context_engine/pipeline/phases/post_llm/kb_usage.py` — KB entry-id and token-usage helpers
+- `context_engine/pipeline/executors/post_llm/default_post_llm_executor.py` — dispatch, backpressure, KB usage, post-turn hooks
+- `context_engine/pipeline/executors/post_llm/hooks.py` — hook payload serialization and bounded dispatch
+- `context_engine/pipeline/executors/post_llm/kb_usage.py` — KB entry-id and token-usage helpers
 - `context_engine/memory/persistence/persistence_coordinator.py` — PostLLM write orchestration
 - `context_engine/memory/persistence/session_writer.py` — session persistence, summary maintenance, compression/rollup
 - `context_engine/memory/persistence/session_checkpoint_writer.py` — Mongo session checkpoint writes/retries
@@ -928,7 +928,7 @@ grounding_guard:
 **Config:** `memory.rollup_every_n_turns`, `memory.keep_last_messages`, `memory.compression_enabled`, `memory.max_summary_tokens`, `memory.summary_update_every_n_turns`, `memory.mongo_persist_every_n_turns`, `memory.mongo_keep_messages`, `llm.roles.summarization.*`, typed `post_llm` settings (`dispatch_mode`, `timeout_seconds`, `max_inflight_tasks`, `kb_usage_timeout_seconds`, `post_turn_hook_timeout_seconds`, persistence worker/timeouts/retries).
 
 **Flow:**
-1. `DefaultPostLLMPhase.execute()` schedules `asyncio.create_task(_persist_turn_background(...))` and returns immediately to the user.
+1. `DefaultPostLLMExecutor.execute()` schedules `asyncio.create_task(_persist_turn_background(...))` and returns immediately to the user.
 2. Before dispatch, Post-LLM applies **backpressure**:
    - if in-flight post-LLM tasks `< max_inflight_tasks`, mode=`full`
    - if the lane is saturated, mode=`essential` and a `persistence_backpressure` warning is logged
@@ -973,7 +973,7 @@ grounding_guard:
 
 **On failure:** Logged but never propagated. The user already has their response. Partial failures are surfaced in `persistence_outcome`, not in the synchronous CE response.
 
-**Evidence:** `pipeline/phases/post_llm/default_post_llm_phase.py`, `pipeline/phases/post_llm/hooks.py`, `pipeline/phases/post_llm/kb_usage.py`, `memory/persistence/persistence_coordinator.py`, `memory/persistence/session_writer.py`, `memory/persistence/session_checkpoint_writer.py`, `memory/session_memory/redis_session_memory_store.py`, `memory/session_memory/langchain_history_adapter.py`, `adapters/business_service/knowledge_base_client.py`, `grounding/evaluation/event_writer.py`.
+**Evidence:** `pipeline/executors/post_llm/default_post_llm_executor.py`, `pipeline/executors/post_llm/hooks.py`, `pipeline/executors/post_llm/kb_usage.py`, `memory/persistence/persistence_coordinator.py`, `memory/persistence/session_writer.py`, `memory/persistence/session_checkpoint_writer.py`, `memory/session_memory/redis_session_memory_store.py`, `memory/session_memory/langchain_history_adapter.py`, `adapters/business_service/knowledge_base_client.py`, `grounding/evaluation/event_writer.py`.
 
 ---
 
@@ -1271,7 +1271,7 @@ Every config key that affects the live query pipeline, where it's read, and what
 |---|---|---|---|
 | `llm.model` | `"gpt-4.1"` | `CoreInfraContainer` | Primary LLM model for Pass 1 synthesis |
 | `llm.temperature` | `0.1` | `CoreInfraContainer` | Response creativity/determinism |
-| `llm.timeout_seconds` | `45` | `DefaultLLMPhase` | Max wait for Pass 1 LLM response |
+| `llm.timeout_seconds` | `45` | `DefaultLLMExecutor` | Max wait for Pass 1 LLM response |
 | `llm.tier_timeouts.fast` | `25` | `DefaultModelSelector` | Timeout when `ExecutionPolicy.llm_tier=fast` |
 | `llm.tier_timeouts.standard` | `45` | `DefaultModelSelector` | Timeout for default/standard synthesis tier |
 | `llm.tier_timeouts.strong` | `60` | `DefaultModelSelector` | Timeout when `ExecutionPolicy.llm_tier=strong` |
@@ -1302,16 +1302,16 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `kb.max_entries_per_request` | `8` | `BusinessServiceKnowledgeBaseClient` | Max KB entries per query |
 | `kb.auto_apply_token_budget` | `900` | `BusinessServiceKnowledgeBaseClient` | Token budget for detector-triggered ambient KB |
 | `kb.auto_apply_max_entries` | `3` | `BusinessServiceKnowledgeBaseClient` | Max auto-apply ambient entries |
-| `kb_refinement.timeout_seconds` | `30` | `KBRefinementPhase` | Max wait for Pass 2 refinement |
-| `kb_refinement.min_response_chars` | `300` | `KBRefinementPhase` | Minimum Pass 1 response length before refinement |
-| `kb_refinement.template_max_tokens` | `6000` | `KBRefinementPhase` | Hard cap for template/checklist/exemplar block |
-| `kb_refinement.evidence_max_tokens` | `2000` | `KBRefinementPhase` | Hard cap for evidence carried into Pass 2 |
-| `kb_refinement.max_templates` | `1` | `KBRefinementPhase` | Max templates selected for Pass 2 |
-| `kb_refinement.max_exemplars` | `2` | `KBRefinementPhase` | Max exemplars selected for Pass 2 |
-| `kb_refinement.max_checklists` | `1` | `KBRefinementPhase` | Max checklists selected for Pass 2 |
+| `kb_refinement.timeout_seconds` | `30` | `DefaultKBRefinementExecutor` | Max wait for Pass 2 refinement |
+| `kb_refinement.min_response_chars` | `300` | `DefaultKBRefinementExecutor` | Minimum Pass 1 response length before refinement |
+| `kb_refinement.template_max_tokens` | `6000` | `DefaultKBRefinementExecutor` | Hard cap for template/checklist/exemplar block |
+| `kb_refinement.evidence_max_tokens` | `2000` | `DefaultKBRefinementExecutor` | Hard cap for evidence carried into Pass 2 |
+| `kb_refinement.max_templates` | `1` | `DefaultKBRefinementExecutor` | Max templates selected for Pass 2 |
+| `kb_refinement.max_exemplars` | `2` | `DefaultKBRefinementExecutor` | Max exemplars selected for Pass 2 |
+| `kb_refinement.max_checklists` | `1` | `DefaultKBRefinementExecutor` | Max checklists selected for Pass 2 |
 | `grounding_guard.enabled` | `true` | `ContextEngineContainer` | Wires or skips Step 11.5 guard and eval writer |
 | `grounding_guard.mode` | `"observation"` | `DefaultAnswerGroundingGuard` | Observation records guard metadata without modifying responses; enforcement is future-gated |
-| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `GroundedAnswerStep` | Guard errors produce warnings and never crash the request |
+| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `AnswerGroundingStep` | Guard errors produce warnings and never crash the request |
 | `grounding_guard.max_evidence_chars` | `20000` | `GroundingEvidenceExtractor` | Evidence text cap for deterministic guard checks |
 | `grounding_guard.max_response_chars_for_checks` | `12000` | `DefaultAnswerGroundingGuard` | Response text cap for deterministic guard checks |
 | `mcp.servers.default.url` | `"http://127.0.0.1:8001/mcp"` | `MultiServerTransport` | MCP Server endpoint (Streamable HTTP) |
@@ -1329,11 +1329,11 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `mcp.auto_materialization.max_insertions` | `1` | `MCPServerToolStageAdapter` | Max auto-inserted tools per request |
 | `mcp.auto_materialization.allowed_side_effects` | `["none", "read"]` | `MCPServerToolStageAdapter` | Only auto-insert tools with these declared side effects; missing side-effect metadata is unsafe |
 | `mcp.postprocessing.aoss_threshold` | `80.0` | `ToolResultProcessor` | Min relevance score for chunks |
-| `post_llm.dispatch_mode` | `"inprocess"` | `DefaultPostLLMPhase` | Current Step 12 dispatch seam; future queue-backed worker replaces this boundary |
-| `post_llm.timeout_seconds` | `50` | `DefaultPostLLMPhase` | Request-owned bookkeeping timeout for background post-LLM work |
-| `post_llm.max_inflight_tasks` | `24` | `DefaultPostLLMPhase` | Backpressure threshold before Step 12 downgrades to `essential` mode |
-| `post_llm.kb_usage_timeout_seconds` | `8.0` | `DefaultPostLLMPhase` | Timeout for CE -> Business Service KB usage tracking |
-| `post_llm.post_turn_hook_timeout_seconds` | `5.0` | `DefaultPostLLMPhase`, `CacheInterceptor` | Per-hook timeout for `turn_completed` and `cache_hit_served` PostTurnHookProtocol handlers |
+| `post_llm.dispatch_mode` | `"inprocess"` | `DefaultPostLLMExecutor` | Current Step 12 dispatch seam; future queue-backed worker replaces this boundary |
+| `post_llm.timeout_seconds` | `50` | `DefaultPostLLMExecutor` | Request-owned bookkeeping timeout for background post-LLM work |
+| `post_llm.max_inflight_tasks` | `24` | `DefaultPostLLMExecutor` | Backpressure threshold before Step 12 downgrades to `essential` mode |
+| `post_llm.kb_usage_timeout_seconds` | `8.0` | `DefaultPostLLMExecutor` | Timeout for CE -> Business Service KB usage tracking |
+| `post_llm.post_turn_hook_timeout_seconds` | `5.0` | `DefaultPostLLMExecutor`, `CacheInterceptor` | Per-hook timeout for `turn_completed` and `cache_hit_served` PostTurnHookProtocol handlers |
 | `post_llm.persistence.max_workers` | `8` | `PersistenceCoordinator` | Dedicated executor width for background persistence |
 | `post_llm.persistence.session_timeout_seconds` | `40` | `PersistenceCoordinator` | Timeout for session-memory commit + summary maintenance |
 | `post_llm.persistence.session_checkpoint_timeout_seconds` | `5` | `PersistenceCoordinator` | Timeout for MongoDB session-checkpoint write |
