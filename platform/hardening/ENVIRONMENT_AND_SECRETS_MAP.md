@@ -85,7 +85,7 @@ as a typo, not a supported convention.
 | Database | Owner | Collections/Use | Readers Outside Owner | Notes |
 |---|---|---|---|---|
 | `business-service` | Business Service | businesses, users, sessions, OTP, projects, documents, `document_chunks`, KB, billing, legal vertical state, turn signals | MCP reads documents/chunks; File Processing writes document artifacts through approved data plane | Product-state database |
-| `context-engine` | Context Engine | `longterm_summaries`, `eval_events`, future CE runtime memory/eval state | None by default | CE startup rejects `business-service` DB unless explicit test override |
+| `context-engine` | Context Engine | `session_memory_checkpoints`, `eval_events`, future CE runtime memory/eval state | None by default | CE startup rejects `business-service` DB unless explicit test override |
 | `mcp-server` | MCP Server | `tools`, `tool_executions`, future MCP runtime state | Business Service custom-tool control plane writes through approved repository path | MCP startup prefers `MCP_MONGODB_DATABASE` |
 
 ## Business Service Config
@@ -197,7 +197,7 @@ Use this delta only after Razorpay KYC and bank settlement details are approved.
 | `grounding_guard.*` | Answer grounding observation guard | config_value | YAML | enabled observation/fail-open | YAML/env if later wired | Required for trust telemetry | Grounding metadata absent |
 | `kb.*` | KB loader URLs, key, budgets, limits | service_url/credential/config_value | YAML/env | local BS URL and empty key | CE ECS env/secrets | Required when KB enabled | KB context absent |
 | `kb_refinement.*`, `context_needs.*`, `context_plan_refinement.*`, `context_loading.*`, `context_strategy.*` | Query planning/refinement feature flags and budgets | config_value | YAML | YAML defaults | YAML/env if overridden | Required | Query quality or cache trace drift |
-| `mongo.collection_name` | CE long-term summary collection | config_value | YAML | `longterm_summaries` | YAML/default | Required | Summaries stored in wrong collection |
+| `mongo.session_checkpoint_collection_name` | CE session-memory checkpoint collection | config_value | YAML | `session_memory_checkpoints` | YAML/default | Required | Session checkpoints stored in wrong collection |
 | `mcp.timeout`, `mcp.request_deadline_seconds` | MCP call budgets | config_value | YAML | `20` | YAML/default | Required | Query proxy timeout/cost drift |
 
 ## MCP Server Config

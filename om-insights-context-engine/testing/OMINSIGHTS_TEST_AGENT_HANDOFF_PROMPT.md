@@ -106,7 +106,7 @@ mcp = client['mcp-server']
 ce = client['context-engine']
 
 print(f"tool_executions: {mcp['tool_executions'].estimated_document_count()}")
-print(f"longterm_summaries: {ce['longterm_summaries'].estimated_document_count()}")
+print(f"session_memory_checkpoints: {ce['session_memory_checkpoints'].estimated_document_count()}")
 print(f"chat_sessions: {bs['chat_sessions'].estimated_document_count()}")
 ```
 Record these numbers — you'll compare against them after the run.
@@ -156,7 +156,7 @@ Follow the exact order specified in the "Test Execution Order" section of the te
 
 **Step D — MongoDB validation (where specified):**
 - Check `mcp-server.tool_executions` for new entries matching the test's expected tool calls
-- Check `context-engine.longterm_summaries` for session summaries (multi-turn tests)
+- Check `context-engine.session_memory_checkpoints` for session summaries (multi-turn tests)
 - Check `business-service.chat_sessions` for message persistence
 
 **Step E — Record the result:**
@@ -201,7 +201,7 @@ MONGO_VALIDATED: true/false
 ### Data Integrity Issues to Flag
 - **`tool_executions` entry has wrong `business_id`** (tenant isolation breach)
 - **`tool_executions` has `success: false`** for a happy-path test (tool execution failure)
-- **`longterm_summaries` not created after 5+ turns** (persistence pipeline broken)
+- **`session_memory_checkpoints` not created after 5+ turns** (persistence pipeline broken)
 - **`chat_sessions` messages missing or incomplete** (message loss)
 - **New collection unexpectedly absent** (e.g., `turn_signals` — already known to be missing)
 
@@ -238,7 +238,7 @@ for r in recent:
     print(f"{r['tool_slug']}: success={r['success']}, latency={r.get('latency_ms')}ms")
 
 # After multi-turn tests — check longterm summary
-summary = ce['longterm_summaries'].find_one({'session_id': '<TEST_SESSION_ID>'})
+summary = ce['session_memory_checkpoints'].find_one({'session_id': '<TEST_SESSION_ID>'})
 print(f"turn_count: {summary.get('turn_count')}, has_summary: {bool(summary.get('session_summary'))}")
 
 # After any test — check chat session persistence
@@ -330,7 +330,7 @@ Mark your updates with `<!-- AGENT UPDATE: <date> — <reason> -->` so the origi
 - `risk_analyzer` MAX latency is **28 seconds** — borderline on deadline
 - The CE is designed to **fail open** — infrastructure failures (Redis, MongoDB, MCP) should never produce a blank screen
 - Post-LLM persistence is **fire-and-forget** — it runs in a background thread and never blocks the response
-- Session memory in Redis has a **24-hour sliding TTL**, falling back to MongoDB `longterm_summaries` on miss
+- Session memory in Redis has a **24-hour sliding TTL**, falling back to MongoDB `session_memory_checkpoints` on miss
 - The `DeterministicContextNeedsDetector` uses **regex patterns** to classify queries — no LLM call needed for most classifications
 - All tool execution is logged to `mcp-server.tool_executions` with `success`, `latency_ms`, and `business_id`
 - The artifact board (DAG) is currently **INERT** because no tools have `provides`/`requires` metadata seeded

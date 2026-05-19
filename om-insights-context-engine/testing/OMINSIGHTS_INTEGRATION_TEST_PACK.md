@@ -180,7 +180,7 @@ Example: ctxeng:sess:{aditri_associates_gun_001:user_yaswanthmu_a9beda88:test_se
 | `business-service` | `documents` | Document records |
 | `business-service` | `document_chunks` | Chunk content + embeddings |
 | `business-service` | `knowledge_base_entries` | KB entry resolution |
-| `context-engine` | `longterm_summaries` | Rolling summary creation |
+| `context-engine` | `session_memory_checkpoints` | Rolling summary creation |
 | `mcp-server` | `tool_executions` | Tool execution audit trail |
 | `mcp-server` | `tools` | Tool registry / metadata |
 
@@ -373,7 +373,7 @@ Execute 5 turns rapidly (simple queries about different documents):
 5. `"Summarize all the cases I've asked about"`
 
 **Validation after Turn 5:**
-- Check `context-engine.longterm_summaries` for new entry with `session_id: test_memory_summary_{timestamp}` and `turn_count >= 3`
+- Check `context-engine.session_memory_checkpoints` for new entry with `session_id: test_memory_summary_{timestamp}` and `turn_count >= 3`
 - Rolling summary should mention all 4 document topics discussed
 - Turn 5 response should accurately summarize all prior turns (validates CE reads its own rolling summary)
 
@@ -388,7 +388,7 @@ RESPONSE_QUALITY: 4
 CACHE_HIT: false
 SESSION_PERSISTED: true
 WARNINGS_EMITTED: []
-EVIDENCE: Redis meta reached total_turns=5, turn_count=5, rolling_summary_turn=5; Mongo longterm_summaries document created for session_id test_memory_summary_20260426_4 and Turn 5 answer summarized property dispute, contract breach, tenant eviction, and vendor agreement.
+EVIDENCE: Redis meta reached total_turns=5, turn_count=5, rolling_summary_turn=5; Mongo session_memory_checkpoints document created for session_id test_memory_summary_20260426_4 and Turn 5 answer summarized property dispute, contract breach, tenant eviction, and vendor agreement.
 FAILURE_DETAIL: N/A
 BLOCKING_ISSUE: N/A
 MONGO_VALIDATED: true
@@ -400,7 +400,7 @@ MONGO_VALIDATED: true
   - `ctxeng:sess:{aditri_associates_gun_001:user_yaswanthmu_a9beda88:test_memory_summary_20260426_4}:meta`
   - `total_turns=5`, `turn_count=5`, `rolling_summary_turn=5`
 - Verified in Mongo:
-  - `context-engine.longterm_summaries`
+  - `context-engine.session_memory_checkpoints`
   - `session_id=test_memory_summary_20260426_4`
   - `turn_count=5`
   - `recent_messages` present
@@ -412,13 +412,13 @@ MONGO_VALIDATED: true
 ---
 
 ### TEST 2.4: Session Restoration from MongoDB (Simulated Redis Expiry)
-**What it tests:** When Redis session expires, CE falls back to MongoDB longterm_summaries for context.
+**What it tests:** When Redis session expires, CE falls back to MongoDB session_memory_checkpoints for context.
 
 | Field | Value |
 |-------|-------|
 | **Session ID** | `doc_chat_doc_16004b94830b` (existing session with 10 turns, summary in MongoDB) |
 | **Query** | `"Based on our previous discussion about this contract breach, what were the key payment dates?"` |
-| **Expected Behavior** | Redis may not have this session anymore (72h TTL). CE should fall back to `longterm_summaries` collection where `session_id: doc_chat_doc_16004b94830b` has a 10-turn summary. LLM should use the summary context to provide a relevant answer. |
+| **Expected Behavior** | Redis may not have this session anymore (72h TTL). CE should fall back to `session_memory_checkpoints` collection where `session_id: doc_chat_doc_16004b94830b` has a 10-turn summary. LLM should use the summary context to provide a relevant answer. |
 | **Expected Response Contains** | Reference to contract breach, payment amounts or dates from prior discussion |
 | **Failure Points** | CE returns "I don't have context about previous discussions" — would indicate MongoDB fallback is broken |
 
@@ -433,7 +433,7 @@ RESPONSE_QUALITY: 5
 CACHE_HIT: false
 SESSION_PERSISTED: true
 WARNINGS_EMITTED: []
-EVIDENCE: After explicitly deleting the Redis history/meta keys for doc_chat_doc_16004b94830b, CE loaded prior context from longterm_summaries and answered with the correct payment date 03.06.2024 and amount ₹15,00,000 for the contract breach session.
+EVIDENCE: After explicitly deleting the Redis history/meta keys for doc_chat_doc_16004b94830b, CE loaded prior context from session_memory_checkpoints and answered with the correct payment date 03.06.2024 and amount ₹15,00,000 for the contract breach session.
 FAILURE_DETAIL: N/A
 BLOCKING_ISSUE: N/A
 MONGO_VALIDATED: true
@@ -442,7 +442,7 @@ MONGO_VALIDATED: true
 
 **Verification Notes:**
 - Mongo pre-check:
-  - `context-engine.longterm_summaries`
+  - `context-engine.session_memory_checkpoints`
   - `session_id=doc_chat_doc_16004b94830b`
   - `turn_count=10`
   - `session_summary` present
@@ -1307,7 +1307,7 @@ After running any test, check `business-service.turn_signals` for:
 ### TEST 9.4: Longterm Summary Creation
 **What it tests:** PersistenceCoordinator writes to MongoDB on turn thresholds.
 
-After running TEST 2.3 (5-turn summary session), validate in `context-engine.longterm_summaries`:
+After running TEST 2.3 (5-turn summary session), validate in `context-engine.session_memory_checkpoints`:
 
 ```python
 {
@@ -1504,10 +1504,10 @@ print('turn_signals exists:', 'turn_signals' in colls)
 ---
 
 ### TEST 12.5: Longterm Summaries Missing recent_messages in 6/9 Entries
-**What it tests:** Only 3 of 9 `longterm_summaries` entries have `recent_messages` populated.
+**What it tests:** Only 3 of 9 `session_memory_checkpoints` entries have `recent_messages` populated.
 
 ```python
-for s in ce['longterm_summaries'].find():
+for s in ce['session_memory_checkpoints'].find():
     sid = s.get('session_id')
     has_recent = bool(s.get('recent_messages'))
     print(f"  {sid}: has_recent_messages={has_recent}")
@@ -1726,7 +1726,7 @@ The current KB entry is 246 tokens. Test with a theoretical entry near the 2500-
 
 | Session ID | `test_cross_session_{timestamp}` (NEW session) |
 | Query | `"Continue from where we left off last session"` |
-| Expected | Needs detector should set `cross_session_needed: true` (matches pattern "continue...last"). CE should load `longterm_summaries` for this business to find prior session summaries. |
+| Expected | Needs detector should set `cross_session_needed: true` (matches pattern "continue...last"). CE should load `session_memory_checkpoints` for this business to find prior session summaries. |
 | Validate | Check context_strategy trace for `cross_session_needed: true` |
 | Failure Point | Pattern doesn't match, CE treats this as a brand new conversation |
 
@@ -1737,7 +1737,7 @@ The current KB entry is 246 tokens. Test with a theoretical entry near the 2500-
 
 | Session ID | `test_cross_specific_{timestamp}` (NEW session) |
 | Query | `"In our previous discussion about the contract breach, you mentioned some key dates. What were they?"` |
-| Expected | Needs detector matches "previous discussion" pattern → `cross_session_needed: true`. CE loads longterm_summaries for `aditri_associates_gun_001`, finds the contract breach session summary. LLM uses that summary to provide context-aware response. |
+| Expected | Needs detector matches "previous discussion" pattern → `cross_session_needed: true`. CE loads session_memory_checkpoints for `aditri_associates_gun_001`, finds the contract breach session summary. LLM uses that summary to provide context-aware response. |
 | Failure Point | CE doesn't load cross-session summaries, responds with "I don't have context about previous discussions" |
 
 ---
@@ -1985,7 +1985,7 @@ Record these counts BEFORE running tests:
 ```python
 # Save these numbers:
 tool_executions_before = mcp['tool_executions'].estimated_document_count()  # 137
-longterm_summaries_before = ce['longterm_summaries'].estimated_document_count()  # 9
+session_memory_checkpoints_before = ce['session_memory_checkpoints'].estimated_document_count()  # 9
 chat_sessions_before = bs['chat_sessions'].estimated_document_count()  # 19
 ```
 
@@ -2031,7 +2031,7 @@ BLOCKING_ISSUE: <if BLOCKED, what prerequisite failed>
 
 ### Post-Run Validation
 - [ ] Count new `tool_executions` entries — should match expected tool calls
-- [ ] Count new `longterm_summaries` entries — should match multi-turn tests
+- [ ] Count new `session_memory_checkpoints` entries — should match multi-turn tests
 - [ ] Count new `chat_sessions` entries — one per unique session_id
 - [ ] `turn_signals` collection exists and has entries (TEST 12.4)
 - [ ] No 500 errors in CE/MCP logs
@@ -2046,7 +2046,7 @@ BLOCKING_ISSUE: <if BLOCKED, what prerequisite failed>
 2. **BLOCKER: Embedding model mismatch** (TEST 12.2) — 1536-dim embeddings with Bedrock label. Production deployment will fail if Bedrock (1024) is used for query embedding.
 3. **WARNING: turn_signals collection missing** (TEST 12.4) — Analytics pipeline may be silently failing.
 4. **WARNING: draft_generator P95 = 53s** (TEST 20.1) — Exceeds all timeout budgets. Users WILL see timeouts on complex drafts.
-5. **WARNING: 6/9 longterm_summaries missing recent_messages** (TEST 12.5) — Session restoration quality is degraded for older sessions.
+5. **WARNING: 6/9 session_memory_checkpoints missing recent_messages** (TEST 12.5) — Session restoration quality is degraded for older sessions.
 
 ---
 

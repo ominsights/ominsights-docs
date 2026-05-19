@@ -156,7 +156,7 @@ Context Engine
   ├─ Phase 1: Pre-LLM
   │   ├─ Parallel load:
   │   │   ├─ Session memory (Redis)
-  │   │   ├─ Business summaries (MongoDB)
+  │   │   ├─ Session checkpoints (MongoDB)
   │   │   └─ KB entries (Business Service HTTP) ← only if kb_entry_ids present
   │   │       └─ POST /v1/business/{biz}/knowledge-base/resolve
   │   │           { entry_ids: ["kb_abc","kb_def"], token_budget: 2000 }

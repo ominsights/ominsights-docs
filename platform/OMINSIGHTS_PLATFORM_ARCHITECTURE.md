@@ -227,7 +227,7 @@ Sessions are persisted at **three levels:**
 | Level | Store | TTL | Purpose |
 |-------|-------|-----|---------|
 | **Short-term** | Redis (ElastiCache) | 24h sliding | Fast access for in-progress conversations. Updated on every turn. |
-| **Long-term** | MongoDB (`context-engine.longterm_summaries`) | Permanent | Rolling AI-compressed summaries. Created after 3+ turns. Enables cross-session recall. |
+| **Long-term** | MongoDB (`context-engine.session_memory_checkpoints`) | Permanent | Rolling AI-compressed summaries. Created after 3+ turns. Enables cross-session recall. |
 | **Full history** | MongoDB (`business-service.chat_sessions`) | Permanent | Complete message history with sources, tool usage, and trace metadata. Synced from UI after each response. |
 
 **Cross-device sync:** Sessions are stored in MongoDB and loaded when the user logs in on any device. Local `localStorage` sessions are bulk-synced to the backend on login (insert-only — never overwrites newer backend data).
@@ -390,7 +390,7 @@ To add a new tool:
 | Database | Collections | Owner |
 |----------|------------|-------|
 | `business-service` | `users`, `businesses`, `documents`, `document_chunks`, `projects`, `chat_sessions`, `knowledge_base_entries`, `tool_requests` | Business Service |
-| `context-engine` | `longterm_summaries` | Context Engine |
+| `context-engine` | `session_memory_checkpoints` | Context Engine |
 | `mcp-server` | `tools`, `tool_executions` | MCP Server |
 
 ### Redis (ElastiCache Serverless)

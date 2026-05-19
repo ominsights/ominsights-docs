@@ -13,10 +13,10 @@
 > **Changes in v2.6:** Step 8 auto-materializes missing provider tools before execution. The rule is metadata-only: if a selected tool requires an artifact and no selected tool provides it, CE may insert one eligible provider from the already filtered tool set. Eligibility requires safe `side_effect` metadata (`none`/`read`), auto-selectable/provider metadata, satisfiable provider dependencies, `ExecutionPolicy.max_tool_calls` headroom, max 1 insertion, effective query + request filters only, and full tracing in `context_strategy.actual.auto_inserted_tools`.
 > **Changes in v2.7:** Step 11 KB refinement is now a constrained Pass 2. It skips structured/raw_json modes, selects KB artifacts with deterministic precedence and token caps, carries bounded evidence forward from Pass 1, requires structured JSON output from the refinement model, validates critical facts before accepting the rewrite, fails open to Pass 1 on degradation, and records combined Pass 1 + Pass 2 token usage. Step 10 token extraction is now dict-aware for providers that return `usage_metadata` as a mapping.
 > **Changes in v2.7.1:** Step 11 KB refinement now validates named entities (organizations, proper names, document titles) alongside amounts/dates/references. Confidence scoring (0.0-1.0) determines acceptance threshold (≥0.85). KB refinement metrics exposed in `context_strategy.actual`: `kb_refinement_triggered`, `kb_refinement_accepted`, `kb_refinement_confidence`, `kb_refinement_template_coverage_pct`, `kb_refinement_missing_fields`, `kb_refinement_pass2_tokens`. Evidence extraction improved for nested tool result payloads.
-> **Changes in v2.8.0:** Post-LLM persistence has a bounded in-process dispatch lane (`max_inflight_tasks`, dedicated executor, `essential` degrade mode), per-message metadata now survives Redis + LangChain round-trips, Mongo summary checkpoint writes retry before downgrading to partial success, and `persistence_outcome` structured logs make async durability visible. CE, Business Service, and MCP direct runtime manifests were also refreshed to the current stable-compatible dependency sets verified in local runtime.
+> **Changes in v2.8.0:** Post-LLM persistence has a bounded in-process dispatch lane (`max_inflight_tasks`, dedicated executor, `essential` degrade mode), per-message metadata now survives Redis + LangChain round-trips, Mongo session checkpoint writes retry before downgrading to partial success, and `persistence_outcome` structured logs make async durability visible. CE, Business Service, and MCP direct runtime manifests were also refreshed to the current stable-compatible dependency sets verified in local runtime.
 > **Changes in v2.8.1:** Step 13 now has a typed public response contract (`ce_response.v1`) and a separate internal response bundle. Cache metadata is nested under `data.cache`, `tools_used` and generic `sources` are first-class fields, synchronous `token_usage` is surfaced, exact cache hits return the full response shape, and the Business Service proxy now preserves structured CE error bodies and trace headers instead of collapsing them into generic `CE_ERROR` strings.
 > **Changes in v2.8.2:** Step 14 now normalizes the CE/BS response envelope once in `QueryService`, preserves the richer assistant metadata shape through Ask AI sessions, renders multiple tool badges and source references in the main chat and query box, and fixes rerun semantics so `selected_tools` stay a user control while `tools_used` remain an observed outcome.
-> **Changes in v2.8.3:** Semantic-cache-hit turns now dispatch the normal post-LLM bookkeeping lane, so `persistence_outcome`, Mongo summary checkpoints, KB usage tracking, and eval hooks stay truthful on cache-heavy sessions. Document chat also preserves and re-renders the richer assistant metadata contract (`toolsUsed`, `sources`, `tokenUsage`, `contextStrategy`, `cache`, `requestId`, `traceId`) instead of flattening back to a plain transcript.
+> **Changes in v2.8.3:** Semantic-cache-hit turns now dispatch the normal post-LLM bookkeeping lane, so `persistence_outcome`, Mongo session checkpoints, KB usage tracking, and eval hooks stay truthful on cache-heavy sessions. Document chat also preserves and re-renders the richer assistant metadata contract (`toolsUsed`, `sources`, `tokenUsage`, `contextStrategy`, `cache`, `requestId`, `traceId`) instead of flattening back to a plain transcript.
 > **Changes in v2.9.0:** Step 11.5 Answer Grounding Guard implemented in observation mode. Deterministic runtime truth contract: derives GroundingMode from existing CE signals, runs synchronous grounding checks after KB refinement, writes guard result to `context_strategy.actual`, emits versioned eval events via PostTurnHookProtocol, and handles exact cache hits with stored/synthesized guard metadata. Observation mode never modifies responses. Includes golden eval suite (15 fixture cases) and EvalEventWriter as first real post-turn hook.
 > **Changes in v2.9.1:** Step 11.5 release-gate hardening is now reflected in the trace. Full `GroundingGuardResult` and serialized tool evidence flow into eval events and cache metadata; exact cache hits reuse or synthesize guard metadata before emitting `cache_hit_served`; CE fails startup when `CE_API_KEY` is missing outside local/dev/test; CE and MCP reject local deterministic LLM providers outside local/dev/test unless explicitly test-overridden. This update also records the now-implemented active-focus working-memory path.
 > **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is `ContextEnginePipelineOrchestrator` wrapped by `CacheInterceptor`; normal query execution is a Python-composed recipe, semantic-cache continuation and structured extraction are named recipes, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
@@ -230,7 +230,7 @@ CacheInterceptor → inject recent messages → TieredCache.get()
 - `context_engine/memory/context_loading/context_loader.py` — ContextLoader (session memory)
 - `context_engine/memory/context_loading/parallel_context_loader.py` — ParallelContextLoader
 - `context_engine/adapters/business_service/knowledge_base_client.py` — Business Service KB context/usage adapter
-- `context_engine/memory/business_memory/business_memory_store.py` — BusinessSummaryStore
+- `context_engine/memory/session_checkpoints/session_checkpoint_store.py` — SessionCheckpointStore
 
 **Live architecture decision:** Pre-LLM is still one protocol-compatible phase to the query recipe, but its internals now run as an ordered Python recipe:
 
@@ -245,7 +245,7 @@ ContextNeedsStep
 
 This is intentionally not YAML-driven yet. `pipeline/registry.py` is the passive future seam for config-driven step resolution, but current runtime uses explicit Python recipes because the sequence is easier to test, debug, and review while the number of real pipeline variants is small.
 
-**Config:** `session_memory.ttl_seconds` (259200 = 72h), `memory.max_token_limit` (4800), `kb.business_service_url` (localhost:8005), `kb.resolve_timeout` (2.0s), `kb.default_token_budget` (2000), `context_needs.cross_session.enabled` (true), `context_needs.kb_candidate_detection.enabled` (true), `context_loading.cross_session.max_summaries` (3).
+**Config:** `session_memory.ttl_seconds` (259200 = 72h), `memory.max_token_limit` (4800), `kb.business_service_url` (localhost:8005), `kb.resolve_timeout` (2.0s), `kb.default_token_budget` (2000), `context_needs.cross_session.enabled` (true), `context_needs.kb_candidate_detection.enabled` (true), `context_loading.cross_session.max_checkpoints` (3).
 
 **Sub-step 5.0: Context Needs Detection** (`DeterministicContextNeedsDetector.detect()`):
 
@@ -262,7 +262,7 @@ Runs BEFORE any expensive loading. Deterministic, <1ms, no LLM call.
 2. **Cross-session detection** — phrase matching for explicit references:
    - "last session", "previous document", "earlier today", "same as before"
    - "compare with last time", "similar to the previous contract"
-   - Sets `needs_cross_session: true` → Step 5b will load cross-session summaries
+   - Sets `needs_cross_session: true` → Step 5b will load cross-session memory
 
 3. **Document scope detection** — field check:
    - `filters.document_id` present → `is_document_scoped: true`
@@ -294,16 +294,16 @@ Output: `ContextPlan` dataclass with all signals above, attached to `MCPContext.
 **Sub-step 5a: Session Memory** (`ContextLoader.load_session_context()`) — ALWAYS runs:
 1. Loads from Redis using `business_id:session_id:user_id` composite key (~1-5ms).
 2. Creates LangChain `ConversationSummaryBufferMemory` with `max_token_limit=4800`.
-3. If Redis key missing: attempts MongoDB restoration from `longterm_summaries` collection.
+3. If Redis key missing: attempts MongoDB restoration from `session_memory_checkpoints` collection.
 4. If MongoDB also empty: creates empty memory (no crash).
 5. Returns `langchain_memory` + `session_context` dict.
 
-**Sub-step 5b: Cross-Session Summaries** (`ParallelContextLoader._load_business_summaries()`) — CONDITIONAL:
+**Sub-step 5b: Cross-Session Memory** (`ParallelContextLoader._load_cross_session_memory()`) — CONDITIONAL:
 1. **Guard:** Only runs if `context_plan.needs_cross_session = true` AND `context_loading.cross_session.enabled = true`.
 2. When skipped (95% of queries): 0ms, 0 tokens. `asyncio.gather` completes in ~1-5ms (Redis only).
 3. When it runs: MongoDB aggregation pipeline with `$match` (excludes current session via `$ne`), `$project` (summary + turn_count + last_updated only), `$sort` (descending), `$limit(3)`.
 4. No Python-side sorting. No loading all sessions into memory.
-5. Returns max 3 cross-session summaries aggregated into `cross_session_context` string.
+5. Returns max 3 cross-session memory aggregated into `cross_session_context` string.
 
 **Sub-step 5c: KB Entries** (conditional — `BusinessServiceKnowledgeBaseClient`) — TWO PATHS:
 
@@ -366,10 +366,10 @@ Output: `ContextPlan` dataclass with all signals above, attached to `MCPContext.
 
 Sub-steps 5a, 5b, 5c run via `asyncio.gather` with per-task timeouts (2s default). On 95% of queries (no cross-session, no KB needed), gather completes in ~1-5ms instead of ~50-200ms.
 
-**Data read:** Redis (session memory), MongoDB (cross-session summaries, conditional), Business Service HTTP (KB entries, conditional).
+**Data read:** Redis (session memory), MongoDB (cross-session memory from session checkpoints, conditional), Business Service HTTP (KB entries, conditional).
 **Data passed forward:** `langchain_memory`, `session_context`, `ParallelLoadResult`, refined `ContextPlan` (attached to MCPContext), and optional `active_focus` working-memory state.
 
-**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/*`, `fusion/planning/context_needs_detector.py`, `fusion/planning/context_plan_refiner.py`, `fusion/planning/active_focus_resolver.py`, `pipeline/phases/pre_llm/default_pre_llm_phase.py`, `memory/context_loading/parallel_context_loader.py`, `adapters/business_service/knowledge_base_client.py`, `memory/business_memory/business_memory_store.py`.
+**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/*`, `fusion/planning/context_needs_detector.py`, `fusion/planning/context_plan_refiner.py`, `fusion/planning/active_focus_resolver.py`, `pipeline/phases/pre_llm/default_pre_llm_phase.py`, `memory/context_loading/parallel_context_loader.py`, `adapters/business_service/knowledge_base_client.py`, `memory/session_checkpoints/session_checkpoint_store.py`.
 
 ---
 
@@ -392,7 +392,7 @@ Standalone rewrite was folded into Step 5d as ContextPlan refinement. This remov
 **What happens:**
 1. Extracts HumanMessages from chat history.
 2. Maps raw KB entry dicts to `ResolvedKBContext` typed contract (policies, style_guides, terminologies, templates, checklists, exemplars).
-3. Injects cross-session business memory into `MCPContext.memory["previous_session_context"]`.
+3. Injects cross-session cross-session memory into `MCPContext.memory["previous_session_context"]`.
 4. Parses `ExecutionPolicy` from `request.metadata.execution_policy` (safe — returns defaults on any error).
 5. Attaches accepted refinement metadata to `mcp_context.memory["query_rewrite"]` for backward-compatible prompt enrichment.
 6. Attaches accepted working-memory focus to `mcp_context.memory["active_focus"]` and `context_strategy.active_focus` when Step 5e resolves one.
@@ -901,7 +901,7 @@ grounding_guard:
 - `context_engine/pipeline/phases/post_llm/kb_usage.py` — KB entry-id and token-usage helpers
 - `context_engine/memory/persistence/persistence_coordinator.py` — PostLLM write orchestration
 - `context_engine/memory/persistence/session_writer.py` — session persistence, summary maintenance, compression/rollup
-- `context_engine/memory/persistence/business_summary_checkpoint.py` — Mongo summary checkpoint writes/retries
+- `context_engine/memory/persistence/session_checkpoint_writer.py` — Mongo session checkpoint writes/retries
 - `context_engine/memory/persistence/message_conversion.py` / `turn_metadata.py` — conversion and response-safe turn metadata
 - `context_engine/memory/session_memory/redis_session_memory_store.py` — atomic-ish Redis writes + message metadata persistence
 - `context_engine/memory/session_memory/langchain_history_adapter.py` — `ce_meta` round-trip between CE messages and LangChain messages
@@ -926,9 +926,9 @@ grounding_guard:
    - compression triggers when the token budget exceeds 85% or turn count reaches 12
    - after compression/rollup, CE keeps the last 12 raw messages and a bounded rolling summary (max 2400 tokens)
    - in `essential` mode, expensive summary/compression work is skipped so the lane cannot pile up under burst load
-6. Mongo business-summary checkpoint persistence is **best-effort but retried**:
+6. Mongo session-checkpoint persistence is **best-effort but retried**:
    - every 3 turns, full mode only
-   - writes rolling summary + last 16 raw messages to MongoDB `longterm_summaries`
+   - writes rolling summary + last 16 raw messages to MongoDB `session_memory_checkpoints`
    - retries 2 times with 1s backoff before downgrading the persistence result to partial
 7. After persistence, CE tracks KB usage through the narrow Business Service KB adapter when the resolved KB context has entry IDs:
    - `BusinessServiceKnowledgeBaseClient.track_kb_usage()`
@@ -949,14 +949,14 @@ grounding_guard:
    - `post_turn_hooks_succeeded`, `post_turn_hooks_failed`
    - timing metadata for Redis/session/Mongo work
 
-**Data persisted:** Redis session memory with per-message metadata, rolling summary in Redis meta, MongoDB `longterm_summaries` checkpoints, Business Service KB usage increments, internal MongoDB `eval_events` when the eval writer is enabled.
+**Data persisted:** Redis session memory with per-message metadata, rolling summary in Redis meta, MongoDB `session_memory_checkpoints` checkpoints, Business Service KB usage increments, internal MongoDB `eval_events` when the eval writer is enabled.
 **Data discarded:** Nothing on the user path — post-LLM work is additive and degrade-open.
 
 **Current live note:** Step 12 does not emit Business Service `turn_signals` in the live CE code. KB usage tracking and eval events are the active post-turn side effects.
 
 **On failure:** Logged but never propagated. The user already has their response. Partial failures are surfaced in `persistence_outcome`, not in the synchronous CE response.
 
-**Evidence:** `pipeline/phases/post_llm/default_post_llm_phase.py`, `pipeline/phases/post_llm/hooks.py`, `pipeline/phases/post_llm/kb_usage.py`, `memory/persistence/persistence_coordinator.py`, `memory/persistence/session_writer.py`, `memory/persistence/business_summary_checkpoint.py`, `memory/session_memory/redis_session_memory_store.py`, `memory/session_memory/langchain_history_adapter.py`, `adapters/business_service/knowledge_base_client.py`, `grounding/evaluation/event_writer.py`.
+**Evidence:** `pipeline/phases/post_llm/default_post_llm_phase.py`, `pipeline/phases/post_llm/hooks.py`, `pipeline/phases/post_llm/kb_usage.py`, `memory/persistence/persistence_coordinator.py`, `memory/persistence/session_writer.py`, `memory/persistence/session_checkpoint_writer.py`, `memory/session_memory/redis_session_memory_store.py`, `memory/session_memory/langchain_history_adapter.py`, `adapters/business_service/knowledge_base_client.py`, `grounding/evaluation/event_writer.py`.
 
 ---
 
@@ -1172,7 +1172,7 @@ flowchart TD
   SemanticHit -- "❌ MISS" --> PreLLM["📋 Phase 1: Pre-LLM"]
   PreLLM --> Needs["Step 5.0: ContextNeedsDetector (deterministic, <1ms)<br/>→ query_type (factual/analytical/comparative/generative/follow_up)<br/>→ is_document_scoped?<br/>→ needs_cross_session?<br/>→ candidate_kb_needed?<br/>→ budget allocation (evidence/history/KB %)"]
 
-  Needs --> Load["Step 5a-5c: Parallel Loading (asyncio.gather, 2s timeout)<br/>✅ Session memory from Redis (always)<br/>⚡ Cross-session summaries from MongoDB (only if needed)<br/>⚡ KB entries from Business Service /resolve (only if selected/detected)"]
+  Needs --> Load["Step 5a-5c: Parallel Loading (asyncio.gather, 2s timeout)<br/>✅ Session memory from Redis (always)<br/>⚡ Cross-session memory from MongoDB session checkpoints (only if needed)<br/>⚡ KB entries from Business Service /resolve (only if selected/detected)"]
 
   Load --> Focus["Step 5e: ActiveFocusResolver<br/>Derive working-memory focus from:<br/>filters → filenames → recent tool results → summary<br/>Output: document/multi-document focus with confidence"]
 
@@ -1320,7 +1320,7 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `post_llm.post_turn_hook_timeout_seconds` | `5.0` | `DefaultPostLLMPhase`, `CacheInterceptor` | Per-hook timeout for `turn_completed` and `cache_hit_served` PostTurnHookProtocol handlers |
 | `post_llm.persistence.max_workers` | `8` | `PersistenceCoordinator` | Dedicated executor width for background persistence |
 | `post_llm.persistence.session_timeout_seconds` | `40` | `PersistenceCoordinator` | Timeout for session-memory commit + summary maintenance |
-| `post_llm.persistence.business_summary_timeout_seconds` | `5` | `PersistenceCoordinator` | Timeout for MongoDB business-summary checkpoint write |
+| `post_llm.persistence.session_checkpoint_timeout_seconds` | `5` | `PersistenceCoordinator` | Timeout for MongoDB session-checkpoint write |
 | `post_llm.persistence.mongo_retry_attempts` | `2` | `PersistenceCoordinator` | Retry count for Mongo checkpoint persistence |
 | `post_llm.persistence.mongo_retry_backoff_seconds` | `1.0` | `PersistenceCoordinator` | Backoff between Mongo checkpoint retries |
 | `context_plan_refinement.min_confidence` | `0.6` | `ContextPlanRefiner` | Threshold to accept effective query |
@@ -1339,7 +1339,7 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `context_needs.cross_session.enabled` | `true` | `DeterministicContextNeedsDetector` | Master switch for cross-session detection |
 | `context_needs.kb_candidate_detection.enabled` | `true` | `DeterministicContextNeedsDetector` | KB candidate signal detection |
 | `context_loading.cross_session.enabled` | `true` | `ParallelContextLoader` | Master switch for cross-session loading |
-| `context_loading.cross_session.max_summaries` | `3` | `ParallelContextLoader` | Max cross-session summaries when loaded |
+| `context_loading.cross_session.max_checkpoints` | `3` | `ParallelContextLoader` | Max session checkpoints used for cross-session memory |
 | `context_plan_refinement.max_effective_query_chars` | `600` | `ContextPlanRefiner` | Max rewritten query length |
 | `performance.max_context_tokens` | `48000` | `SmartContextManager` | Total token budget for LLM |
 | `prompt.domain_overlays.enabled` | `false` | `PromptComposer`, `MessageBuilder` | Shared prompt path is neutral by default; domain overlays are opt-in |
