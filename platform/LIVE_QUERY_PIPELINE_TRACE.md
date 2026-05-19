@@ -23,6 +23,7 @@
 > **Changes in v3.1.0:** Step 8 now includes CE-owned evidence planning before MCP provider execution. Required evidence is planned deterministically, optional evidence is LLM-planned only when scoped and strictly validated, provider calls dedupe across required/optional consumers, sufficiency is explicit (`min_items`, `requires_citations`, `on_insufficient`), passive filenames are labels only, and missing/malformed planner output does not trigger evidence guessing.
 > **Changes in v3.2.0:** CE routes now resolve through `RecipeRequestProcessor` to exactly one named route recipe. `/v1/context-engine` uses `ConversationalQueryRecipe`; `/v1/context-engine/extract` uses `StructuredExtractionRecipe`; Pre-LLM is recipe-owned through named profiles; shared steps live in `pipeline/steps/` and do not import recipe packages.
 > **Changes in v3.3.0:** CE recipe DI is now route-owned. `ContextEngineContainer` composes `ConversationalQueryContainer` and `StructuredExtractionContainer`; each recipe container declares its own profile, executor, recipe, and processor dependencies. Structured extraction remains lean and does not wire session memory, KB loading, prompt build, LLM synthesis, grounding, or PostLLM.
+> **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception wraps `conversational_query.processor` directly, and structured extraction calls `structured_extraction.processor` directly.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -132,7 +133,7 @@ query.py: context_engine_handler(mcp_request, request)
     -> return await service.process_request(request, trace_id)
 ```
 
-**Critical:** The handler calls `cache_interceptor()`, not the recipe processor directly. CacheInterceptor is Phase 0 and wraps the `context_engine_service` provider, which is a compatibility alias for the conversational query `RecipeRequestProcessor`.
+**Critical:** The conversational query handler calls `cache_interceptor()`, not the recipe processor directly. CacheInterceptor is Phase 0 and wraps `conversational_query.processor` directly. Structured extraction calls `structured_extraction.processor` directly because it does not use conversational response caching.
 
 **Deployment safety:** CE and MCP both reject local deterministic LLM providers in non-local environments. `LLM_PROVIDER=local` (CE) and the MCP local provider path are only allowed in local/dev/test, unless `ALLOW_LOCAL_LLM_PROVIDER_FOR_TESTS=true` is explicitly set for controlled test harnesses.
 
