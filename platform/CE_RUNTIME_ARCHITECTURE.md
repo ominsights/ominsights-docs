@@ -371,109 +371,205 @@ flowchart TD
 
 ## 5. Post-LLM, LLM Usage Points, Caches, DI, And Degradation
 
+The same runtime facts are split into connected decision views: post-LLM execution, LLM call sites, cache read/write positions, DI ownership, and degradation outcomes.
+
 ```mermaid
 flowchart TD
-  Prompt["PromptBuildStep or SemanticCacheContextStep<br/>final_messages"] --> LLMExec["DefaultLLMExecutor<br/>ModelSelector chooses model tier, label, timeout"]
-  LLMExec --> Pass1["Pass 1 response text and token usage"]
-  Pass1 --> KBDecision{"KB refinement should run?<br/>templates/exemplars/checklists + textual substantial output"}
-  KBDecision -- "yes" --> KBExec["DefaultKBRefinementExecutor<br/>refinement LLM, structured JSON, evidence reference, fact validation"]
-  KBDecision -- "no" --> GroundInput["Answer text for grounding"]
-  KBExec -- "accepted" --> GroundInput
-  KBExec -- "parse, validation, timeout, or error" --> KBFailOpen["Return Pass 1<br/>KB_REFINEMENT_* degraded warning"]
-  KBFailOpen --> GroundInput
+  subgraph PostRuntime["5A. Post-LLM runtime flow"]
+    direction TB
+    Prompt["PromptBuildStep or SemanticCacheContextStep<br/>writes final_messages"] --> LLMExec["DefaultLLMExecutor<br/>ModelSelector chooses model tier, label, timeout"]
+    LLMExec --> Pass1["Pass 1 answer<br/>response text + token usage"]
+    Pass1 --> KBDecision{"Run KB refinement?<br/>selected templates, exemplars, checklists<br/>and substantial textual output"}
+    KBDecision -- "yes" --> KBExec["DefaultKBRefinementExecutor<br/>refinement LLM + structured JSON parse<br/>source/evidence context + fact validation"]
+    KBDecision -- "no" --> GroundInput["Answer text selected for grounding"]
+    KBExec -- "accepted" --> GroundInput
+    KBExec -- "parse, validation, timeout, or executor error" --> KBFailOpen["Return Pass 1<br/>add KB_REFINEMENT_* degraded warning"]
+    KBFailOpen --> GroundInput
 
-  GroundInput --> Ground["AnswerGroundingStep<br/>deterministic no-IO guard observation"]
-  Ground --> Post["PostLLMStep<br/>DefaultPostLLMExecutor schedules background work"]
-  Post --> Persist["PersistenceCoordinator<br/>session memory, rolling summary, MongoDB checkpoint"]
-  Persist --> SummaryLLM["summarization LLM<br/>compression, rollup, summary cap re-compression"]
-  Post --> KBUsage["KB usage tracking to Business Service<br/>bounded warning-only call"]
-  Post --> Hooks["PostTurnHookProtocol hooks<br/>eval events and analytics"]
-  Post --> Public["PublicResponseStep<br/>response envelope with context_strategy.recipe_name"]
+    GroundInput --> Ground["AnswerGroundingStep<br/>deterministic no-IO guard<br/>observation fields into context_strategy.actual"]
+    Ground --> Post["PostLLMStep<br/>DefaultPostLLMExecutor schedules background work"]
+    Post --> Public["PublicResponseStep<br/>response envelope with context_strategy.recipe_name"]
 
-  subgraph LLMs["All runtime LLM call sites"]
-    Fast["fast LLM<br/>context plan refinement, tool selection,<br/>optional evidence planning, retrieval recovery alternatives"]
-    Synth["synthesis LLM<br/>Pass 1 answer via DefaultLLMExecutor"]
-    Strong["strong LLM<br/>available to ModelSelector by execution policy"]
-    Refine["refinement LLM<br/>KB Pass 2"]
-    Summary["summarization LLM<br/>memory compression and summaries"]
-    ToolModel["MCP tool model<br/>TemplateExecutor implementation.model"]
+    Post -. "fire-and-forget" .-> Persist["PersistenceCoordinator<br/>session memory write, rolling summary,<br/>MongoDB session checkpoint"]
+    Persist --> SummaryLLM["summarization LLM<br/>compression, rollup,<br/>summary cap re-compression"]
+    Post -. "fire-and-forget" .-> KBUsage["KB usage tracking to Business Service<br/>bounded warning-only call"]
+    Post -. "fire-and-forget" .-> Hooks["PostTurnHookProtocol hooks<br/>eval events and analytics"]
   end
 
-  subgraph Caches["Caching layers"]
-    L0["Layer 0 provider prefix cache<br/>automatic through stable message ordering"]
-    L1["Layer 1 MCPToolCache<br/>ToolInvoker exact + semantic tool-result cache<br/>skipped when runtime artifacts are injected"]
-    L2["Layer 2 response cache<br/>CacheInterceptor Tier 1 exact + Tier 2 session semantic"]
+  classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
+  classDef llm fill:#fff3e0,stroke:#ef6c00,color:#4a2600;
+  classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
+  classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
+
+  class Prompt,Pass1,KBDecision,GroundInput,Ground,Public det;
+  class LLMExec,KBExec,SummaryLLM llm;
+  class Post,Persist,KBUsage,Hooks asyncStep;
+  class KBFailOpen fail;
+```
+
+```mermaid
+flowchart LR
+  subgraph LLMInventory["5B. All runtime LLM call sites and model roles"]
+    direction TB
+
+    subgraph PreLLMCalls["Before primary answer synthesis"]
+      direction LR
+      PlanRefine["ContextPlanRefinementStep<br/>fast LLM, optional<br/>rewrite/focus refinement"]
+      ToolSelect["MCPServerToolStageAdapter selection<br/>fast LLM<br/>selected tool contracts"]
+      EvidencePlan["Evidence planning optional path<br/>deterministic skeleton first<br/>fast LLM only for ambiguous optional evidence"]
+      Recovery["Retrieval recovery<br/>fast LLM alternative query generation<br/>only after empty tool results"]
+    end
+
+    subgraph MCPToolCalls["MCP Server tool execution"]
+      direction LR
+      TemplateTool["TemplateExecutor<br/>MCP tool model from implementation.model<br/>tool-specific max_tokens and temperature"]
+    end
+
+    subgraph ResponseCalls["Response generation"]
+      direction LR
+      Synth["DefaultLLMExecutor<br/>synthesis LLM for Pass 1 answer"]
+      Strong["ModelSelector strong role<br/>available by execution policy, tier, and request need"]
+      Refine["DefaultKBRefinementExecutor<br/>refinement LLM for Pass 2"]
+    end
+
+    subgraph MemoryCalls["After response is built"]
+      direction LR
+      Summary["Memory compression and summaries<br/>summarization LLM<br/>rolling summary and recap maintenance"]
+    end
   end
 
-  subgraph DI["DI hierarchy"]
-    Core["CoreInfraContainer<br/>config, MongoDB, Redis, session stores,<br/>LLM roles, telemetry"]
-    CEC["ContextEngineContainer<br/>shared capability containers"]
-    CacheC["CachingContainer"]
-    MCPC["MCPServerAdapterContainer"]
-    LoadC["ContextLoadingContainer"]
-    FusionC["FusionContainer"]
-    ModelC["ModelRoutingContainer"]
-    QualityC["AnswerQualityContainer"]
-    PostC["PostTurnContainer"]
-    CQC["ConversationalQueryContainer"]
-    SCC["ConversationalSemanticCacheContinuationContainer"]
-    SEC["StructuredExtractionContainer"]
+  PlanRefine --> Synth
+  ToolSelect --> EvidencePlan
+  EvidencePlan --> TemplateTool
+  Recovery --> TemplateTool
+  TemplateTool --> Synth
+  Synth --> Refine
+  Strong -. "candidate model role for synthesis or routed work" .-> Synth
+  Synth -. "turn state" .-> Summary
+
+  classDef llm fill:#fff3e0,stroke:#ef6c00,color:#4a2600;
+  classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
+  classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
+  class PlanRefine,ToolSelect,EvidencePlan,Recovery,TemplateTool,Synth,Strong,Refine,Summary llm;
+```
+
+```mermaid
+flowchart TD
+  subgraph CacheRuntime["5C. Cache layers and runtime read/write positions"]
+    direction TB
+
+    Request["POST /v1/context-engine request"] --> L2Read["Layer 2 response cache read<br/>CacheInterceptor before RecipeRequestProcessor"]
+    L2Read --> Exact{"Tier 1 exact hit?"}
+    Exact -- "yes" --> ExactReturn["Return cached InternalResponseBundle<br/>no recipe processor runs<br/>cache_hit_served hooks may run"]
+    Exact -- "no" --> Semantic{"Tier 2 session semantic hit?"}
+    Semantic -- "yes" --> SemanticRecipe["Run conversational_semantic_cache_continuation recipe<br/>same endpoint, semantic-hit recipe"]
+    Semantic -- "no, disabled, bypassed, or read failed" --> QueryRecipe["Run conversational_query recipe"]
+
+    QueryRecipe --> ToolInvoker["ToolInvoker inside ToolExecutionStep"]
+    ToolInvoker --> L1Read["Layer 1 MCPToolCache read<br/>exact + semantic tool-result cache"]
+    L1Read -- "hit" --> ToolCached["Return cached tool result envelope"]
+    L1Read -- "miss" --> MCPExec["Execute MCP tool over Streamable HTTP"]
+    MCPExec --> L1Write["Layer 1 write<br/>tool-result cache update when eligible"]
+
+    QueryRecipe --> PromptOrder["Stable provider message ordering<br/>system and high-attention context first"]
+    SemanticRecipe --> PromptOrder
+    PromptOrder --> L0["Layer 0 provider prefix cache<br/>automatic provider-side reuse<br/>no explicit CE read/write API"]
+    L0 --> ProviderLLM["Provider LLM call"]
+
+    ProviderLLM --> Public["PublicResponseStep builds response"]
+    Public --> L2Write["Layer 2 response cache write<br/>schedule_response_cache_write<br/>fire-and-forget after cache miss"]
+    L2Write --> L2Store["Response cache store<br/>Tier 1 exact + Tier 2 session semantic indexes"]
+
+    ArtifactInjected["Runtime artifacts injected into tool args"] -. "skip tool-result cache for freshness" .-> L1Read
   end
-
-  Core --> CEC
-  CEC --> CacheC
-  CEC --> MCPC
-  CEC --> LoadC
-  CEC --> FusionC
-  CEC --> ModelC
-  CEC --> QualityC
-  CEC --> PostC
-  CEC --> CQC
-  CEC --> SCC
-  CEC --> SEC
-
-  Prompt --> L0 --> LLMExec
-  Public --> L2Write["schedule_response_cache_write<br/>fire-and-forget after cache miss"]
-  L2Write --> L2
-
-  subgraph Failure["Failure and degradation paths"]
-    FCache["Cache fails: CACHE_BYPASSED, proceed"]
-    FSession["Session memory fails: fallback memory"]
-    FKB["KB load fails: proceed without KB"]
-    FCross["Cross-session load fails: continue with load error"]
-    FRefiner["Plan refinement fails or low confidence: keep deterministic plan"]
-    FMCPStage["MCP adapter unexpected error: empty ToolStageResult with debug_logs"]
-    FTool["Tool timeout: ToolMessage error"]
-    FLLM["Pass 1 LLM timeout: LLMInvocationError, request fails"]
-    FEvidence["Evidence insufficient: block, degrade, or clarify by on_insufficient"]
-    FPost["PostLLM fails: logged and swallowed after response"]
-  end
-
-  CIRef["CacheInterceptor"] -.-> FCache
-  SessionRef["SessionMemoryLoadingStep"] -.-> FSession
-  KBLoadRef["KnowledgeBaseLoadingStep"] -.-> FKB
-  CrossRef["CrossSessionLoadingStep"] -.-> FCross
-  PlanRef["ContextPlanRefinementStep"] -.-> FRefiner
-  AdapterRef["MCPServerToolStageAdapter"] -.-> FMCPStage
-  ToolRef["ToolInvoker or MCP ToolExecutionRunner"] -.-> FTool
-  LLMExec -.-> FLLM
-  EvidenceRef["ArtifactBoard sufficiency check"] -.-> FEvidence
-  Post -.-> FPost
 
   classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
   classDef llm fill:#fff3e0,stroke:#ef6c00,color:#4a2600;
   classDef cache fill:#e3f2fd,stroke:#1565c0,color:#082b4c;
   classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
-  classDef di fill:#f3e5f5,stroke:#8e24aa,color:#3d0f49;
-  classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
+  classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
 
-  class Prompt,Pass1,KBDecision,GroundInput,Ground,Public det;
-  class LLMExec,KBExec,SummaryLLM,Fast,Synth,Strong,Refine,Summary,ToolModel llm;
-  class L0,L1,L2,L2Write cache;
-  class AdapterRef mcp;
-  class Post,Persist,KBUsage,Hooks asyncStep;
-  class Core,CEC,CacheC,MCPC,LoadC,FusionC,ModelC,QualityC,PostC,CQC,SCC,SEC di;
-  class KBFailOpen,FCache,FSession,FKB,FCross,FRefiner,FMCPStage,FTool,FLLM,FEvidence,FPost fail;
+  class Request,Exact,Semantic,ExactReturn,SemanticRecipe,QueryRecipe,PromptOrder,Public,ArtifactInjected det;
+  class ProviderLLM llm;
+  class L2Read,L1Read,ToolCached,L1Write,L0,L2Write,L2Store cache;
+  class L2Write asyncStep;
+  class ToolInvoker,MCPExec mcp;
+```
+
+```mermaid
+flowchart TD
+  subgraph DIHierarchy["5D. DI hierarchy and recipe ownership"]
+    direction TB
+    Core["CoreInfraContainer<br/>config, runtime overrides, MongoDB, Redis,<br/>session stores, LLM roles, telemetry"]
+    CEC["ContextEngineContainer<br/>feature composition root<br/>shared capabilities + named recipe containers"]
+    Core --> CEC
+
+    subgraph SharedCapabilities["Shared capability containers"]
+      direction LR
+      CacheC["CachingContainer<br/>response cache, tool cache,<br/>embeddings, similarity"]
+      MCPC["MCPServerAdapterContainer<br/>transport, discovery, selection,<br/>preparation, evidence planner,<br/>execution, recovery, materialization, postprocessing"]
+      LoadC["ContextLoadingContainer<br/>session memory, Business Service KB,<br/>cross-session checkpoints"]
+      FusionC["FusionContainer<br/>context needs, active focus,<br/>plan refiner, MCP context assembly,<br/>prompt builder"]
+      ModelC["ModelRoutingContainer<br/>ModelSelector by request policy,<br/>tier, timeout"]
+      QualityC["AnswerQualityContainer<br/>grounding guard and eval event writer"]
+      PostC["PostTurnContainer<br/>persistence coordinator and summarization"]
+    end
+
+    subgraph RecipeContainers["Named route recipe containers"]
+      direction LR
+      CQC["ConversationalQueryContainer<br/>full query recipe, profile, processor"]
+      SCC["ConversationalSemanticCacheContinuationContainer<br/>Tier 2 semantic hit recipe, profile, processor"]
+      SEC["StructuredExtractionContainer<br/>lean extraction recipe, profile, processor"]
+    end
+
+    CEC --> CacheC
+    CEC --> MCPC
+    CEC --> LoadC
+    CEC --> FusionC
+    CEC --> ModelC
+    CEC --> QualityC
+    CEC --> PostC
+    CEC --> CQC
+    CEC --> SCC
+    CEC --> SEC
+  end
+
+  classDef di fill:#f3e5f5,stroke:#8e24aa,color:#3d0f49;
+  classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
+  classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
+
+  class Core,CEC,CacheC,LoadC,FusionC,ModelC,QualityC,PostC,CQC,SCC,SEC di;
+  class MCPC mcp;
+```
+
+```mermaid
+flowchart TD
+  subgraph Degradation["5E. Failure and degradation outcomes"]
+    direction TB
+
+    CacheFail["Cache read/write fails"] --> CacheOutcome["CACHE_BYPASSED warning<br/>continue to conversational_query or return response without cache write"]
+    SessionFail["SessionMemoryLoadingStep fails"] --> SessionOutcome["Fallback in-memory session memory<br/>continue with load warning"]
+    KBFail["KnowledgeBaseLoadingStep fails"] --> KBOutcome["Proceed without KB entries<br/>preserve warning/load error"]
+    CrossFail["CrossSessionLoadingStep fails"] --> CrossOutcome["Continue without cross-session context<br/>preserve load error"]
+    RefinerFail["ContextPlanRefinementStep timeout, error, or low confidence"] --> RefinerOutcome["Keep deterministic context plan<br/>preserve original query and safe preload decisions"]
+    MCPStageFail["MCPServerToolStageAdapter unexpected error"] --> MCPStageOutcome["Return empty ToolStageResult<br/>attach debug_logs instead of crashing the full recipe"]
+    ToolTimeout["ToolInvoker or MCP ToolExecutionRunner timeout"] --> ToolOutcome["Return ToolMessage error<br/>tool failure visible to prompt/response trace"]
+    EvidenceScope["Required evidence has no executable scope"] --> ScopeOutcome["scope_required evidence status<br/>do not infer document from filename or query text"]
+    EvidenceInsufficient["Evidence provider returns insufficient artifacts"] --> EvidenceOutcome["on_insufficient decides block, degrade, or clarify<br/>min_items and sufficiency contract drive behavior"]
+    LLMTimeout["Pass 1 LLM timeout or invocation failure"] --> LLMOutcome["Raise LLMInvocationError<br/>request fails before public envelope"]
+    KBRefineFail["KB Pass 2 parse, validation, timeout, or error"] --> KBRefineOutcome["Return Pass 1<br/>add KB_REFINEMENT_* degraded warning"]
+    PostFail["PostLLMStep background work fails"] --> PostOutcome["Log and swallow after response<br/>user response is already built"]
+  end
+
+  classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
+  classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
+  classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
+  classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
+
+  class CacheFail,SessionFail,KBFail,CrossFail,RefinerFail,MCPStageFail,ToolTimeout,EvidenceScope,EvidenceInsufficient,LLMTimeout,KBRefineFail,PostFail fail;
+  class CacheOutcome,SessionOutcome,KBOutcome,CrossOutcome,RefinerOutcome,ScopeOutcome,EvidenceOutcome,LLMOutcome,KBRefineOutcome det;
+  class MCPStageOutcome,ToolOutcome mcp;
+  class PostOutcome asyncStep;
 ```
 
 Legend: green = deterministic, orange = LLM involved, blue = cache, purple = MCP boundary/runtime, gray = fire-and-forget async, red = failure/degradation, violet = DI wiring.
