@@ -1,8 +1,8 @@
 # Context Engine Architecture
 
-> **Version:** 2.1.0
+> **Version:** 2.2.0
 > **Last Updated:** May 19, 2026
-> **Status:** Current runtime truth for `om-insights-context-engine/` after the pipeline, adapter, cache, memory, grounding, large-file split, and CE-owned evidence-planning work.
+> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
 ## How To Use This Document
 
@@ -55,7 +55,8 @@ Business Service proxy
   -> context_engine/handler.py
   -> container.cache_interceptor()
   -> CacheInterceptor
-  -> ContextEnginePipelineOrchestrator
+  -> RecipeRequestProcessor
+  -> ConversationalQueryRecipe
 ```
 
 `context_engine/app.py` is only the stable `context_engine.app:app` import surface. Runtime app construction lives in:
@@ -88,21 +89,21 @@ Best future extraction candidates:
 | Grounding/eval sidecar | Deterministic, no hot-path IO today |
 | Session/memory service | Only if memory ownership grows beyond CE |
 
-Current query flow:
+Current conversational query flow:
 
 ```text
 CacheInterceptor
   -> exact response cache
   -> session semantic cache
-  -> ContextEnginePipelineOrchestrator
-      -> QueryPipelineRecipe
-          -> QueryPreLLMStep
-          -> QueryStructuredPassthroughStep
-          -> QueryLLMSynthesisStep
-          -> QueryKBRefinementStep
-          -> QueryAnswerGroundingStep
-          -> QueryPostLLMStep
-          -> QueryPublicResponseStep
+  -> RecipeRequestProcessor
+      -> ConversationalQueryRecipe
+          -> SemanticCacheContinuationStep
+          -> PreLLMProfileStep(conversational_query_pre_llm)
+          -> LLMSynthesisStep
+          -> KBRefinementStep
+          -> GroundedAnswerStep
+          -> PostLLMStep
+          -> PublicResponseStep
 ```
 
 Semantic-cache hit flow:
@@ -110,8 +111,9 @@ Semantic-cache hit flow:
 ```text
 CacheInterceptor
   -> session_cache_payload
-  -> ContextEnginePipelineOrchestrator
-  -> SemanticCacheContinuationRecipe
+  -> RecipeRequestProcessor
+  -> ConversationalQueryRecipe
+  -> SemanticCacheContinuationStep
       -> lightweight prompt from cached evidence
       -> LLM
       -> grounding
@@ -123,8 +125,11 @@ Structured extraction flow:
 
 ```text
 api/routers/structured_extraction.py
-  -> pipeline/recipes/structured_extraction/*
-  -> tool-only path
+  -> handler.process_structured_extraction_request()
+  -> RecipeRequestProcessor
+  -> StructuredExtractionRecipe
+      -> PreLLMProfileStep(structured_extraction_pre_llm)
+      -> StructuredResponseStep
   -> raw structured payload response
 ```
 
@@ -132,14 +137,17 @@ Structured extraction is not part of the canonical answer-synthesis path.
 
 ---
 
-## Pre-LLM Recipe
+## Recipe-Owned Pre-LLM Profiles
 
-`DefaultPreLLMPhase` is a thin adapter. Its internals are an explicit Python-composed recipe:
+Pre-LLM is not a phase adapter. Each route recipe owns a named profile that composes the universal step pool:
 
 ```text
-pipeline/recipes/pre_llm.py
+pipeline/recipes/conversational_query/pre_llm_profile.py
   -> ContextNeedsStep
-  -> SessionAndResourceLoadingStep
+  -> ParallelStepGroup("context_loading")
+      -> SessionMemoryLoadingStep
+      -> KnowledgeBaseLoadingStep
+      -> CrossSessionLoadingStep
   -> ContextPlanRefinementStep
   -> MCPContextAssemblyStep
   -> ToolExecutionStep
@@ -150,6 +158,8 @@ pipeline/recipes/pre_llm.py
   -> PromptBuildStep
 ```
 
+Structured extraction has its own `pipeline/recipes/structured_extraction/pre_llm_profile.py`. It currently preserves the same context/tool/prompt-build behavior as the historical raw-JSON path, but the profile is separate so extraction can later remove prompt assembly without touching conversational query behavior.
+
 Why Python recipes, not YAML now:
 
 - there are only a few real runtime paths
@@ -157,7 +167,7 @@ Why Python recipes, not YAML now:
 - `pipeline/registry.py` exists as a passive future seam
 - config-driven/YAML pipelines should wait until there are multiple real variants that need runtime selection
 
-Rule: add a new step only when a future pipeline might include/exclude/replace that capability. Do not turn every private helper into a step.
+Rule: add a new use case with a new route, a new recipe folder, and a new Pre-LLM profile. Add a new shared step only when a future recipe might include/exclude/replace that capability. Shared steps live under `pipeline/steps/` and must not import from recipe folders.
 
 ---
 
@@ -397,8 +407,8 @@ YAML remains the source of truth. New container-read config keys must update:
 
 Do:
 
-- keep the orchestrator as recipe selector and top-level error translator
-- add new request paths as named recipes
+- keep `RecipeRequestProcessor` as a telemetry/error wrapper for exactly one named recipe
+- add new request paths as named recipes with their own `pre_llm_profile.py`
 - add new capability steps only when a pipeline may include/exclude/replace them
 - keep external communication behind narrow adapters
 - keep runtime vertical-agnostic and metadata-driven
@@ -409,6 +419,8 @@ Do not:
 
 - split Pre-LLM, LLM, and PostLLM into network services by default
 - recreate `context_engine/service/`
+- recreate `ContextEnginePipelineOrchestrator`
+- put structured extraction branches inside conversational query
 - recreate `cache/dedup/`, `cache/session/`, or broad helper drawers
 - put Business Service HTTP calls under `memory/`
 - put provider-specific LLM wrappers under `memory/`

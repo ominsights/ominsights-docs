@@ -1,6 +1,6 @@
 # OmInsights — Live Query Pipeline Trace (Code-Validated)
 
-> **Version:** 3.1.0
+> **Version:** 3.2.0
 > **Last Updated:** May 19, 2026
 > **Method:** Current-state claims are validated against live source code. Proposed upgrades are marked **DESIGN TARGET** and are not yet implemented unless stated otherwise.
 > **Scope:** End-to-end trace from UI query submit through Context Engine, MCP Server, LLM, and back to UI
@@ -19,8 +19,9 @@
 > **Changes in v2.8.3:** Semantic-cache-hit turns now dispatch the normal post-LLM bookkeeping lane, so `persistence_outcome`, Mongo session checkpoints, KB usage tracking, and eval hooks stay truthful on cache-heavy sessions. Document chat also preserves and re-renders the richer assistant metadata contract (`toolsUsed`, `sources`, `tokenUsage`, `contextStrategy`, `cache`, `requestId`, `traceId`) instead of flattening back to a plain transcript.
 > **Changes in v2.9.0:** Step 11.5 Answer Grounding Guard implemented in observation mode. Deterministic runtime truth contract: derives GroundingMode from existing CE signals, runs synchronous grounding checks after KB refinement, writes guard result to `context_strategy.actual`, emits versioned eval events via PostTurnHookProtocol, and handles exact cache hits with stored/synthesized guard metadata. Observation mode never modifies responses. Includes golden eval suite (15 fixture cases) and EvalEventWriter as first real post-turn hook.
 > **Changes in v2.9.1:** Step 11.5 release-gate hardening is now reflected in the trace. Full `GroundingGuardResult` and serialized tool evidence flow into eval events and cache metadata; exact cache hits reuse or synthesize guard metadata before emitting `cache_hit_served`; CE fails startup when `CE_API_KEY` is missing outside local/dev/test; CE and MCP reject local deterministic LLM providers outside local/dev/test unless explicitly test-overridden. This update also records the now-implemented active-focus working-memory path.
-> **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is `ContextEnginePipelineOrchestrator` wrapped by `CacheInterceptor`; normal query execution is a Python-composed recipe, semantic-cache continuation and structured extraction are named recipes, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
+> **Changes in v3.0.0:** Current-state paths now match the post-refactor CE codebase. Runtime entry is recipe-driven, Pre-LLM is split into capability steps, and the large KB refinement, SmartContext, persistence, MCP adapter, and cache modules now live behind responsibility-named collaborators. This version also records the architecture decision that CE phases stay in-process; future extraction is by capability boundary, not by adding network hops between Pre-LLM, LLM, and Post-LLM.
 > **Changes in v3.1.0:** Step 8 now includes CE-owned evidence planning before MCP provider execution. Required evidence is planned deterministically, optional evidence is LLM-planned only when scoped and strictly validated, provider calls dedupe across required/optional consumers, sufficiency is explicit (`min_items`, `requires_citations`, `on_insufficient`), passive filenames are labels only, and missing/malformed planner output does not trigger evidence guessing.
+> **Changes in v3.2.0:** CE routes now resolve through `RecipeRequestProcessor` to exactly one named route recipe. `/v1/context-engine` uses `ConversationalQueryRecipe`; `/v1/context-engine/extract` uses `StructuredExtractionRecipe`; Pre-LLM is recipe-owned through named profiles; shared steps live in `pipeline/steps/` and do not import recipe packages.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -123,14 +124,14 @@ The browser never sends CE service credentials. Angular calls the authenticated 
 ```
 query.py: context_engine_handler(mcp_request, request)
   -> trace_id = request.state.trace_id  (set by LoggingMiddleware)
-  -> handler.py: process_request(mcp_request, trace_id)
+  -> handler.py: process_conversational_query_request(mcp_request, trace_id)
     -> setup_request_context(trace_id, business_id, session_id)
     -> container = ContainerManager.get_container()
-    -> service = container.cache_interceptor()   <-- wraps the pipeline orchestrator
+    -> service = container.cache_interceptor()   <-- wraps the conversational query processor
     -> return await service.process_request(request, trace_id)
 ```
 
-**Critical:** The handler calls `cache_interceptor()`, not the orchestrator directly. CacheInterceptor is Phase 0 and wraps the `context_engine_service` provider, which is a compatibility alias for `ContextEnginePipelineOrchestrator`.
+**Critical:** The handler calls `cache_interceptor()`, not the recipe processor directly. CacheInterceptor is Phase 0 and wraps the `context_engine_service` provider, which is a compatibility alias for the conversational query `RecipeRequestProcessor`.
 
 **Deployment safety:** CE and MCP both reject local deterministic LLM providers in non-local environments. `LLM_PROVIDER=local` (CE) and the MCP local provider path are only allowed in local/dev/test, unless `ALLOW_LOCAL_LLM_PROVIDER_FOR_TESTS=true` is explicitly set for controlled test harnesses.
 
@@ -196,7 +197,7 @@ The Context Engine uses a four-layer cache architecture. Each layer protects a d
    - Tier 1 exact match (Redis GET, <1ms). HIT → return instantly with full `ce_response.v1` shape.
    - Tier 2 session semantic (if enabled): eligibility check → embed context → similarity match → hard-entity guardrail → confidence-weighted merge. HIT → attach payload to `request.metadata["session_cache_payload"]`.
 6. If Tier 1 exact hit: CacheInterceptor reuses cached guard metadata or synthesizes `would_revalidate_cache` for pre-guard entries, dispatches a lightweight `cache_hit_served` hook, and skips the service.
-7. If Tier 2 hit: `ContextEnginePipelineOrchestrator` selects `SemanticCacheContinuationRecipe`, skips Phase 1, builds lightweight prompt, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
+7. If Tier 2 hit: `ConversationalQueryRecipe` runs `SemanticCacheContinuationStep`, skips the Pre-LLM profile, builds lightweight prompt, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
 8. If miss: full pipeline runs. After response: fire-and-forget cache write (dedup + session semantic with citation-scored tool results and full grounding guard metadata).
 
 **Data flow on Tier 2 hit:**
@@ -205,21 +206,21 @@ CacheInterceptor → inject recent messages → TieredCache.get()
   → Tier 1 miss → Tier 2: SessionSemanticCache.get()
     → HGETALL metadata → embed(query + context) → find_all_matches()
     → hard-entity guardrail per match → MGET payloads → merge + dedup + citation sort
-  → attach to request.metadata → ContextEnginePipelineOrchestrator
-    → select SemanticCacheContinuationRecipe → build lightweight prompt
+  → attach to request.metadata → RecipeRequestProcessor
+    → ConversationalQueryRecipe → SemanticCacheContinuationStep → build lightweight prompt
     → LLM phase (skip Phase 1) → Step 11.5 grounding guard
     → Step 12 post-LLM bookkeeping/eval hooks → return
 ```
 
-**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `pipeline/orchestrator.py`, `pipeline/recipes/query.py`, `pipeline/recipes/semantic_cache_continuation.py`.
+**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `pipeline/steps/semantic_cache_continuation.py`.
 
 ---
 
-### Step 5: Phase 1 Pre-LLM — Python-Composed Capability Recipe
+### Step 5: Phase 1 Pre-LLM — Recipe-Owned Capability Profile
 
 **Files:**
-- `context_engine/pipeline/phases/pre_llm/default_pre_llm_phase.py` — thin phase adapter
-- `context_engine/pipeline/recipes/pre_llm.py` — canonical Pre-LLM step order
+- `context_engine/pipeline/recipes/conversational_query/pre_llm_profile.py` — conversational query Pre-LLM profile
+- `context_engine/pipeline/recipes/structured_extraction/pre_llm_profile.py` — structured extraction Pre-LLM profile
 - `context_engine/pipeline/steps/pre_llm/context_needs.py` — context-needs step
 - `context_engine/pipeline/steps/pre_llm/context_loading.py` — session/resource loading step
 - `context_engine/pipeline/steps/pre_llm/context_plan_refinement.py` — optional plan refinement + active focus step
@@ -233,7 +234,7 @@ CacheInterceptor → inject recent messages → TieredCache.get()
 - `context_engine/adapters/business_service/knowledge_base_client.py` — Business Service KB context/usage adapter
 - `context_engine/memory/session_checkpoints/session_checkpoint_store.py` — SessionCheckpointStore
 
-**Live architecture decision:** Pre-LLM is still one protocol-compatible phase to the query recipe, but its internals now run as an ordered Python recipe:
+**Live architecture decision:** Pre-LLM is recipe-owned through named profiles. The conversational query profile currently runs:
 
 ```
 ContextNeedsStep
@@ -370,7 +371,7 @@ Sub-steps 5a, 5b, 5c run via `asyncio.gather` with per-task timeouts (2s default
 **Data read:** Redis (session memory), MongoDB (cross-session memory from session checkpoints, conditional), Business Service HTTP (KB entries, conditional).
 **Data passed forward:** `langchain_memory`, `session_context`, `ParallelLoadResult`, refined `ContextPlan` (attached to MCPContext), and optional `active_focus` working-memory state.
 
-**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/*`, `fusion/planning/context_needs_detector.py`, `fusion/planning/context_plan_refiner.py`, `fusion/planning/active_focus_resolver.py`, `pipeline/phases/pre_llm/default_pre_llm_phase.py`, `memory/context_loading/parallel_context_loader.py`, `adapters/business_service/knowledge_base_client.py`, `memory/session_checkpoints/session_checkpoint_store.py`.
+**Evidence:** `pipeline/recipes/conversational_query/pre_llm_profile.py`, `pipeline/recipes/structured_extraction/pre_llm_profile.py`, `pipeline/steps/pre_llm/*`, `fusion/planning/context_needs_detector.py`, `fusion/planning/context_plan_refiner.py`, `fusion/planning/active_focus_resolver.py`, `memory/context_loading/parallel_context_loader.py`, `adapters/business_service/knowledge_base_client.py`, `memory/session_checkpoints/session_checkpoint_store.py`.
 
 ---
 
@@ -378,7 +379,7 @@ Sub-steps 5a, 5b, 5c run via `asyncio.gather` with per-task timeouts (2s default
 
 Standalone rewrite was folded into Step 5d as ContextPlan refinement. This removes a rewrite-only LLM stage and uses the same optional fast-model call to refine downstream query interpretation, layout hints, KB candidate signal, and trace metadata.
 
-**Evidence:** `pipeline/recipes/pre_llm.py`, `pipeline/steps/pre_llm/context_plan_refinement.py`, `fusion/planning/context_plan_refiner.py`, `models/context_strategy.py`.
+**Evidence:** `pipeline/recipes/conversational_query/pre_llm_profile.py`, `pipeline/steps/pre_llm/context_plan_refinement.py`, `fusion/planning/context_plan_refiner.py`, `models/context_strategy.py`.
 
 ---
 
@@ -654,7 +655,7 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 - `context_engine/pipeline/phases/llm/default_llm_phase.py` — DefaultLLMPhase
 - `context_engine/pipeline/phases/llm/model_selector.py` — DefaultModelSelector
 - `context_engine/pipeline/phases/llm/models.py` — ModelSelectionResult
-- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — orchestration
+- `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — orchestration
 
 **Config:** `llm.model` (gpt-4.1), `llm.temperature` (0.1), `llm.timeout_seconds` (45), `llm.provider` (openai/bedrock), `llm.tier_timeouts.fast|standard|strong` (25/45/60), `llm.roles.fast`, `llm.roles.strong`.
 
@@ -689,8 +690,8 @@ AIMessage -> ToolMessage adjacency enforced (OpenAI contract). If tool results e
 - `context_engine/pipeline/phases/kb_refinement/context_blocks.py` — template/evidence context construction
 - `context_engine/pipeline/phases/kb_refinement/response_parser.py` — structured JSON parsing
 - `context_engine/pipeline/phases/kb_refinement/fact_validator.py` — source/fact preservation checks
-- `context_engine/pipeline/steps/query/kb_refinement.py` — query recipe step
-- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe invocation + combined usage propagation
+- `context_engine/pipeline/steps/kb_refinement.py` — conversational query recipe step
+- `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — recipe invocation + combined usage propagation
 - `context_engine/di/context_engine_container.py` / `di/core_infra_container.py` — dedicated `refinement_llm` role
 
 **Config:** `llm.roles.refinement.*`, `kb_refinement.timeout_seconds` (30), `kb_refinement.min_response_chars` (300), `kb_refinement.template_max_tokens` (6000), `kb_refinement.evidence_max_tokens` (2000), `kb_refinement.max_templates` (1), `kb_refinement.max_exemplars` (2), `kb_refinement.max_checklists` (1).
@@ -766,7 +767,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 **Data transformed:** Text answer -> template-aligned answer with source-grounded refinement checks.
 **Data produced:** Refined response text (or original Pass 1 text) + combined token usage metrics + KB refinement trace in `context_strategy.actual`.
 
-**Evidence:** `pipeline/phases/kb_refinement/default_kb_refinement_phase.py`, `pipeline/phases/kb_refinement/context_blocks.py`, `pipeline/phases/kb_refinement/response_parser.py`, `pipeline/phases/kb_refinement/fact_validator.py`, `pipeline/steps/query/kb_refinement.py`, `pipeline/recipes/query.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
+**Evidence:** `pipeline/phases/kb_refinement/default_kb_refinement_phase.py`, `pipeline/phases/kb_refinement/context_blocks.py`, `pipeline/phases/kb_refinement/response_parser.py`, `pipeline/phases/kb_refinement/fact_validator.py`, `pipeline/steps/kb_refinement.py`, `pipeline/recipes/conversational_query/recipe.py`, `context_engine_container.py`, `core_infra_container.py`, `context_strategy.py`.
 
 ---
 
@@ -774,7 +775,7 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 
 > ✅ **STATUS: IMPLEMENTED — OBSERVATION MODE**
 > Spec: `.kiro/specs/answer-grounding-guard/`
-> This step runs synchronously as `QueryAnswerGroundingStep` inside the normal query recipe after KB refinement (Step 11) and before response envelope construction (Step 13). It is a pipeline step, not a separate deployable phase or network service.
+> This step runs synchronously as `GroundedAnswerStep` inside the conversational query recipe after KB refinement (Step 11) and before response envelope construction (Step 13). It is a pipeline step, not a separate deployable phase or network service.
 
 **Files:**
 - `context_engine/grounding/default_guard.py` — DefaultAnswerGroundingGuard
@@ -784,9 +785,9 @@ This makes Pass 2 monotonic: it can improve structure, but it should not make th
 - `context_engine/grounding/protocols.py` — AnswerGroundingGuardProtocol
 - `context_engine/grounding/evaluation/event_writer.py` — EvalEventWriter (PostTurnHookProtocol)
 - `context_engine/grounding/evaluation/event_store.py` — MongoEvalEventStore
-- `context_engine/pipeline/steps/query/answer_grounding.py` — query recipe guard step
+- `context_engine/pipeline/steps/grounded_answer.py` — conversational query guard step
 - `context_engine/pipeline/steps/answer_grounding.py` — shared guard evaluator wrapper
-- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe selection and step order
+- `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — route processor and recipe step order
 - `cache/interceptor.py` — exact cache hit metadata check
 
 **Purpose:** Deterministic runtime truth contract. Evaluates whether the final LLM response is grounded in the evidence the CE actually retrieved. First version is **observation mode only** — annotates responses without modifying them.
@@ -905,7 +906,7 @@ grounding_guard:
 **Data produced:** Response-safe guard fields written to `context_strategy.actual`; full `GroundingGuardResult` carried internally for cache/eval; eval events emitted async via PostTurnHookProtocol.
 **Data NOT read:** MongoDB, Redis, MCP Server, Business Service — the guard uses only data already available in the service at guard time.
 
-**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `grounding/models.py`, `grounding/protocols.py`, `grounding/evaluation/event_writer.py`, `pipeline/steps/query/answer_grounding.py`, `pipeline/steps/answer_grounding.py`, `pipeline/recipes/query.py`, `cache/interceptor.py`.
+**Evidence:** `grounding/default_guard.py`, `grounding/mode_deriver.py`, `grounding/evidence_extractor.py`, `grounding/constraints.py`, `grounding/models.py`, `grounding/protocols.py`, `grounding/evaluation/event_writer.py`, `pipeline/steps/grounded_answer.py`, `pipeline/steps/answer_grounding.py`, `pipeline/recipes/conversational_query/recipe.py`, `cache/interceptor.py`.
 
 ---
 
@@ -979,9 +980,9 @@ grounding_guard:
 ### Step 13: Response Construction and Return
 
 **Files:**
-- `context_engine/pipeline/steps/query/public_response.py` — public response construction step
+- `context_engine/pipeline/steps/public_response.py` — public response construction step
 - `context_engine/pipeline/response_builder.py` — response/source/context-strategy helpers
-- `context_engine/pipeline/orchestrator.py + context_engine/pipeline/recipes/query.py` — recipe selection and response bundle return
+- `context_engine/pipeline/processor.py + context_engine/pipeline/recipes/conversational_query/recipe.py` — route processor and response bundle return
 - `context_engine/models/mcp_response.py` — typed Step 13 models (`CEResponseData`, `InternalResponseBundle`, `CacheMetadata`, `TokenUsageSummary`, `SourceRef`)
 - `context_engine/models/context_strategy.py` — `ContextStrategyTrace`
 - `context_engine/cache/interceptor.py` — exact-hit parity + nested cache metadata injection
@@ -1123,7 +1124,7 @@ For cache hit paths, a minimal trace is built with `cache_hit: true`, `cache_tie
 
 **Proxy note:** When CE returns a non-200 JSON error body, Business Service now forwards that body and `X-Trace-ID` instead of collapsing everything into a generic `CE_ERROR`. This preserves `trace_id` and `error_context.stage/component` at the browser boundary.
 
-**Evidence:** `pipeline/steps/query/public_response.py`, `pipeline/response_builder.py`, `pipeline/orchestrator.py`, `pipeline/recipes/query.py`, `mcp_response.py`, `context_strategy.py`, `cache/interceptor.py`, CE `query.py`, BS `query_routes.py`.
+**Evidence:** `pipeline/steps/public_response.py`, `pipeline/response_builder.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `mcp_response.py`, `context_strategy.py`, `cache/interceptor.py`, CE `query.py`, BS `query_routes.py`.
 
 ---
 
@@ -1310,7 +1311,7 @@ Every config key that affects the live query pipeline, where it's read, and what
 | `kb_refinement.max_checklists` | `1` | `KBRefinementPhase` | Max checklists selected for Pass 2 |
 | `grounding_guard.enabled` | `true` | `ContextEngineContainer` | Wires or skips Step 11.5 guard and eval writer |
 | `grounding_guard.mode` | `"observation"` | `DefaultAnswerGroundingGuard` | Observation records guard metadata without modifying responses; enforcement is future-gated |
-| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `QueryAnswerGroundingStep` | Guard errors produce warnings and never crash the request |
+| `grounding_guard.fail_open` | `true` | `DefaultAnswerGroundingGuard`, `GroundedAnswerStep` | Guard errors produce warnings and never crash the request |
 | `grounding_guard.max_evidence_chars` | `20000` | `GroundingEvidenceExtractor` | Evidence text cap for deterministic guard checks |
 | `grounding_guard.max_response_chars_for_checks` | `12000` | `DefaultAnswerGroundingGuard` | Response text cap for deterministic guard checks |
 | `mcp.servers.default.url` | `"http://127.0.0.1:8001/mcp"` | `MultiServerTransport` | MCP Server endpoint (Streamable HTTP) |
