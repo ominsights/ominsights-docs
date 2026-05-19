@@ -26,6 +26,7 @@
 > **Changes in v3.4.0:** Recipe-level parent aliases are removed. Conversational query cache interception wraps `conversational_query.processor` directly, and structured extraction calls `structured_extraction.processor` directly.
 > **Changes in v3.5.0:** `RunPreLLMProfileStep` now validates each route recipe's declared Pre-LLM output contract before downstream steps run. Conversational query requires full prompt-ready output; structured extraction requires only tool-ready output and intentionally permits empty `final_messages`.
 > **Changes in v3.6.0:** Every response `context_strategy` now includes top-level `recipe_name`, including conversational query, semantic-cache continuation, exact-cache hit, and structured extraction paths. Runtime execution units live under `pipeline/executors/`; any "Phase" labels in this trace are stage labels, not package names.
+> **Changes in v3.7.0:** Semantic response-cache hits now run the dedicated `conversational_semantic_cache_continuation` recipe selected by `CacheInterceptor`; client-supplied `session_cache_payload` is ignored.
 > **Design Note:** This document also records the target-state upgrades needed to make CE and MCP robust on referential follow-up queries such as "this case", "that document", and "the order of events here". Those items are marked **DESIGN TARGET** and do not describe live behavior yet.
 
 ---
@@ -199,9 +200,9 @@ The Context Engine uses a four-layer cache architecture. Each layer protects a d
 4. Inject recent user messages from Redis session memory (~1ms) for Tier 2 context-awareness.
 5. `tiered_cache.get(request, scope)`:
    - Tier 1 exact match (Redis GET, <1ms). HIT → return instantly with full `ce_response.v1` shape.
-   - Tier 2 session semantic (if enabled): eligibility check → embed context → similarity match → hard-entity guardrail → confidence-weighted merge. HIT → attach payload to `request.metadata["session_cache_payload"]`.
+   - Tier 2 session semantic (if enabled): eligibility check → embed context → similarity match → hard-entity guardrail → confidence-weighted merge. HIT → validate and attach payload to `request.metadata["session_cache_payload"]`.
 6. If Tier 1 exact hit: CacheInterceptor reuses cached guard metadata or synthesizes `would_revalidate_cache` for pre-guard entries, dispatches a lightweight `cache_hit_served` hook, and skips the service.
-7. If Tier 2 hit: `ConversationalQueryRecipe` runs `SemanticCacheContinuationStep`, skips the Pre-LLM profile, builds lightweight prompt, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
+7. If Tier 2 hit: CacheInterceptor selects `conversational_semantic_cache_continuation`. The recipe builds lightweight Pre-LLM context from cached evidence, runs the LLM with policy context, runs Step 11.5 on the new response using cached tool evidence, and dispatches normal Step 12 bookkeeping.
 8. If miss: full pipeline runs. After response: fire-and-forget cache write (dedup + session semantic with citation-scored tool results and full grounding guard metadata).
 
 **Data flow on Tier 2 hit:**
@@ -211,12 +212,13 @@ CacheInterceptor → inject recent messages → TieredCache.get()
     → HGETALL metadata → embed(query + context) → find_all_matches()
     → hard-entity guardrail per match → MGET payloads → merge + dedup + citation sort
   → attach to request.metadata → RecipeRequestProcessor
-    → ConversationalQueryRecipe → SemanticCacheContinuationStep → build lightweight prompt
-    → LLM phase (skip Phase 1) → Step 11.5 grounding guard
+    → ConversationalSemanticCacheContinuationRecipe
+    → SemanticCacheContextStep → build lightweight prompt
+    → LLM phase (skip full conversational Pre-LLM) → Step 11.5 grounding guard
     → Step 12 post-LLM bookkeeping/eval hooks → return
 ```
 
-**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `di/recipes/conversational_query.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `pipeline/steps/semantic_cache_continuation.py`.
+**Evidence:** `cache/interceptor.py`, `cache/response/tiered_cache.py`, `cache/response/session_semantic_cache.py`, `cache/response/eligibility.py`, `cache/core/request_execution_signature.py`, `di/recipes/conversational_query.py`, `di/recipes/conversational_semantic_cache_continuation.py`, `pipeline/processor.py`, `pipeline/recipes/conversational_query/recipe.py`, `pipeline/recipes/conversational_semantic_cache_continuation/recipe.py`, `pipeline/steps/pre_llm/semantic_cache_context.py`.
 
 ---
 

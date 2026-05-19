@@ -97,9 +97,8 @@ Current conversational query flow:
 CacheInterceptor
   -> exact response cache
   -> session semantic cache
-  -> RecipeRequestProcessor
+  -> miss: RecipeRequestProcessor
       -> ConversationalQueryRecipe
-          -> SemanticCacheContinuationStep
           -> RunPreLLMProfileStep(conversational_query_pre_llm)
               -> validates conversational output contract
           -> LLMSynthesisStep
@@ -113,11 +112,12 @@ Semantic-cache hit flow:
 
 ```text
 CacheInterceptor
-  -> session_cache_payload
+  -> validates and attaches session_cache_payload
   -> RecipeRequestProcessor
-  -> ConversationalQueryRecipe
-  -> SemanticCacheContinuationStep
-      -> lightweight prompt from cached evidence
+  -> ConversationalSemanticCacheContinuationRecipe
+      -> RunPreLLMProfileStep(conversational_semantic_cache_pre_llm)
+          -> SemanticCacheContextStep
+          -> validates cache-hit output contract
       -> LLM
       -> grounding
       -> PostLLM hooks/bookkeeping
@@ -280,7 +280,8 @@ Rules:
 - Redis down means miss/no-write, not process-local fallback
 - response-cache keys use `RequestExecutionSignature`
 - exact cache hits must emit stored or synthesized grounding metadata
-- session semantic hits still run LLM, grounding, and PostLLM hooks/bookkeeping
+- session semantic hits run the dedicated `conversational_semantic_cache_continuation` recipe
+- semantic-cache payloads are accepted only when attached by `CacheInterceptor`, not by client metadata
 
 Tool cache is split into:
 
