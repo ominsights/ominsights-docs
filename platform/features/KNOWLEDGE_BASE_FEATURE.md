@@ -216,15 +216,15 @@ Context Engine
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| Loader | `memory/kb_context_loader.py` | HTTP client to /resolve |
-| Mapper | `fusion/kb_resolution_mapper.py` | Raw dicts → ResolvedKBContext |
-| Assembler | `fusion/mcp_context_assembler.py` | Attaches kb_context to MCPContext |
-| Message Builder | `fusion/message_builder.py` | Ambient-only KB in Pass 1 prompt |
-| Composer | `fusion/prompt_composer.py` | Layer 4.5 rendering |
-| Budget | `fusion/smart_context_manager.py` | KB token budget (40% cap) |
-| **Refinement** | `phases/kb_refinement/default_kb_refinement_phase.py` | **Pass 2 reformatting** |
-| **Style Extractor** | `phases/kb_refinement/style_extractor.py` | **L2: extract style from exemplars** |
-| Tracking | `phases/post_llm/default_post_llm_phase.py` | Usage tracking |
+| Loader | `adapters/business_service/knowledge_base_client.py` plus `pipeline/steps/pre_llm/knowledge_base_loading.py` | HTTP client to /resolve, composed only by recipes that need KB |
+| Mapper | `fusion/assembly/kb_resolution_mapper.py` | Raw dicts -> ResolvedKBContext |
+| Assembler | `fusion/assembly/mcp_context_assembler.py` | Attaches kb_context to MCPContext |
+| Message Builder | `fusion/prompt/message_builder.py` | Ambient-only KB in Pass 1 prompt |
+| Composer | `fusion/prompt/prompt_composer.py` | Layer 4.5 rendering |
+| Budget | `fusion/optimization/smart_context_manager.py` | KB token budget (40% cap) |
+| **Refinement** | `pipeline/executors/kb_refinement/default_kb_refinement_executor.py` | **Pass 2 reformatting** |
+| **Style Extractor** | `pipeline/executors/kb_refinement/style_extractor.py` | **L2: extract style from exemplars** |
+| Tracking | `pipeline/executors/post_llm/kb_usage.py` through PostLLM executor | Usage tracking |
 
 ### Frontend (Port 4200)
 
@@ -300,7 +300,7 @@ All failure modes emit execution warnings in the response so the caller knows wh
 
 ## 11 · Level 2: Style Extraction (Architecture Ready)
 
-**File:** `phases/kb_refinement/style_extractor.py`
+**File:** `pipeline/executors/kb_refinement/style_extractor.py`
 
 Instead of manually writing style guides, users will upload a document they're proud of. The system analyzes it and extracts reusable style rules:
 

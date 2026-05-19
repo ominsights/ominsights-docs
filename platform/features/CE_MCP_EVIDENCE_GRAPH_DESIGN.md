@@ -28,9 +28,9 @@ Use it to review the design direction first. The durable operating rules are the
 
 ## 1. Decision Summary
 
-OmInsights should make evidence planning a first-class Context Engine step.
+OmInsights made evidence planning a first-class Context Engine decision inside the CE -> MCP tool stage.
 
-The current runtime has useful building blocks: MCP tool metadata, `provides`, `requires`, `input_contract.accepted_context`, `document_search`, artifact materialization, trusted scope checks, and MCP execution envelopes. The missing piece is an explicit evidence decision layer.
+The current runtime combines MCP tool metadata, `provides`, `requires`, `input_contract.accepted_context`, `document_search`, artifact materialization, trusted scope checks, and MCP execution envelopes with an explicit CE evidence decision layer.
 
 The target architecture:
 
@@ -497,7 +497,7 @@ Pre-LLM profile:
   2. context_loading
   3. context_plan_refinement
   4. mcp_context_assembly
-  5. evidence_planning            <-- new
+  5. evidence_planning
   6. tool_execution               <-- executes evidence graph + consumer tools
   7. prompt_build
 ```
@@ -511,7 +511,7 @@ Why here:
 | Before tool execution | Evidence provider calls should be planned before consumer tools run. |
 | Before prompt build | Prompt builder should receive normalized evidence, not resolver side effects. |
 
-The first implementation may keep `tool_execution` as the adapter entrypoint and add an internal `EvidencePlanningStep` that annotates `MCPContext` with an `EvidenceGraph`. Later, `MCPServerToolStageAdapter` can use the graph directly instead of relying on implicit auto-materialization.
+The implemented shape keeps `ToolExecutionStep` as the recipe step and performs evidence planning inside `MCPServerToolStageAdapter` after discovery/selection/preparation and before provider execution. Evidence provider insertion now comes from the CE `EvidencePlan`; compatibility auto-materialization remains only for non-evidence artifact paths.
 
 ## 14. MCP Execution Model
 

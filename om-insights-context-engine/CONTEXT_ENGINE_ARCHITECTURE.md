@@ -1,6 +1,6 @@
 # Context Engine Architecture
 
-> **Version:** 2.6.0
+> **Version:** 2.7.0
 > **Last Updated:** May 19, 2026
 > **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles with runtime output contracts, recipe-name observability, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
@@ -141,6 +141,8 @@ Structured extraction is not part of the canonical answer-synthesis path.
 
 Every route recipe stamps response metadata with top-level `context_strategy.recipe_name`. This field is present on normal conversational responses, semantic-cache continuations, exact-cache hits, and structured extraction responses so production metrics can be filtered by use case without inferring from route or tool state.
 
+Exact response-cache hits are the only path that bypasses `RecipeRequestProcessor`. They still stamp `recipe_name` from the wrapped conversational query processor. Session-semantic hits are not a shortcut inside the query recipe; they run the dedicated semantic-cache continuation recipe.
+
 ---
 
 ## Recipe-Owned Pre-LLM Profiles
@@ -181,6 +183,7 @@ It intentionally skips session memory loading, KB loading, cross-session loading
 | Recipe | Required profile output |
 |---|---|
 | `conversational_query` | `mcp_context`, `tool_result`, `langchain_memory`, `pre_llm_result.mcp_context`, `pre_llm_result.langchain_memory`, and non-empty `pre_llm_result.final_messages` |
+| `conversational_semantic_cache_continuation` | validated interceptor-owned cache payload, `mcp_context`, `final_messages`, `pre_llm_result.mcp_context`, non-empty `pre_llm_result.final_messages` |
 | `structured_extraction` | `mcp_context`, `tool_result`, and `pre_llm_result.mcp_context`; `final_messages` may stay empty and `langchain_memory` may be absent |
 
 Rule: a broken profile must fail at the Pre-LLM boundary with a clear output-contract error. It must not drift into `LLMSynthesisStep`, `StructuredResponseStep`, or `PostLLMStep` and fail through a confusing missing attribute later.
@@ -379,7 +382,7 @@ Pass 2:
 
 KB refinement is split into:
 
-- `default_kb_refinement_phase.py`
+- `pipeline/executors/kb_refinement/default_kb_refinement_executor.py`
 - `constants.py`
 - `context_blocks.py`
 - `response_parser.py`
@@ -427,6 +430,7 @@ CoreInfraContainer
        -> AnswerQualityContainer
        -> PostTurnContainer
        -> ConversationalQueryContainer
+       -> ConversationalSemanticCacheContinuationContainer
        -> StructuredExtractionContainer
 ```
 
@@ -435,9 +439,10 @@ Route recipe containers declare only the capabilities their use case needs:
 | Container | Owns | Deliberately Does Not Own |
 |---|---|---|
 | `ConversationalQueryContainer` | conversational Pre-LLM runner, LLM executor, KB refinement executor, grounding executor, PostLLM executor, recipe, processor | route handler, cache interceptor, shared infra singletons |
+| `ConversationalSemanticCacheContinuationContainer` | cache-hit Pre-LLM runner, LLM executor, grounding executor, PostLLM executor, recipe, processor | full conversational context loading, MCP tool execution, query route handler |
 | `StructuredExtractionContainer` | lean tool-only Pre-LLM runner, structured extraction recipe, processor | session memory, KB loading, prompt build, LLM synthesis, KB refinement, grounding, PostLLM |
 
-Recipe-level parent aliases are intentionally not exposed. Runtime consumers use `container.conversational_query.processor()`, `container.structured_extraction.processor()`, or the specific recipe container provider directly. The parent `cache_interceptor` remains the conversational query route entry because exact cache hits can bypass the full recipe.
+Recipe-level parent aliases are intentionally not exposed. Runtime consumers use `container.conversational_query.processor()`, `container.conversational_semantic_cache_continuation.processor()`, `container.structured_extraction.processor()`, or the specific recipe container provider directly. The parent `cache_interceptor` remains the conversational query route entry because exact cache hits can bypass the full recipe and session-semantic hits select the semantic-cache recipe.
 
 Typed settings are validated views over YAML:
 
@@ -460,6 +465,7 @@ Do:
 - keep `RecipeRequestProcessor` as a telemetry/error wrapper for exactly one named recipe
 - add new request paths as named recipes with their own `pre_llm_profile.py` and `di/recipes/{use_case}.py`
 - add new capability steps only when a pipeline may include/exclude/replace them
+- keep current cache-hit selection inside `CacheInterceptor`; extract `CacheHitRecipeSelector` only when exact/semantic/miss is no longer the whole decision table
 - keep external communication behind narrow adapters
 - keep runtime vertical-agnostic and metadata-driven
 - preserve `context_strategy` as the flight recorder
@@ -476,3 +482,16 @@ Do not:
 - put provider-specific LLM wrappers under `memory/`
 - hardcode vertical/domain behavior in CE core Python
 - infer document retrieval scope from tool choice alone
+
+## What To Add Where
+
+| Need | Location |
+|---|---|
+| New CE endpoint/use case | `context_engine/api/routers/*`, `context_engine/handler.py`, `context_engine/pipeline/recipes/{use_case}/`, `context_engine/di/recipes/{use_case}.py` |
+| New Pre-LLM capability | `context_engine/pipeline/steps/pre_llm/*`, then compose in the recipe's `pre_llm_profile.py` |
+| New reusable pipeline step | `context_engine/pipeline/steps/*` |
+| New LLM/KB/grounding/PostLLM implementation | `context_engine/pipeline/executors/{capability}/` behind the owning protocol |
+| New CE -> MCP behavior | `context_engine/adapters/mcp_server/{discovery,selection,preparation,execution,recovery,materialization,postprocessing}` |
+| New CE -> BS read | `context_engine/adapters/business_service/` as a narrow capability client |
+| New evidence provider decision | CE `evidence/` plus MCP metadata/materialization support, not MCP resolver guessing |
+| New MCP tool | `om-insights-mcp-servers/scripts/tool_catalog/tools/*.json`; template tools first for vertical prompt work |
