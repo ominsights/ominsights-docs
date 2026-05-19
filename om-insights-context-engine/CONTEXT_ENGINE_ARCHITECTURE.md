@@ -1,8 +1,8 @@
 # Context Engine Architecture
 
-> **Version:** 2.4.0
+> **Version:** 2.5.0
 > **Last Updated:** May 19, 2026
-> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
+> **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles with runtime output contracts, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
 ## How To Use This Document
 
@@ -99,6 +99,7 @@ CacheInterceptor
       -> ConversationalQueryRecipe
           -> SemanticCacheContinuationStep
           -> RunPreLLMProfileStep(conversational_query_pre_llm)
+              -> validates conversational output contract
           -> LLMSynthesisStep
           -> KBRefinementStep
           -> AnswerGroundingStep
@@ -129,6 +130,7 @@ api/routers/structured_extraction.py
   -> RecipeRequestProcessor
   -> StructuredExtractionRecipe
       -> RunPreLLMProfileStep(structured_extraction_pre_llm)
+          -> validates tool-only output contract
       -> StructuredResponseStep
   -> raw structured payload response
 ```
@@ -169,6 +171,15 @@ pipeline/recipes/structured_extraction/pre_llm_profile.py
 ```
 
 It intentionally skips session memory loading, KB loading, cross-session loading, context-plan refinement, and prompt building. Raw JSON extraction is tool-backed and does not pay conversational-query synthesis latency.
+
+`RunPreLLMProfileStep` is the runtime boundary between a recipe-owned profile and downstream steps. Each recipe declares a `PreLLMProfileOutputContract` for the fields it actually needs:
+
+| Recipe | Required profile output |
+|---|---|
+| `conversational_query` | `mcp_context`, `tool_result`, `langchain_memory`, `pre_llm_result.mcp_context`, `pre_llm_result.langchain_memory`, and non-empty `pre_llm_result.final_messages` |
+| `structured_extraction` | `mcp_context`, `tool_result`, and `pre_llm_result.mcp_context`; `final_messages` may stay empty and `langchain_memory` may be absent |
+
+Rule: a broken profile must fail at the Pre-LLM boundary with a clear output-contract error. It must not drift into `LLMSynthesisStep`, `StructuredResponseStep`, or `PostLLMStep` and fail through a confusing missing attribute later.
 
 Why Python recipes, not YAML now:
 
