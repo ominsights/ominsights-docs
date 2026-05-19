@@ -1,6 +1,6 @@
 # Context Engine Architecture
 
-> **Version:** 2.3.0
+> **Version:** 2.4.0
 > **Last Updated:** May 19, 2026
 > **Status:** Current runtime truth for `om-insights-context-engine/` after named route recipes, recipe-owned Pre-LLM profiles, recipe-owned DI containers, CE-owned evidence planning, and the pipeline/adapter/cache/memory/grounding splits.
 
@@ -421,7 +421,7 @@ Route recipe containers declare only the capabilities their use case needs:
 | `ConversationalQueryContainer` | conversational Pre-LLM runner, LLM executor, KB refinement executor, grounding executor, PostLLM executor, recipe, processor | route handler, cache interceptor, shared infra singletons |
 | `StructuredExtractionContainer` | lean tool-only Pre-LLM runner, structured extraction recipe, processor | session memory, KB loading, prompt build, LLM synthesis, KB refinement, grounding, PostLLM |
 
-Parent aliases such as `context_engine_service`, `structured_extraction_processor`, `llm_executor`, and `post_llm_executor` remain for existing handlers, tests, and bootstrap code.
+Recipe-level parent aliases are intentionally not exposed. Runtime consumers use `container.conversational_query.processor()`, `container.structured_extraction.processor()`, or the specific recipe container provider directly. The parent `cache_interceptor` remains the conversational query route entry because exact cache hits can bypass the full recipe.
 
 Typed settings are validated views over YAML:
 
