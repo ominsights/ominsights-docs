@@ -400,7 +400,9 @@ This table is a historical readiness snapshot, not a current production health c
 | `services/document_processing_trigger.py` | BS | Local: direct call to FP |
 | `config/settings.py` | BS | `file_storage_type`, `local_upload_dir` |
 | `file_processor/processing/pipeline.py` | FP | 7-step processing pipeline |
-| `file_processor/di/worker_container.py` | FP | DI: adapter selection by env |
+| `file_processor/lambdas/worker/container.py` | FP | Worker composition root |
+| `file_processor/factories/` | FP | Parser/embedder/storage/vector-store selection |
+| `file_processor/bootstrap/` | FP | Config overrides and startup guardrails |
 | `file_processor/storage/local_storage_adapter.py` | FP | Local disk adapter |
 | `file_processor/storage/mongodb_store.py` | FP | MongoDB chunk writer |
 | `file_processor/processing/openai_embedder.py` | FP | Local embeddings |
