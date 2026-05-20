@@ -15,27 +15,34 @@ flowchart TD
   BS --> SummaryRoute["GET /v1/context-engine/session/{session_id}/summary<br/>session checkpoint summary"]
   Ops["Ops or service caller"] --> CacheDelete["DELETE /v1/context-engine/cache/{business_id}"]
   Ops --> CacheStats["GET /v1/context-engine/cache/stats"]
-  Browser["Browser preflight"] --> Options["OPTIONS /v1/context-engine"]
+  Browser["Browser preflight"] --> Options["OPTIONS /v1/context-engine<br/>admission exempt"]
 
-  QR --> QH["process_conversational_query_request"]
+  QR --> AdmissionQ["Admission middleware<br/>bounded concurrent CE request gate"]
+  ER --> AdmissionE["Admission middleware<br/>same protected path gate"]
+  AdmissionQ --> QueryIdentity["Route identity guard<br/>requires concrete business_id + user_id"]
+  AdmissionE --> ExtractIdentity["Route identity guard<br/>requires concrete business_id + user_id"]
+
+  QueryIdentity --> QH["process_conversational_query_request"]
   QH --> CI["CacheInterceptor<br/>Layer 2 response cache selector"]
 
-  CI --> CacheGate{"Cache enabled and not skipped?"}
-  CacheGate -- "no: disabled or execution_policy.skip_cache" --> CacheBypass["CACHE_BYPASSED or passthrough<br/>continue to conversational_query"]
+  CI --> CacheGate{"Cache enabled, not skipped,<br/>and concrete session_id present?"}
+  CacheGate -- "no: disabled, execution_policy.skip_cache,<br/>or missing session_id" --> CacheBypass["CACHE_BYPASSED or passthrough<br/>continue to conversational_query"]
   CacheGate -- "yes" --> Exact{"Tier 1 exact hit?"}
   Exact -- "yes" --> ExactReturn["Return cached InternalResponseBundle<br/>no RecipeRequestProcessor runs"]
   ExactReturn --> ExactHooks["cache_hit_served hooks<br/>background eval or analytics"]
 
-  Exact -- "no" --> Semantic{"Tier 2 session semantic hit?<br/>only when enabled, eligible, and payload valid"}
+  Exact -- "no" --> Semantic{"Tier 2 session semantic hit?<br/>enabled + request opt-in + eligible + payload valid"}
   Semantic -- "yes" --> SCP["RecipeRequestProcessor<br/>recipe=conversational_semantic_cache_continuation"]
   Semantic -- "no, disabled, miss, or invalid payload" --> CQP["RecipeRequestProcessor<br/>recipe=conversational_query"]
 
-  ER --> BuildExtract["build_structured_extraction_request<br/>forwards filters and allowed_tools"]
+  ExtractIdentity --> BuildExtract["build_structured_extraction_request<br/>forwards filters and allowed_tools"]
   BuildExtract --> EH["process_structured_extraction_request"]
   EH --> SEP["RecipeRequestProcessor<br/>recipe=structured_extraction"]
 
   StyleRoute --> StyleExtractor["StyleExtractor<br/>LLM-based KB style suggestions<br/>failure returns entries=[]"]
-  SummaryRoute --> CheckpointRead["Read CE session_memory_checkpoints<br/>failure returns empty summary"]
+  SummaryRoute --> AdmissionS["Admission middleware<br/>protected support read"]
+  AdmissionS --> SummaryIdentity["Summary identity guard<br/>requires concrete business_id + user_id"]
+  SummaryIdentity --> CheckpointRead["Read CE session_memory_checkpoints<br/>scoped by business_id + user_id + session_id<br/>failure returns empty summary"]
   CacheDelete --> CacheInvalidated["CacheInterceptor.invalidate_business"]
   CacheStats --> CacheStatsOut["CacheInterceptor.get_cache_stats"]
   Options --> Preflight["CORS preflight response<br/>no recipe"]
@@ -70,6 +77,12 @@ flowchart TD
 
   CI -. "cache read failure" .-> CacheBypass
   CacheBypass --> CQP
+  AdmissionQ -. "over limit" .-> AdmissionReject["CE_ADMISSION_LIMIT_REACHED<br/>HTTP 503 + Retry-After"]
+  AdmissionE -. "over limit" .-> AdmissionReject
+  AdmissionS -. "over limit" .-> AdmissionReject
+  QueryIdentity -. "missing identity" .-> IdentityReject["CE_IDENTITY_REQUIRED<br/>HTTP 400"]
+  ExtractIdentity -. "missing identity" .-> IdentityReject
+  SummaryIdentity -. "missing identity" .-> IdentityReject
 
   classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
   classDef llm fill:#fff3e0,stroke:#ef6c00,color:#4a2600;
@@ -78,11 +91,11 @@ flowchart TD
   classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
   classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
 
-  class UX,BS,QR,ER,QH,BuildExtract,EH,CQP,SCP,SEP,CQR,SCR,SER,CQPre,SCPre,SEPre,CQG,SCG,CQPub,SCPub,SEResp,Response,SummaryRoute,CheckpointRead,CacheDelete,CacheStats,CacheInvalidated,CacheStatsOut,Options,Preflight,SupportResponse,Ops,Browser det;
+  class UX,BS,QR,ER,AdmissionQ,AdmissionE,AdmissionS,QueryIdentity,ExtractIdentity,SummaryIdentity,QH,BuildExtract,EH,CQP,SCP,SEP,CQR,SCR,SER,CQPre,SCPre,SEPre,CQG,SCG,CQPub,SCPub,SEResp,Response,SummaryRoute,CheckpointRead,CacheDelete,CacheStats,CacheInvalidated,CacheStatsOut,Options,Preflight,SupportResponse,Ops,Browser det;
   class CI,CacheGate,Exact,ExactReturn,Semantic cache;
   class CQLLM,CQKB,SCLLM,StyleRoute,StyleExtractor llm;
   class CQPost,SCPost,ExactHooks asyncStep;
-  class CacheBypass fail;
+  class CacheBypass,AdmissionReject,IdentityReject fail;
 ```
 
 ## 2. Universal Step Pool And Recipe-Owned Pre-LLM Profiles
@@ -281,7 +294,7 @@ flowchart TD
 
   Select --> ToolLLM["fast LLM bind_tools<br/>tool metadata is source of truth"]
   Plan --> Required["Required evidence skeleton<br/>deterministic from requires/provides/input_contract"]
-  Plan --> Optional["Optional evidence path<br/>fast LLM strict JSON then validation"]
+  Plan --> Optional["Optional evidence path<br/>only when optional_llm_enabled=true<br/>fast LLM strict JSON then validation"]
   Recover --> AltLLM["fast LLM alternative query generation<br/>JSON array of three alternatives"]
 
   Required --> Consumer["Consumer tool requires evidence_chunks"]
@@ -416,7 +429,7 @@ flowchart LR
       direction LR
       PlanRefine["ContextPlanRefinementStep<br/>fast LLM, optional<br/>rewrite/focus refinement"]
       ToolSelect["MCPServerToolStageAdapter selection<br/>fast LLM<br/>selected tool contracts"]
-      EvidencePlan["Evidence planning optional path<br/>deterministic skeleton first<br/>fast LLM only for ambiguous optional evidence"]
+      EvidencePlan["Evidence planning optional path<br/>deterministic skeleton first<br/>fast LLM only when optional_llm_enabled=true<br/>and ambiguous optional evidence exists"]
       Recovery["Retrieval recovery<br/>fast LLM alternative query generation<br/>only after empty tool results"]
     end
 
@@ -458,15 +471,18 @@ flowchart TD
   subgraph CacheRuntime["5C. Cache layers and runtime read/write positions"]
     direction TB
 
-    Request["POST /v1/context-engine request"] --> L2Read["Layer 2 response cache read<br/>CacheInterceptor before RecipeRequestProcessor"]
+    Request["POST /v1/context-engine request<br/>concrete business_id + user_id required"] --> L2Gate{"Response cache eligible?<br/>enabled, not skip_cache,<br/>and concrete session_id present"}
+    L2Gate -- "no" --> CacheBypass2["Bypass response cache<br/>run conversational_query stateless or uncached"]
+    L2Gate -- "yes" --> L2Read["Layer 2 response cache read<br/>CacheInterceptor before RecipeRequestProcessor"]
     L2Read --> Exact{"Tier 1 exact hit?"}
     Exact -- "yes" --> ExactReturn["Return cached InternalResponseBundle<br/>no recipe processor runs<br/>cache_hit_served hooks may run"]
-    Exact -- "no" --> Semantic{"Tier 2 session semantic hit?"}
+    Exact -- "no" --> Semantic{"Tier 2 session semantic hit?<br/>requires config enabled + request policy opt-in"}
     Semantic -- "yes" --> SemanticRecipe["Run conversational_semantic_cache_continuation recipe<br/>same endpoint, semantic-hit recipe"]
     Semantic -- "no, disabled, bypassed, or read failed" --> QueryRecipe["Run conversational_query recipe"]
+    CacheBypass2 --> QueryRecipe
 
     QueryRecipe --> ToolInvoker["ToolInvoker inside ToolExecutionStep"]
-    ToolInvoker --> L1Read["Layer 1 MCPToolCache read<br/>exact + semantic tool-result cache"]
+    ToolInvoker --> L1Read["Layer 1 MCPToolCache read<br/>requires concrete business_id + user_id<br/>exact + semantic tool-result cache"]
     L1Read -- "hit" --> ToolCached["Return cached tool result envelope"]
     L1Read -- "miss" --> MCPExec["Execute MCP tool over Streamable HTTP"]
     MCPExec --> L1Write["Layer 1 write<br/>tool-result cache update when eligible"]
@@ -478,7 +494,7 @@ flowchart TD
 
     ProviderLLM --> Public["PublicResponseStep builds response"]
     Public --> L2Write["Layer 2 response cache write<br/>schedule_response_cache_write<br/>fire-and-forget after cache miss"]
-    L2Write --> L2Store["Response cache store<br/>Tier 1 exact + Tier 2 session semantic indexes"]
+    L2Write --> L2Store["Response cache store<br/>Tier 1 exact index<br/>Tier 2 session semantic index only with request opt-in"]
 
     ArtifactInjected["Runtime artifacts injected into tool args"] -. "skip tool-result cache for freshness" .-> L1Read
   end
@@ -488,11 +504,13 @@ flowchart TD
   classDef cache fill:#e3f2fd,stroke:#1565c0,color:#082b4c;
   classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
   classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
+  classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
 
-  class Request,Exact,Semantic,ExactReturn,SemanticRecipe,QueryRecipe,PromptOrder,Public,ArtifactInjected det;
+  class Request,L2Gate,Exact,Semantic,ExactReturn,SemanticRecipe,QueryRecipe,PromptOrder,Public,ArtifactInjected det;
   class ProviderLLM llm;
   class L2Read,L1Read,ToolCached,L1Write,L0,L2Write,L2Store cache;
   class L2Write asyncStep;
+  class CacheBypass2 fail;
   class ToolInvoker,MCPExec mcp;
 ```
 
@@ -547,6 +565,9 @@ flowchart TD
   subgraph Degradation["5E. Failure and degradation outcomes"]
     direction TB
 
+    AdmissionFail["Admission limit reached"] --> AdmissionOutcome["CE_ADMISSION_LIMIT_REACHED<br/>HTTP 503 + Retry-After before route handler"]
+    IdentityFail["Missing business_id or user_id"] --> IdentityOutcome["CE_IDENTITY_REQUIRED<br/>HTTP 400 before cache/tool/memory access"]
+    CacheScopeFail["Missing session_id or invalid cache scope"] --> CacheScopeOutcome["Bypass response cache<br/>continue to selected recipe without shared response-cache state"]
     CacheFail["Cache read/write fails"] --> CacheOutcome["CACHE_BYPASSED warning<br/>continue to conversational_query or return response without cache write"]
     SessionFail["SessionMemoryLoadingStep fails"] --> SessionOutcome["Fallback in-memory session memory<br/>continue with load warning"]
     KBFail["KnowledgeBaseLoadingStep fails"] --> KBOutcome["Proceed without KB entries<br/>preserve warning/load error"]
@@ -566,8 +587,8 @@ flowchart TD
   classDef asyncStep fill:#eeeeee,stroke:#616161,color:#212121;
   classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
 
-  class CacheFail,SessionFail,KBFail,CrossFail,RefinerFail,MCPStageFail,ToolTimeout,EvidenceScope,EvidenceInsufficient,LLMTimeout,KBRefineFail,PostFail fail;
-  class CacheOutcome,SessionOutcome,KBOutcome,CrossOutcome,RefinerOutcome,ScopeOutcome,EvidenceOutcome,LLMOutcome,KBRefineOutcome det;
+  class AdmissionFail,IdentityFail,CacheScopeFail,CacheFail,SessionFail,KBFail,CrossFail,RefinerFail,MCPStageFail,ToolTimeout,EvidenceScope,EvidenceInsufficient,LLMTimeout,KBRefineFail,PostFail fail;
+  class AdmissionOutcome,IdentityOutcome,CacheScopeOutcome,CacheOutcome,SessionOutcome,KBOutcome,CrossOutcome,RefinerOutcome,ScopeOutcome,EvidenceOutcome,LLMOutcome,KBRefineOutcome det;
   class MCPStageOutcome,ToolOutcome mcp;
   class PostOutcome asyncStep;
 ```
@@ -582,8 +603,8 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 
 | Route | Model | Required fields | Optional/control fields that change behavior | Scope rule |
 |---|---|---|---|---|
-| `POST /v1/context-engine` | `context_engine.models.request.Request` | `request_id`, `business_id`, `query` | `domain`, `tier`, `user_id`, `session_id`, `conversation_id`, `active_tools`, `document_filenames`, `idempotency_key`, `region`, `data_type`, `metadata`, `filters`, `preferences`, `response_mode`, `debug` | Executable evidence scope must be in `filters.document_id`, `filters.document_ids`, `filters.project_id`, or concrete active focus. `document_filenames` are labels only unless BS resolved them into filters. |
-| `POST /v1/context-engine/extract` | `StructuredExtractionRequest` | `business_id`, `query` | `user_id`, `domain`, `tier`, `document_ids`, `project_id`, `response_mode`, `token_budget`, `active_tools`, `request_id`, `metadata` | Request builder converts `document_ids` and `project_id` to CE `filters`; `token_budget` becomes `filters.token_budget` and `metadata.execution_policy.max_response_tokens`. |
+| `POST /v1/context-engine` | `context_engine.models.request.Request` | `request_id`, `business_id`, `user_id`, `query` | `domain`, `tier`, `session_id`, `conversation_id`, `active_tools`, `document_filenames`, `idempotency_key`, `region`, `data_type`, `metadata`, `filters`, `preferences`, `response_mode`, `debug` | Route guard rejects missing tenant/user identity before cache, memory, or tools. Executable evidence scope must be in `filters.document_id`, `filters.document_ids`, `filters.project_id`, or concrete active focus. `document_filenames` are labels only unless BS resolved them into filters. |
+| `POST /v1/context-engine/extract` | `StructuredExtractionRequest` | `business_id`, `user_id`, `query` | `domain`, `tier`, `document_ids`, `project_id`, `response_mode`, `token_budget`, `active_tools`, `request_id`, `metadata` | Route guard rejects missing tenant/user identity. Request builder converts `document_ids` and `project_id` to CE `filters`; `token_budget` becomes `filters.token_budget` and `metadata.execution_policy.max_response_tokens`. |
 | BS Ask AI proxy | `AskAiRequest` | Browser user query plus authenticated BS identity | `record_scope`, `matter_id`, `project_id`, `active_tools`, `document_filenames`, `filters`, `metadata`, `response_mode`, `idempotency_key` | BS injects trusted `business_id`, `user_id`, `domain`, `tier`; BS resolves explicit document, matter, or project scope before CE retrieval. |
 
 ### Support Endpoints And Non-Recipe Paths
@@ -594,7 +615,7 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | `DELETE /v1/context-engine/cache/{business_id}` | `CacheInterceptor` | No | Invalidates response-cache entries for the business. Requires CE API key. |
 | `GET /v1/context-engine/cache/stats` | `CacheInterceptor` | No | Returns Tier 1/Tier 2 cache stats. Requires CE API key. |
 | `POST /v1/context-engine/extract-style` | `StyleExtractor` | No | Internal style-KB suggestion path. Requires CE API key. Calls LLM; on any error returns `success=true` with `entries=[]`. |
-| `GET /v1/context-engine/session/{session_id}/summary` | CE session checkpoint store | No | Requires CE API key. Reads `context-engine.session_memory_checkpoints`; on miss/error returns empty summary envelope. |
+| `GET /v1/context-engine/session/{session_id}/summary` | CE session checkpoint store | No | Requires CE API key plus concrete `business_id` and `user_id` query params. Reads `context-engine.session_memory_checkpoints` scoped by business/user/session; on miss/error returns empty summary envelope. |
 
 ### Response Contracts
 
@@ -610,7 +631,7 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Step | Reads | Writes | Downstream dependency | Safe-to-skip condition |
 |---|---|---|---|---|
 | `ContextNeedsStep` | `request`, detector | `context_needs` | KB/cross-session loaders, plan refinement, `context_strategy` seed | Only if the recipe does not use context loading, active focus, KB auto-apply, cross-session memory, or plan trace. |
-| `SessionMemoryLoadingStep` | `request.business_id`, `session_id`, `user_id` | `langchain_memory`, `session_context` | Context plan refinement, prompt build, semantic continuity, PostLLM persistence | Skip only for stateless/tool-only recipes that do not synthesize from chat history. |
+| `SessionMemoryLoadingStep` | `request.business_id`, `session_id`, `user_id` | `langchain_memory`, `session_context` | Context plan refinement, prompt build, semantic continuity, PostLLM persistence | Skip only for stateless/tool-only recipes that do not synthesize from chat history. Missing `session_id` is allowed but produces stateless/in-memory behavior and response-cache bypass. |
 | `KnowledgeBaseLoadingStep` | `request.metadata.kb_entry_ids`, `filters`, `context_needs` | `kb_entries`, `business_resources`, load metadata/errors | MCP context assembly, prompt build, KB refinement | Skip when the recipe must not use BS KB. Structured extraction currently skips it. |
 | `CrossSessionLoadingStep` | `context_needs.needs_cross_session` | `cross_session_context`, `business_resources`, load metadata/errors | MCP context assembly and prompt build | Skip unless the recipe explicitly supports cross-session recall. |
 | `ContextPlanRefinementStep` | `request`, `context_needs`, `langchain_memory`, trusted filenames | `active_focus`, refined `context_needs`, maybe copied `request.query` | Evidence scope hints, MCP context, tool selection/retrieval query | Skip for recipes that do not need follow-up rewriting or active focus. When `active_tools` is set, active focus can still resolve but LLM refinement is skipped. |
@@ -656,15 +677,17 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Tool discovery timeout/cache | `3s`, TTL `300s` | Tool definitions are cached by business/domain/tier/server context. |
 | Tool selection timeout | `8s` | Fast LLM tool selection when no active tools or deterministic skip applies. |
 | Per-tool execution timeout | `18s` | Each MCP tool call is also bounded by remaining request deadline. |
-| Evidence planning timeout | `4s` | Required evidence skeleton is deterministic; optional evidence uses fast LLM strict JSON and validation. |
+| Evidence planning timeout | `4s` | Required evidence skeleton is deterministic. Optional evidence LLM planning is launch-gated by `mcp.evidence_planning.optional_llm_enabled`; when enabled it requires strict JSON and contract validation. |
 | Context plan refinement timeout | `2s` | Fast LLM rewrite/focus refinement; rejected or timed out refinements keep deterministic plan. |
 | KB resolve timeout | `2s` per attempt, up to 3 attempts | CE -> BS KB resolve degrades to no KB on timeout/error. |
 | KB refinement Pass 2 timeout | `8s` | Failure returns Pass 1 with warning. |
 | PostLLM dispatch timeout | `50s` background | User response has already returned; failures are logged/swallowed. |
 | KB usage tracking timeout | `8s` background | CE -> BS usage write is warning-only. |
 | Response exact-cache TTL | `180s` | Page refresh/double-submit cache. |
-| Session semantic-cache TTL | `3600s`, currently disabled by config | Tier 2 continuation recipe only runs when enabled and hit payload validates. |
-| Tool-result cache TTL | `300s` default | Layer 1 cache inside `ToolInvoker`; semantic tool cache is disabled unless configured. |
+| Session semantic-cache TTL | `3600s`, currently disabled by config | Tier 2 continuation recipe only runs when globally enabled, request explicitly opts in with `metadata.execution_policy.allow_semantic_response_cache=true`, and hit payload validates. |
+| Admission control | enabled, `50` concurrent protected CE requests, `2s` retry hint | Middleware rejects over-capacity `/v1/context-engine*` traffic with `CE_ADMISSION_LIMIT_REACHED` before route work begins. `OPTIONS` preflight is exempt. |
+| Admission startup config | Required checked-in config plus env overrides | Runtime startup fails if admission-control config cannot be loaded or applied; it must not silently disable the entry gate. |
+| Tool-result cache TTL | `300s` default | Layer 1 cache inside `ToolInvoker`; semantic tool cache is disabled unless configured. Tool-cache read/write is skipped without concrete `business_id` and `user_id`. |
 | Max LLM context tokens | `48000` | Smart context manager budget for history, summary, KB, tool evidence, and resources. |
 
 ### BS, CE, And MCP Ownership
@@ -694,11 +717,12 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 |---|---|---|
 | `not_applicable` | No selected tools, or selected tools neither require nor accept evidence artifacts. | Tool execution proceeds without evidence provider planning. |
 | `planned` | At least one provider node survived deterministic/LLM validation. | `apply_evidence_plan` inserts or updates provider calls, then injects produced artifacts into consumers. |
-| `no_evidence_needed` | Optional evidence was not useful, not scoped, disabled, or no optional candidates remained. | Consumer tools run without injected evidence and must not imply scoped documents were reviewed. |
+| `no_evidence_needed` | Optional evidence was not useful, not scoped, disabled, launch-gated, or no optional candidates remained. | Consumer tools run without injected evidence and must not imply scoped documents were reviewed. |
 | `scope_required` | A required evidence consumer needs uploaded-document/project scope and CE does not have executable scope. | Evidence provider is not guessed; evidence consumers are blocked with explicit warning/error payloads. |
 | `clarification_required` | Optional scoped evidence looked relevant but no trusted scope exists, or planner asked for clarification. | CE records the state; current single-turn path degrades rather than inventing scope. |
 | `provider_unavailable` | No selected/allowed provider can produce the required artifact or provider scope is unsupported. | Required consumers block; optional consumers proceed without evidence. |
 | `planner_invalid` | Optional LLM planner output failed JSON/contract/deadline validation. | CE does not guess optional evidence; deterministic required plan, if any, still applies. |
+| `EVIDENCE_OPTIONAL_LLM_PLANNER_DISABLED` warning | Optional evidence LLM path is disabled by launch config. | Required evidence still plans deterministically; optional evidence does not run an LLM or invent provider calls. |
 | `policy_blocked` | Evidence provider insertions would exceed `max_provider_calls` or request `max_tool_calls`. | Provider call is not inserted; required consumers block if their artifact cannot be produced. |
 | `budget_exceeded` | Optional planner requested more items/tokens than the consumer contract allows. | Planner node is rejected and CE records the invalid budget state. |
 
@@ -743,6 +767,10 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 |---|---|---|
 | `ExecutionPolicy` from `metadata.execution_policy` | `allowed_tools`, `blocked_tools`, `max_tool_calls`, `require_tool`, `must_cite`, `max_response_tokens`, `skip_cache`, `cache_write`, `llm_tier` | This is the per-request governance hook for tools, cache, citations, output cap, and model tier. New recipes should consume it through `MCPContext.policy` or executor protocols, not ad hoc metadata reads. |
 | Response-cache signature | `active_tools`, trusted `document_filenames`, `domain`, `tier`, `filters`, KB ids, policy subset, `preferences`, `region`, `response_mode`, `data_type` | If a request field can change the answer, include it in the signature before caches can safely serve responses. |
+| Identity guard | `business_id`, `user_id` | Both query and extraction routes reject missing concrete identity before response cache, tool cache, session memory, or MCP calls. Do not restore anonymous or business-global cache fallbacks. |
+| Response-cache scope | `business_id`, `user_id`, `session_id`, signature hash | Missing `session_id` bypasses response cache. This allows stateless execution without creating shared cache state. |
+| Tier 2 semantic response cache | `caching.session_cache.enabled=true` plus `metadata.execution_policy.allow_semantic_response_cache=true` | Semantic response reuse is conservative by default. It must be globally enabled and per-request opted in. |
+| Tool-cache scope | `business_id`, `user_id`, tool name, scope hash | Missing user identity skips tool-cache read/write. Do not use `_global_` or business-wide tool-cache keys for user-facing routes. |
 | Cache read failure | Warning and proceed | Cache is performance, not correctness. On failure, CE runs the selected recipe. |
 | Cache write | Fire-and-forget after miss | Skipped when response is not cacheable or `cache_write=false`. |
 
@@ -751,9 +779,11 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Need | Primary place to inspect | What it tells you |
 |---|---|---|
 | Which recipe ran? | `data.context_strategy.recipe_name` | Exact cache, semantic cache continuation, conversational query, or structured extraction. |
+| Was launch-safety admission active? | `/health` cache/admission fields and `CE_ADMISSION_LIMIT_REACHED` logs | Whether requests are being rejected before expensive runtime work. |
 | Did CE plan or skip evidence? | `context_strategy.actual.evidence_planning_status`, `evidence_planning_mode`, `evidence_plan` | Whether evidence was required, optional, unavailable, scope-required, planned, or skipped. |
 | Were tools executed? | `context_strategy.actual.tool_calls_count`, `tool_result_count`, `auto_inserted_tools`, `blocked_tools`, `tools_used` | Whether MCP actually ran the selected/provider tools. |
 | Was the answer cached? | `data.cache` and `context_strategy.actual.cache_hit/cache_tier` | Tier 1 exact hit, Tier 2 semantic hit, or miss. |
+| Why did cache route a request this way? | `ce_cache_routing_outcome` structured log | Recipe selected, cache hit tier, timing, identity fields, and warning codes for cache bypass/miss/hit decisions. |
 | Which model path ran? | `context_strategy.actual.llm_tier`, `llm_model_label`, `llm_timeout_seconds`, `token_usage` | Synthesis model tier, timeout, and token cost. |
 | Did KB influence output? | `kb_entries_loaded`, `kb_refinement_triggered`, `kb_refinement_accepted`, warnings | Whether ambient KB was loaded and whether Pass 2 refinement changed the answer. |
 | Did grounding pass? | `grounding_mode`, `grounding_passed`, `grounding_action`, `grounding_reason` | Observation-mode grounding status before response envelope. |
@@ -765,11 +795,12 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Question | Required decision |
 |---|---|
 | What route selects it? | Add a route/handler bridge that resolves to exactly one `RecipeRequestProcessor` and one named recipe. Exact cache hits remain the only processor bypass. |
+| Does the route require identity? | User-facing CE routes must require concrete `business_id` and `user_id` before cache, memory, or MCP. Add a deliberate exception only for non-user support endpoints protected by CE API key. |
 | What pre-LLM profile does it need? | Compose only universal steps from `pipeline/steps/`; add reusable steps only if another recipe may use them. |
 | What are each step's declared contracts? | Check `StepContract.requires/provides`, `should_run`, `failure_policy`, and timeout behavior before composing the recipe. |
 | What fields must the profile produce? | Declare `PreLLMProfileOutputContract` on `RunPreLLMProfileStep`. Fail at the boundary, not deep downstream. |
 | Does it need tools or evidence? | Use `MCPContextAssemblyStep` + `ToolExecutionStep`; evidence planning stays inside the CE -> MCP adapter after tool contracts are selected. |
 | Does it need final LLM synthesis? | If yes, produce non-empty `final_messages`; if no, return via `StructuredResponseStep` or a new response step with an explicit contract. |
 | Does it write memory or telemetry? | Include `PostLLMStep` only when conversational persistence/eval hooks are intended. |
-| Can it use caches? | Define whether response cache lookup/write, exact-hit hooks, or session semantic continuation apply; update cache signature if new request fields affect answer correctness. |
+| Can it use caches? | Define whether response cache lookup/write, exact-hit hooks, or session semantic continuation apply; update cache signature if new request fields affect answer correctness. Tier 2 semantic reuse needs both global enablement and explicit request opt-in. |
 | Who owns vertical-specific scope or product state? | BS owns scope enrichment and accepted product writes. CE stays vertical-agnostic; MCP exposes tool metadata and executes tools. |
