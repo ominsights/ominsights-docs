@@ -223,10 +223,11 @@ flowchart TD
     CQ2b["KnowledgeBaseLoadingStep<br/>BS KB only when selected or needed"]
     CQ2c["CrossSessionLoadingStep<br/>only on explicit cross-session intent"]
     CQJoin["join context_loading results"]
-    CQ3["ContextPlanRefinementStep<br/>active focus plus optional fast LLM rewrite<br/>LLM refinement skipped when active_tools is set"]
-    CQ4["MCPContextAssemblyStep"]
-    CQ5["ToolExecutionStep"]
-    CQ6["PromptBuildStep"]
+    CQ3["ScopeContinuityStep<br/>deterministic scope ledger decision<br/>explicit, continued, switch_back, ambiguous, none"]
+    CQ4["ContextPlanRefinementStep<br/>optional fast LLM rewrite<br/>LLM refinement skipped when active_tools is set"]
+    CQ5["MCPContextAssemblyStep"]
+    CQ6["ToolExecutionStep"]
+    CQ7["PromptBuildStep"]
     CQDone["PreLLMResult<br/>final_messages, mcp_context, tool_result, langchain_memory"]
   end
 
@@ -256,7 +257,8 @@ flowchart TD
   CQ3 --> CQ4
   CQ4 --> CQ5
   CQ5 --> CQ6
-  CQ6 --> CQDone
+  CQ6 --> CQ7
+  CQ7 --> CQDone
 
   SE1 --> SE2 --> SE3 --> SE4 --> SEDone
   SC1 --> SCDone
@@ -271,9 +273,9 @@ flowchart TD
   classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
   classDef fail fill:#ffebee,stroke:#c62828,color:#4a0000;
 
-  class CQ1,CQ2,CQ2a,CQ2b,CQ2c,CQJoin,CQ4,CQ6,CQDone,SE1,SE2,SE4,SEDone,SC1,SCDone det;
-  class CQ3 llm;
-  class CQ5,SE3 mcp;
+  class CQ1,CQ2,CQ2a,CQ2b,CQ2c,CQJoin,CQ3,CQ5,CQ7,CQDone,SE1,SE2,SE4,SEDone,SC1,SCDone det;
+  class CQ4 llm;
+  class CQ6,SE3 mcp;
   class RunPreBoundary fail;
 ```
 
@@ -299,7 +301,7 @@ flowchart TD
 
   Required --> Consumer["Consumer tool requires evidence_chunks"]
   Optional --> OptionalConsumer["Consumer tool accepts evidence_chunks optionally"]
-  Consumer --> Scope["Trusted scope?<br/>filters.document_id, filters.document_ids, filters.project_id,<br/>or concrete active_focus document id"]
+  Consumer --> Scope["Trusted scope?<br/>filters.document_id, filters.document_ids, filters.project_id,<br/>or concrete scope-continuity focus"]
   OptionalConsumer --> Scope
 
   Scope -- "missing required scope" --> ScopeRequired["scope_required<br/>provider is not guessed"]
@@ -527,7 +529,7 @@ flowchart TD
       CacheC["CachingContainer<br/>response cache, tool cache,<br/>embeddings, similarity"]
       MCPC["MCPServerAdapterContainer<br/>transport, discovery, selection,<br/>preparation, evidence planner,<br/>execution, recovery, materialization, postprocessing"]
       LoadC["ContextLoadingContainer<br/>session memory, Business Service KB,<br/>cross-session checkpoints"]
-      FusionC["FusionContainer<br/>context needs, active focus,<br/>plan refiner, MCP context assembly,<br/>prompt builder"]
+      FusionC["FusionContainer<br/>context needs, scope continuity,<br/>plan refiner, MCP context assembly,<br/>prompt builder"]
       ModelC["ModelRoutingContainer<br/>ModelSelector by request policy,<br/>tier, timeout"]
       QualityC["AnswerQualityContainer<br/>grounding guard and eval event writer"]
       PostC["PostTurnContainer<br/>persistence coordinator and summarization"]
@@ -603,7 +605,7 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 
 | Route | Model | Required fields | Optional/control fields that change behavior | Scope rule |
 |---|---|---|---|---|
-| `POST /v1/context-engine` | `context_engine.models.request.Request` | `request_id`, `business_id`, `user_id`, `query` | `domain`, `tier`, `session_id`, `conversation_id`, `active_tools`, `document_filenames`, `idempotency_key`, `region`, `data_type`, `metadata`, `filters`, `preferences`, `response_mode`, `debug` | Route guard rejects missing tenant/user identity before cache, memory, or tools. Executable evidence scope must be in `filters.document_id`, `filters.document_ids`, `filters.project_id`, or concrete active focus. `document_filenames` are labels only unless BS resolved them into filters. |
+| `POST /v1/context-engine` | `context_engine.models.request.Request` | `request_id`, `business_id`, `user_id`, `query` | `domain`, `tier`, `session_id`, `conversation_id`, `active_tools`, `document_filenames`, `idempotency_key`, `region`, `data_type`, `metadata`, `filters`, `preferences`, `response_mode`, `debug` | Route guard rejects missing tenant/user identity before cache, memory, or tools. Executable evidence scope must be in `filters.document_id`, `filters.document_ids`, `filters.project_id`, or concrete scope-continuity focus. `document_filenames` are labels only unless BS resolved them into filters. |
 | `POST /v1/context-engine/extract` | `StructuredExtractionRequest` | `business_id`, `user_id`, `query` | `domain`, `tier`, `document_ids`, `project_id`, `response_mode`, `token_budget`, `active_tools`, `request_id`, `metadata` | Route guard rejects missing tenant/user identity. Request builder converts `document_ids` and `project_id` to CE `filters`; `token_budget` becomes `filters.token_budget` and `metadata.execution_policy.max_response_tokens`. |
 | BS Ask AI proxy | `AskAiRequest` | Browser user query plus authenticated BS identity | `record_scope`, `matter_id`, `project_id`, `active_tools`, `document_filenames`, `filters`, `metadata`, `response_mode`, `idempotency_key` | BS injects trusted `business_id`, `user_id`, `domain`, `tier`; BS resolves explicit document, matter, or project scope before CE retrieval. |
 
@@ -630,12 +632,13 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 
 | Step | Reads | Writes | Downstream dependency | Safe-to-skip condition |
 |---|---|---|---|---|
-| `ContextNeedsStep` | `request`, detector | `context_needs` | KB/cross-session loaders, plan refinement, `context_strategy` seed | Only if the recipe does not use context loading, active focus, KB auto-apply, cross-session memory, or plan trace. |
+| `ContextNeedsStep` | `request`, detector | `context_needs` | KB/cross-session loaders, scope continuity, plan refinement, `context_strategy` seed | Only if the recipe does not use context loading, scope continuity, KB auto-apply, cross-session memory, or plan trace. |
 | `SessionMemoryLoadingStep` | `request.business_id`, `session_id`, `user_id` | `langchain_memory`, `session_context` | Context plan refinement, prompt build, semantic continuity, PostLLM persistence | Skip only for stateless/tool-only recipes that do not synthesize from chat history. Missing `session_id` is allowed but produces stateless/in-memory behavior and response-cache bypass. |
 | `KnowledgeBaseLoadingStep` | `request.metadata.kb_entry_ids`, `filters`, `context_needs` | `kb_entries`, `business_resources`, load metadata/errors | MCP context assembly, prompt build, KB refinement | Skip when the recipe must not use BS KB. Structured extraction currently skips it. |
 | `CrossSessionLoadingStep` | `context_needs.needs_cross_session` | `cross_session_context`, `business_resources`, load metadata/errors | MCP context assembly and prompt build | Skip unless the recipe explicitly supports cross-session recall. |
-| `ContextPlanRefinementStep` | `request`, `context_needs`, `langchain_memory`, trusted filenames | `active_focus`, refined `context_needs`, maybe copied `request.query` | Evidence scope hints, MCP context, tool selection/retrieval query | Skip for recipes that do not need follow-up rewriting or active focus. When `active_tools` is set, active focus can still resolve but LLM refinement is skipped. |
-| `MCPContextAssemblyStep` | `request`, optional `langchain_memory`, `business_resources`, `active_focus`, `context_needs` | `mcp_context` with `policy`, KB context, memory, `context_strategy` | Tool execution, prompt build, grounding, response strategy | Required for any recipe that executes tools or builds a normal CE prompt. Structured extraction uses it without chat memory. |
+| `ScopeContinuityStep` | validated `request.filters`, `langchain_memory`, `session_context.meta.scope_ledger`, recent `ce_meta.scope` | `active_focus`, `scope_decision`, `scope_ledger` | Evidence planner, MCP materialization, plan refinement, `context_strategy.actual.scope_*` | Skip only for recipes without session memory or multi-turn retrieval. It is deterministic and never turns filename-only labels into retrieval scope. |
+| `ContextPlanRefinementStep` | `request`, `context_needs`, `langchain_memory`, trusted filenames, `active_focus` | refined `context_needs`, maybe copied `request.query` | MCP context, tool selection/retrieval query | Skip for recipes that do not need follow-up rewriting. When `active_tools` is set, LLM refinement is skipped. |
+| `MCPContextAssemblyStep` | `request`, optional `langchain_memory`, `business_resources`, `active_focus`, `scope_decision`, `scope_ledger`, `context_needs` | `mcp_context` with `policy`, KB context, memory, `context_strategy` | Tool execution, prompt build, grounding, response strategy | Required for any recipe that executes tools or builds a normal CE prompt. Structured extraction uses it without chat memory. |
 | `ToolExecutionStep` | `mcp_context`, MCP adapter | `tool_result`, `mcp_context.tool_results`, tool metadata, tool-stage summary | Prompt build, structured response, sources, grounding | Skip only for pure LLM or cache-context recipes that already have prompt/evidence context. |
 | `PromptBuildStep` | `mcp_context`, `tool_result`, `langchain_memory` | `final_messages`, `debug_logs`, `pre_llm_result` | `LLMSynthesisStep` | Skip for structured extraction because no synthesis follows; use `ToolResultPreLLMResultStep` instead. |
 | `SemanticCacheContextStep` | validated `metadata.session_cache_payload` | `mcp_context`, `langchain_memory`, `final_messages`, `context_strategy`, `pre_llm_result` | Semantic-cache continuation LLM/grounding/PostLLM | Only selected by `CacheInterceptor`; client-supplied payload is not trusted. |
@@ -736,14 +739,14 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | `filters.project_id="project-1"` | Yes | Search provider-declared project scope. |
 | `metadata.matter_id` only | No | BS must translate matter to concrete `document_ids`. |
 | `document_filenames=["Contract.pdf"]` only | No | Filename-only is a label, not retrieval permission. BS may resolve explicit selection to `filters.document_id`. |
-| Active focus with `document_id` | Yes | CE may use concrete focused document scope when live code attached it. |
-| Active focus with filename only | No | Helpful for trace/follow-up language, not for retrieval. |
+| Scope-continuity focus with `document_id`, `document_ids`, or `project_id` | Yes | CE may use concrete prior scope only when the deterministic ledger decision is explicit, recent continued, or unique switch-back. |
+| Scope-continuity focus with filename only | No | Helpful for trace/follow-up language, not for retrieval. |
 
 ### MCP Resolver Boundary
 
 | Resolver/path | What it does today | Decision warning |
 |---|---|---|
-| CE evidence planner | Plans `evidence_chunks` from selected tool contracts after discovery/selection and before provider execution. | This is the source of truth for scoped evidence decisions. It trusts only executable filters or concrete active focus. |
+| CE evidence planner | Plans `evidence_chunks` from selected tool contracts after discovery/selection and before provider execution. | This is the source of truth for scoped evidence decisions. It trusts only executable filters or concrete scope-continuity focus. |
 | `document_search` native handler | Executes hybrid scoped retrieval: explicit empty `document_ids=[]` returns no results; project scope resolves to document IDs; overview, vector, text, lexical, and overview fallback are tried as appropriate. | This is the preferred evidence provider for uploaded documents. |
 | MCP resolver registry | Registers only deterministic explicit-input resolvers. No query-to-`document_id` resolver is registered. | Missing document scope must be resolved by BS into filters or by CE evidence planning status, not by MCP guessing. |
 | MCP `DocumentResolver` | Resolves `document_id` or filename to `document_text` by concatenating chunks up to the configured cap. | Full-text resolution is expensive and less targeted than evidence chunks; new tools should prefer artifact contracts when possible. |
