@@ -1,7 +1,7 @@
 # File Processing Service — Current State
 
 > **Observed:** 2026-05-07
-> **Last updated:** 2026-05-12
+> **Last updated:** 2026-05-20
 > **Status:** Observational current-state document — not target architecture
 > **Playbook:** `.ai-playbooks/fp-playbook.md` is now the compact File Processing operating law. This document remains the evidence-backed runtime truth and debt registry.
 > **Supersedes:** Historical root README content, root `ARCHITECTURE.md`, and root `FILE_PROCESSING_DESIGN_DECISION.md` for current-runtime decisions. Historical copies were removed after extracting the current runtime truth here; the repo root now has a minimal runtime README.
@@ -96,7 +96,7 @@ Worker Lambda (1024MB, 15min timeout, concurrency 5)
   → returns batch item failures for SQS partial retry
 ```
 
-**Evidence:** `router_handler.py`, `worker_handler.py`, `file_processing_stack.py`
+**Evidence:** `file_processor/lambdas/router/handler.py`, `file_processor/lambdas/worker/handler.py`, `file_processing_stack.py`
 
 ### Local Development (HTTP Direct to Worker)
 
@@ -122,7 +122,7 @@ Local also exposes `POST /gate-check`, which dry-runs `DocumentGate` without for
 
 Local `/process` exercises the Worker pipeline directly. Local `/gate-check` exercises the Router/Gate validation path as a dry-run. Production remains BS → SQS → Router Lambda → Worker Lambda.
 
-For a component-by-component local vs production map, use `FILE_PROCESSING_LOCAL_VS_PROD.md`. Important environment nuance: `app.py` sets `ENVIRONMENT=local` by default before importing the worker container, but `worker_container.py` itself defaults missing `ENVIRONMENT` to `dev`, not local. If the worker container is imported outside `app.py` before `ENVIRONMENT=local` is set, it will build managed/prod-style adapters instead of local adapters.
+For a component-by-component local vs production map, use `FILE_PROCESSING_LOCAL_VS_PROD.md`. Important environment nuance: `app.py` sets `ENVIRONMENT=local` by default before importing the worker container, but bootstrap config defaults missing `ENVIRONMENT` to `dev`, not local. If the worker container is imported outside `app.py` before `ENVIRONMENT=local` is set, factories build managed/prod-style adapters instead of local adapters.
 
 ---
 
@@ -150,16 +150,16 @@ All steps are in `pipeline.py` `DocumentProcessor.process()`:
 
 | Concern | Config/YAML Says | Runtime Actually Does | Evidence |
 |---------|-----------------|----------------------|----------|
-| Embedding provider | `embedding.provider: openai`; `embedding.model: text-embedding-3-small` | Local/default uses OpenAI for test-data development. Prod-entry CDK/SSM pins Bedrock Titan before the first real corpus. | `document_worker_config.yaml`, `worker_container.py` _create_embedder(), `file_processing_stack.py`, `secrets_stack.py` |
-| Embedding dimensions | `embedding.dimensions: 1536` | Local/default OpenAI uses 1536 dimensions. Prod-entry Bedrock uses 1024 dimensions and the Atlas `vector_index` must match. | `document_worker_config.yaml`, `worker_container.py`, `file_processing_stack.py`, `secrets_stack.py` |
-| Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `openai_embedder.py`, `worker_container.py` |
-| Embedding batch size | `embedding.max_batch_size: 128` | OpenAI local/default requests are split into provider-sized batches. Live near-10MB TXT testing hit OpenAI's request token cap before batching; batching preserves order and avoids one giant embedding request. | `document_worker_config.yaml`, `openai_embedder.py`, `worker_container.py`, `test_openai_embedder.py` |
-| Parser provider | `parser.provider: auto`; `guardrails.allowed_parser_providers` empty by default | Local/dev auto mode preserves current behavior: use LlamaParse when credentials exist, otherwise BasicText. Prod CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` so real legal docs do not leave AWS because a LlamaParse secret exists. | `document_worker_config.yaml`, `worker_container.py` _select_parser(), validate_worker_configuration(), `file_processing_stack.py` common_env |
+| Embedding provider | `embedding.provider: openai`; `embedding.model: text-embedding-3-small` | Local/default uses OpenAI for test-data development. Prod-entry CDK/SSM pins Bedrock Titan before the first real corpus. | `document_worker_config.yaml`, `factories/embedder.py`, `file_processing_stack.py`, `secrets_stack.py` |
+| Embedding dimensions | `embedding.dimensions: 1536` | Local/default OpenAI uses 1536 dimensions. Prod-entry Bedrock uses 1024 dimensions and the Atlas `vector_index` must match. | `document_worker_config.yaml`, `bootstrap/validation.py`, `file_processing_stack.py`, `secrets_stack.py` |
+| Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `openai_embedder.py`, `factories/embedder.py` |
+| Embedding batch size | `embedding.max_batch_size: 128` | OpenAI local/default requests are split into provider-sized batches. Live near-10MB TXT testing hit OpenAI's request token cap before batching; batching preserves order and avoids one giant embedding request. | `document_worker_config.yaml`, `openai_embedder.py`, `factories/embedder.py`, `test_openai_embedder.py` |
+| Parser provider | `parser.provider: auto`; `guardrails.allowed_parser_providers` empty by default | Local/dev auto mode preserves current behavior: use LlamaParse when credentials exist, otherwise BasicText. Prod CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` so confidential client documents do not leave AWS because a LlamaParse secret exists. | `document_worker_config.yaml`, `factories/parser.py`, `bootstrap/validation.py`, `file_processing_stack.py` common_env |
 | LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 900s Worker Lambda timeout. | `document_worker_config.yaml`, `llamaparse_parser.py` |
 | Mongo chunk insert batch size | `mongodb.chunk_insert_batch_size: 100` | MongoDB chunk inserts are batched and staged outside tenant query scope, then published only after reference artifacts are durable. | `document_worker_config.yaml`, `mongodb_store.py`, `pipeline.py` |
-| Embedding guardrail | Required provider/model/dimensions empty by YAML default | Prod-entry CDK/SSM now sets `REQUIRED_EMBEDDING_PROVIDER=bedrock`, `REQUIRED_EMBEDDING_MODEL=amazon.titan-embed-text-v2:0`, and `REQUIRED_EMBEDDING_DIMENSIONS=1024` so the first real corpus starts on the final provider contract. Local/default YAML remains OpenAI for test-data development. | `document_worker_config.yaml`, `worker_container.py` validate_worker_configuration(), `file_processing_stack.py` common_env |
-| S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. MongoDBVectorStore is the only active store locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `worker_container.py` _create_vector_stores(), `s3_vectors_store.py` enabled flag |
-| Vertical parsing instruction | Defined in `verticals_config.yaml` (legal has detailed instruction) | **Never injected.** Parser is constructed once at container cold start from global `llamaparse.*` config. Pipeline never reads `vertical_config.parsing.parsing_instruction` and passes it to the parser. | `worker_container.py` llamaparse_parser provider, `vertical_loader.py` _build_parsing() |
+| Embedding guardrail | Required provider/model/dimensions empty by YAML default | Prod-entry CDK/SSM now sets `REQUIRED_EMBEDDING_PROVIDER=bedrock`, `REQUIRED_EMBEDDING_MODEL=amazon.titan-embed-text-v2:0`, and `REQUIRED_EMBEDDING_DIMENSIONS=1024` so the first real corpus starts on the final provider contract. Local/default YAML remains OpenAI for test-data development. | `document_worker_config.yaml`, `bootstrap/validation.py`, `file_processing_stack.py` common_env |
+| S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. MongoDBVectorStore is the only active store locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `factories/vector_stores.py`, `s3_vectors_store.py` enabled flag |
+| Vertical parsing instruction | Defined in `verticals_config.yaml` (legal has detailed instruction) | **Never injected.** Parser is constructed once at container cold start from global `llamaparse.*` config. Pipeline never reads `vertical_config.parsing.parsing_instruction` and passes it to the parser. | `factories/parser.py`, `vertical_loader.py` _build_parsing() |
 | Subscription tier limits | Defined in `verticals_config.yaml` (free/pro/enterprise) | **Never enforced.** Gate only uses vertical-based limits. `get_subscription_tier_limits()` exists but is never called. | `verticals_config.yaml` subscription_tiers section, `gate.py` _get_limits() |
 | Database name | `mongodb.database: ominsights` (worker config default) | Prod CDK overrides to `business-service` via `MONGODB_DATABASE` env var | `file_processing_stack.py` common_env |
 
@@ -201,7 +201,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Impact:** All documents are parsed with the same global LlamaParse settings regardless of vertical. Legal-specific extraction rules (preserve clause numbering, keep signature blocks, etc.) are not applied.
 
-**Evidence:** `verticals_config.yaml` legal.parsing.parsing_instruction, `vertical_loader.py` VerticalParsing dataclass (no parsing_instruction field), `worker_container.py` llamaparse_parser provider.
+**Evidence:** `verticals_config.yaml` legal.parsing.parsing_instruction, `vertical_loader.py` VerticalParsing dataclass (no parsing_instruction field), `factories/parser.py` LlamaParse parser factory.
 
 ---
 
@@ -249,7 +249,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Previous behavior:** Business Service sent document `metadata` to File Processing, but the local FastAPI `ProcessRequest` did not accept `metadata` or `processing_mode`. Local worker-direct processing silently discarded matter/project/order context before contextual embedding.
 
-**Current behavior:** Local `/process` accepts the same metadata fields used by the production SQS message. The pipeline also carries safe scalar context fields such as `matter_id`, `project_id`, `document_type`, and `source_order_id` into vector metadata and processed reference metadata.
+**Current behavior:** Local `/process` accepts the same metadata fields used by the production SQS message. The pipeline also carries config-allowed small scalar context fields into vector metadata and processed reference metadata. The allowlist lives in `document_worker_config.yaml` under `context_metadata.allowed_keys`, so vertical-specific provenance names are data/config, not pipeline shell code.
 
 **Impact:** Legal order PDFs auto-downloaded from court data stay attached to the matter context during local testing and downstream retrieval/debugging.
 
@@ -277,7 +277,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Impact:** The document status still records the failure, and the SQS partial-retry contract now receives the retry signal it needs for transient failures.
 
-**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `worker_handler.py` batchItemFailures logic, `test_worker_service_retry_contract.py`.
+**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `lambdas/worker/handler.py` batchItemFailures logic, `test_worker_service_retry_contract.py`.
 
 ---
 
@@ -455,8 +455,11 @@ processed/{business_id}/{document_id}/
 | File | Responsibility |
 |------|---------------|
 | `app.py` | Local FastAPI entrypoint (port 8002), wraps WorkerService and exposes dry-run `/gate-check` |
-| `file_processor/src/router_handler.py` | Router Lambda handler (thin — delegates to RouterService) |
-| `file_processor/src/worker_handler.py` | Worker Lambda handler (thin — delegates to WorkerService) |
+| `file_processor/lambdas/router/handler.py` | Router Lambda handler (thin shared Lambda wrapper + SQS loop + RouterService call) |
+| `file_processor/lambdas/worker/handler.py` | Worker Lambda handler (thin shared Lambda wrapper + SQS loop + WorkerService call) |
+| `file_processor/lambdas/reindex/handler.py` | Reindex Lambda import path; delegates to Worker today so future reindex logic can split cleanly |
+| `file_processor/src/router_handler.py` | Compatibility shim to the Router Lambda handler |
+| `file_processor/src/worker_handler.py` | Compatibility shim to the Worker Lambda handler |
 | `file_processor/services/router_service.py` | Gate validation orchestration |
 | `file_processor/services/worker_service.py` | Pipeline orchestration, error classification |
 | `file_processor/ingestion/gate.py` | DocumentGate — duplicate, size, storage, S3, rate checks |
@@ -467,11 +470,13 @@ processed/{business_id}/{document_id}/
 | `file_processor/chunking/document_chunker.py` | Header-based + paragraph + recursive chunking |
 | `file_processor/storage/mongodb_store.py` | MongoDBVectorStore — primary chunk storage |
 | `file_processor/storage/local_storage_adapter.py` | Local disk adapter (dev only) |
+| `file_processor/factories/` | Provider/adapter factories for parser, embedder, storage, vector stores, and Mongo client |
+| `file_processor/bootstrap/` | Config overrides and cold-start validation guardrails |
 | `file_processor/config/verticals_config.yaml` | Vertical-specific limits, parsing, chunking, vectors |
 | `file_processor/config/processing_lambdas_config/` | Worker and Router YAML configs |
 | `file_processor/config/vertical_loader.py` | VerticalConfigLoader — loads and caches vertical settings |
-| `file_processor/di/worker_container.py` | Worker DI container (heavy — parser, chunker, embedder, stores) |
-| `file_processor/di/router_container.py` | Router DI container (lightweight — gate, SQS, MongoDB) |
+| `file_processor/di/worker_container.py` | Compatibility exports for older imports/tests; active container lives under `lambdas/worker` |
+| `file_processor/di/router_container.py` | Compatibility exports for older imports/tests; active container lives under `lambdas/router` |
 | `file_processor/core/` | Protocol definitions (processor, parser, chunker, embedder, gate) |
 | `file_processor/exceptions/` | Typed exception hierarchy |
 | `file_processor/models/document.py` | Pydantic models (message, context, chunk, result, gate) |
@@ -489,6 +494,8 @@ processed/{business_id}/{document_id}/
 | BS trigger review | Confirms HTTP local / SQS prod split |
 | MCP document_search review | Confirms MongoDB `document_chunks` as retrieval source |
 | Config vs env var review | Confirms worker config defaults to OpenAI and env overrides remain available |
+| Lambda composition contract tests (2026-05-20) | Pass — active `lambdas/*` imports work, legacy handler paths remain compatible, and Router import does not load parser/embedder provider modules |
+| Shared runtime contract tests (2026-05-20) | Pass — shared Lambda/SQS helpers, lazy web/cache imports, context propagation, and core container import contracts |
 | Browser upload QA + Mongo polling (2026-05-07) | Pass — real Chrome upload showed `uploaded -> chunks inserted -> completed`; final Mongo state had `status=completed`, `chunks_count=4`, four chunks, raw local file, `extracted.md`, and `metadata.json` |
 | Browser delete QA + Mongo/local artifact check (2026-05-07) | Pass — UI delete removed the QA document records, `document_chunks`, raw local files, and processed local folders |
 | Manual Mongo consistency audit (2026-05-07) | Current completed docs had no chunk-count mismatches and all sampled embeddings were 1536d OpenAI; historical residue remains: 7 orphan chunk doc IDs and 1 stale `processing` document |

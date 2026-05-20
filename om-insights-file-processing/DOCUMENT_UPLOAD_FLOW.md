@@ -164,7 +164,7 @@ The pipeline code is identical — it calls `self.s3_adapter.get_object()`. The 
 | Output | Markdown text | Markdown text |
 | Cost | Local/dev parser cost depends on selected provider | Current secure prod default avoids hosted parser API cost/data egress |
 
-The pipeline calls `ParserProtocol.parse()` in both modes. The selected parser differs by DI/config. Local/dev may use LlamaParse for test data and iteration speed. Current production CDK pins `basic_text` so real legal documents do not leave the approved boundary because a LlamaParse secret exists.
+The pipeline calls `ParserProtocol.parse()` in both modes. The selected parser differs by DI/config. Local/dev may use LlamaParse for test data and iteration speed. Current production CDK pins `basic_text` so confidential client documents do not leave the approved boundary because a LlamaParse secret exists.
 
 ---
 
