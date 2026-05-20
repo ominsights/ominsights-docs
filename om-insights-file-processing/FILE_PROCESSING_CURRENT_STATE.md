@@ -371,8 +371,8 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 | Historical root `ARCHITECTURE.md` | Removed after extraction because it presented aspirational migration target as current architecture | Claimed: S3 Vectors is primary store, Bedrock Titan 1024d is the embedder, chunk files written to S3 per-chunk. Reality: MongoDB is primary, OpenAI 1536d is the embedder, no per-chunk S3 files. |
 | Historical root `FILE_PROCESSING_DESIGN_DECISION.md` | Removed after extraction because its choices were not followed | Recommended: LlamaIndex orchestration, S3 Vectors primary, Bedrock Titan. Actual: Custom pipeline, MongoDB primary, OpenAI embeddings. |
 | `DOCUMENT_UPLOAD_FLOW.md` | Still useful as a flow companion, but partially superseded by this current-state doc | It now carries a current-state warning and updated embedding/storage notes, but this current-state doc remains authoritative when the two conflict. |
-| `template.yaml` (repo root) | SAM template — unclear if active or superseded by CDK | CDK stack in `infra/` appears to be the active deployment mechanism. |
-| `pipeline.py` code comments | Some comments still reference the deleted root `ARCHITECTURE.md` | Treat those comments as stale historical pointers; use this current-state doc for runtime decisions. |
+| Historical root `template.yaml` | Removed after extraction because it pointed at stale SAM/Python 3.9 packaging paths | Active deployment is Docker Lambda through the CDK stack in `infra/`. |
+| Historical `file_processor/src/` and `file_processor/di/` paths | Removed after the Lambda composition refactor because they were only old import wrappers | Active entrypoints and composition roots now live under `file_processor/lambdas/`; factories and bootstrap code live under `file_processor/factories/` and `file_processor/bootstrap/`. |
 
 **All three major historical docs were removed after current truth was extracted into this file.**
 
@@ -456,10 +456,10 @@ processed/{business_id}/{document_id}/
 |------|---------------|
 | `app.py` | Local FastAPI entrypoint (port 8002), wraps WorkerService and exposes dry-run `/gate-check` |
 | `file_processor/lambdas/router/handler.py` | Router Lambda handler (thin shared Lambda wrapper + SQS loop + RouterService call) |
+| `file_processor/lambdas/router/container.py` | Router composition root and dependency wiring |
 | `file_processor/lambdas/worker/handler.py` | Worker Lambda handler (thin shared Lambda wrapper + SQS loop + WorkerService call) |
+| `file_processor/lambdas/worker/container.py` | Worker composition root and dependency wiring |
 | `file_processor/lambdas/reindex/handler.py` | Reindex Lambda import path; delegates to Worker today so future reindex logic can split cleanly |
-| `file_processor/src/router_handler.py` | Compatibility shim to the Router Lambda handler |
-| `file_processor/src/worker_handler.py` | Compatibility shim to the Worker Lambda handler |
 | `file_processor/services/router_service.py` | Gate validation orchestration |
 | `file_processor/services/worker_service.py` | Pipeline orchestration, error classification |
 | `file_processor/ingestion/gate.py` | DocumentGate — duplicate, size, storage, S3, rate checks |
@@ -475,8 +475,6 @@ processed/{business_id}/{document_id}/
 | `file_processor/config/verticals_config.yaml` | Vertical-specific limits, parsing, chunking, vectors |
 | `file_processor/config/processing_lambdas_config/` | Worker and Router YAML configs |
 | `file_processor/config/vertical_loader.py` | VerticalConfigLoader — loads and caches vertical settings |
-| `file_processor/di/worker_container.py` | Compatibility exports for older imports/tests; active container lives under `lambdas/worker` |
-| `file_processor/di/router_container.py` | Compatibility exports for older imports/tests; active container lives under `lambdas/router` |
 | `file_processor/core/` | Protocol definitions (processor, parser, chunker, embedder, gate) |
 | `file_processor/exceptions/` | Typed exception hierarchy |
 | `file_processor/models/document.py` | Pydantic models (message, context, chunk, result, gate) |
@@ -579,3 +577,4 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-12 | Recorded code-level prod-readiness closures | `.doc` rejection, in-flight delete defense, `chunks.jsonl`, S3 version purge, parser/embedding guardrails, MCP mismatch guard, and per-step duration logs are now live implementation truth; broader format support, scan/quarantine, lifecycle policy, and scheduled canary cadence remain deliberate deferrals. |
 | 2026-05-12 | Closed failure rollback and Bedrock-first prod-entry drift | FP rolls back vector/reference artifacts on generic pre-completion failure, BS delete fails closed if chunk cleanup fails, and prod-entry SSM/CDK now aligns to Bedrock Titan 1024d before first real data. |
 | 2026-05-12 | Recorded live E2E production-readiness fixes | Live local BS/FP/Mongo validation found and closed OpenAI request batching, partial chunk visibility before Ready, primary publish-count enforcement, staged-chunk delete cleanup, empty-upload zombie state, local multipart logging, and Makefile CDK Python drift. |
+| 2026-05-20 | Recorded legacy FP cleanup | Removed stale SAM/zip packaging, old `src`/`di` compatibility paths, unused config validator, and one-use Bedrock repository wrapper so the runtime map contains only active Lambda, bootstrap, factory, and pipeline paths. |
