@@ -72,6 +72,7 @@ Do not upload real production documents with OpenAI and plan to switch later wit
 | SQS visibility timeout | Infra | Prod config sets input 180s, worker 1800s; FP Worker Lambda timeout is 900s | Verify queue attributes after deploy | Worker `VisibilityTimeout >= 900`, expected `1800` |
 | Secrets | Infra + Ops | Secrets stack creates placeholders only | Overwrite placeholders with real values before service deploy | Secrets are not `REPLACE_ME` |
 | Alarm subscriber | Ops | Observability stack requires `alarm_email` for prod unless explicitly bypassed with `allow_missing_alarm_subscriber=true` | Deploy with subscriber or consciously override only for non-user test stacks | Confirm SNS subscription and email confirmation |
+| Shared package version | FP + Shared | FP Docker runtime pins `ominsights-shared==0.6.4` for shared Lambda/SQS/secrets/Mongo primitives | Publish `ominsights-shared` 0.6.4 to CodeArtifact or set `OMINSIGHTS_SHARED_VERSION` to an already-published compatible version before deploy | Docker build prints shared package summary and Lambda imports succeed |
 | FP service stack | FP + Infra | FP CDK consumes shared SSM params and deploys Router/Worker/Reindex Docker Lambdas | Deploy after shared infra and secrets exist | Lambdas have env vars and event sources |
 | BS trigger config | BS + Infra | BS sends SQS only when `settings.is_production` and queue URL exists | Set `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` from shared SSM/export | Upload route queues a message |
 | MCP embedding match | MCP + Infra | MCP startup guard validates required provider/model/dimensions when configured | Set MCP required provider/model/dims to match FP and vector index | MCP query embedding dimensions match stored chunks |
@@ -231,7 +232,7 @@ Acceptance:
 | `ominsights/prod/llamaparse-api-key` | Do not use for real legal prod unless explicitly approved |
 | `ominsights/prod/jwt-secret` | BS auth |
 | `ominsights/prod/ce-api-key` | BS to CE auth if configured |
-| `/ominsights/prod/file-processing/embedding-model-id` | FP `OPENAI_EMBEDDING_MODEL` in current CDK |
+| `/ominsights/prod/file-processing/embedding-model-id` | FP `BEDROCK_MODEL_ID` and `REQUIRED_EMBEDDING_MODEL` in current CDK |
 | `/ominsights/prod/context-engine/mcp-embedding-provider` | MCP/CE alignment input |
 
 Before first real document:
@@ -414,6 +415,7 @@ Before beta users, either keep this as a manual runbook or add a small recovery 
 | Overbuying infra early | Search Nodes, PrivateLink, ECS OCR workers, or canaries are built before evidence | Keep quality gates mandatory, but defer always-on cost until measured trigger |
 | Secrets still placeholders | Secrets stack creates dummy values | Overwrite and test before service deploy |
 | Atlas TLS failure | FP uses `certifi.where()`; Docker must include certifi | Verify Lambda Mongo connection before uploads |
+| Shared package not published | FP Docker installs `ominsights-shared` from CodeArtifact | Publish version 0.6.4 before FP deploy; otherwise Docker build can fail or deploy stale shared primitives |
 | Wrong vector dimensions | Atlas vector index dimension is fixed per index | Create index only after provider decision |
 | Mixed provider corpus | FP and MCP can be configured independently | Use prod fail-fast guardrails and smoke search |
 | DLQ alarms with no receiver | Topic exists; subscriber may be missing | Add/confirm email or Slack subscription |
