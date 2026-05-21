@@ -794,7 +794,7 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Did structural grounding pass? | `grounding_mode`, `grounding_passed`, `grounding_action`, `grounding_reason` | Observation-mode structural status before response envelope. It is not semantic truth proof. |
 | Did semantic grounding judge run? | CE `eval_events` with `grounding_type=semantic` | Only for globally enabled, request-opted-in, document-grounded, cache-miss turns with usable evidence. |
 | Where did latency go? | `pipeline_step_latency_ms`, tracker stages, MCP tool execution logs | Per-step CE time plus MCP tool latency and tool-specific execution outcomes. |
-| Where are durable traces? | CE `eval_events`, CE `session_memory_checkpoints`, MCP `tool_executions`, BS KB usage counters | Service-owned stores for runtime/eval/tool/product-side effects. Response cache stores only serving payload, compact tool/source refs, and a cache-safe `context_strategy` subset. |
+| Where are durable traces? | CE `eval_events`, CE `session_memory_checkpoints`, MCP `tool_executions`, BS KB usage counters | Service-owned stores for runtime/eval/tool/product-side effects. Eval events carry bounded answer/evidence excerpts for QA. Response cache stores only serving payload, compact tool/source refs, and a cache-safe `context_strategy` subset. |
 
 ### New Recipe Checklist
 
