@@ -36,6 +36,29 @@ Scope: Social presence, India legal-domain marketing, hiring/HR, and sales opera
 | WhatsApp posture | Use dedicated company identity/number when ready; avoid founder personal number/name |
 | Zoho mailbox public display | Use `OmInsights Founder` for the founder mailbox display identity | Main mailbox display was changed from the personal name to `OmInsights Founder`; the underlying Zoho account owner/profile metadata may still show the founder's personal account name inside Zoho |
 
+## India-First Setup Rule
+
+Every company account must be configured as India-first even when a platform
+defaults from browser IP, old account profile data, or United States data
+center history.
+
+Use these defaults wherever the platform allows:
+
+| Field | Required value |
+| --- | --- |
+| Country / region | India |
+| Time zone | India Standard Time / Asia-Kolkata |
+| Currency / locale | India / INR where available |
+| Public location | Amaravati, Andhra Pradesh |
+| Runtime/data region | India or Mumbai/ap-south-1 where available |
+| Address | Do not enter a street address until LLP/company registered-office posture is approved |
+| Phone | Do not enter a phone until the dedicated company number is ready |
+
+Do not accept US defaults silently. If an account cannot be moved away from a
+US data center or US timezone without MFA, provider support, phone, or entity
+documents, record the blocker and do not treat the account as real-data or
+paid-beta ready.
+
 ## Official Platform Requirements Gathered
 
 | Platform | Use for OmInsights | Required before signup / setup | Source |

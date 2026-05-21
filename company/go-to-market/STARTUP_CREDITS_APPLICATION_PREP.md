@@ -139,8 +139,8 @@ support the answer, and what still requires professional verification.
 
 Initial customers are Indian litigation lawyers, solo advocates, 2-5 lawyer
 chambers, and document-heavy professional service teams. Expansion may later
-include chartered accountants, consultants, Middle East/Southeast Asia legal
-teams, and US/EU professional service firms.
+include Indian chartered accountants, consultants, and other India-first
+document-heavy professional teams.
 
 #### Why AWS
 
