@@ -105,13 +105,13 @@ Evidence files:
 
 | Concern | Files |
 |---------|-------|
-| FP embedder selection | `om-insights-file-processing/file_processor/di/worker_container.py` |
-| FP chunk metadata write | `om-insights-file-processing/file_processor/processing/pipeline.py`, `storage/mongodb_store.py` |
+| FP embedder selection | `om-insights-file-processing/file_processor/lambdas/worker/container.py` |
+| FP chunk metadata write | `om-insights-file-processing/file_processor/processing/document_processor.py`, `file_processor/repositories/mongo_chunk_index.py` |
 | MCP query embedding | `om-insights-mcp-servers/mcp_server/executor/embeddings.py` |
 | MCP search runtime | `om-insights-mcp-servers/mcp_server/executor/handlers/core/document_search.py` |
 | Vector index script | `om-insights-mcp-servers/scripts/create_vector_index.py` |
 | Standard/text indexes | `om-insights-business-service/scripts/setup_mongodb_indexes.py` |
-| Parsed text backup | `om-insights-file-processing/file_processor/processing/pipeline.py` |
+| Parsed text backup | `om-insights-file-processing/file_processor/processing/reference_artifacts.py` |
 
 ## 6. MongoDB Atlas, Indexing, and Network Alignment
 
@@ -487,3 +487,4 @@ Before the first real production document, execute the deployment gates in [Docu
 | 2026-05-07 | Linked PoA production readiness runbook | Provider choice is not production-safe until Atlas index dimensions, FP/MCP config, networking, secrets, and smoke proof are verified together |
 | 2026-05-12 | Added phased format/parser/DR alignment | Captures `.doc` truth gap, future Docling/AWS-native parser evaluation, malware scan decision point, in-flight delete defense, S3 versioned-delete semantics, and `chunks.jsonl` as a prod-entry DR artifact rather than pre-prod work. |
 | 2026-05-12 | Recorded implementation of prod-entry guardrails | `.doc` rejection, in-flight delete defense, default-mode `chunks.jsonl`, S3 version purge, FP/MCP embedding guardrails, parser allowlist, and prod alarm subscriber enforcement are now implementation truth; lifecycle policy, broad format support, scan/quarantine, and scheduled canaries remain deferred. |
+| 2026-05-21 | Updated FP service-split evidence paths | Provider/corpus decisions are unchanged; evidence paths now point at `lambdas/worker/container.py`, adapter modules, processing collaborators, and repositories. |

@@ -55,9 +55,9 @@ This document does not:
 |--------|-------------|-------------------|----------|
 | `uploaded` | Business Service | File bytes stored (S3 or local), document metadata record exists in MongoDB, processing not yet started | `api/v1/user/documents/document_routes.py` upload_document() |
 | `processing` | FP Gate (prod only) | In prod: Router gate accepted the message, validated no duplicates/limits/rate, and marked document before forwarding to worker queue. In local dev, this status is normally not set because the worker is called directly; documents move from `uploaded` to `completed` or `failed`. | `gate.py` _mark_processing(), `app.py` (local bypass) |
-| `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB chunks published into tenant query scope, reference files written to S3/local processed storage, status updated. Secondary vector stores may fail non-fatally. | `pipeline.py` process(), _write_to_vector_stores(), _publish_vector_stores() |
-| `completed` (knowledge_base mode) | FP Worker pipeline | Parsed and reference files written to S3. Zero chunks by design — KB mode only needs extracted text, not vector chunks. | `pipeline.py` process(), knowledge_base branch |
-| `failed` | FP Worker pipeline | Pipeline threw an exception, error message recorded in `processing_error` field, document is not usable for retrieval. | `pipeline.py` _fail(), outer except block |
+| `completed` (default mode) | FP Worker pipeline | Parsed, chunked, embedded, primary MongoDB chunks published into tenant query scope, reference files written to S3/local processed storage, status updated. Secondary chunk indexes may fail non-fatally. | `processing/document_processor.py` process(), _write_to_chunk_indexes(), _publish_chunk_indexes() |
+| `completed` (knowledge_base mode) | FP Worker pipeline | Parsed and reference files written to S3. Zero chunks by design — KB mode only needs extracted text, not vector chunks. | `processing/document_processor.py` process(), knowledge_base branch |
+| `failed` | FP Worker pipeline | Pipeline threw an exception, error message recorded in `processing_error` field, document is not usable for retrieval. | `processing/document_processor.py` _fail(), outer except block |
 
 ### The Central Contract
 
@@ -128,21 +128,21 @@ For a component-by-component local vs production map, use `FILE_PROCESSING_LOCAL
 
 ## 4. Pipeline Steps (What Actually Executes)
 
-All steps are in `pipeline.py` `DocumentProcessor.process()`:
+The orchestration entrypoint is `processing/document_processor.py` `DocumentProcessor.process()`. Helper collaborators own embedding context, embedding validation, reference artifacts, rollback, and document status persistence.
 
 | Step | What Happens | Failure Behavior |
 |------|-------------|-----------------|
-| 1. Download | `s3_adapter.get_object(bucket, key)` — local reads from disk, prod reads from S3 | Exception → pipeline fails, document marked `failed` |
+| 1. Download | `object_storage.get_object(bucket, key)` — local reads from disk, prod reads from S3 | Exception → pipeline fails, document marked `failed` |
 | 2. Parse | LlamaParse (if API key configured) or BasicTextParser (PyMuPDF/python-docx/chardet) | Exception → pipeline fails |
 | 3. Chunk | `DocumentChunker.chunk()` — header-based with fallback to paragraph then recursive | Empty result → pipeline fails with "no chunks" |
 | 4. Embed | `embedder.embed_batch(texts)` — contextual embedding with document metadata prepended | Exception → pipeline fails |
-| 5. Vector Store | Iterates configured stores, with `vector_stores[0]` as primary and index 1+ as secondary | Primary failure re-raises and marks document `failed`; secondary failures log and continue; empty store list logs and continues |
-| 6. S3 Reference | Writes `extracted.md`, `metadata.json`, and default-mode `chunks.jsonl` to `processed/{business_id}/{document_id}/` | Exception → pipeline fails |
-| 7. Status Update | Tenant-scoped document status update by `business_id` and document id | Exception → pipeline fails |
+| 5. Chunk Index | Iterates configured indexes, with `chunk_indexes[0]` as primary and index 1+ as secondary | Primary failure re-raises and marks document `failed`; secondary failures log and continue; empty index list logs and continues |
+| 6. Reference Artifacts | Writes `extracted.md`, `metadata.json`, and default-mode `chunks.jsonl` to `processed/{business_id}/{document_id}/` | Exception → pipeline fails |
+| 7. Status Update | Tenant-scoped document status update through `DocumentStatusRepository` | Exception → pipeline fails |
 
 **Knowledge_base mode:** Steps 3-5 are skipped entirely. Only parse, reference write, and status update execute.
 
-**Evidence:** `pipeline.py` process(), _write_to_vector_stores()
+**Evidence:** `processing/document_processor.py`, `processing/reference_artifacts.py`, `processing/rollback.py`, `repositories/document_status.py`
 
 ---
 
@@ -152,13 +152,13 @@ All steps are in `pipeline.py` `DocumentProcessor.process()`:
 |---------|-----------------|----------------------|----------|
 | Embedding provider | `embedding.provider: openai`; `embedding.model: text-embedding-3-small` | Local/default uses OpenAI for test-data development. Prod-entry CDK/SSM pins Bedrock Titan before the first real corpus. | `document_worker_config.yaml`, `factories/embedder.py`, `file_processing_stack.py`, `secrets_stack.py` |
 | Embedding dimensions | `embedding.dimensions: 1536` | Local/default OpenAI uses 1536 dimensions. Prod-entry Bedrock uses 1024 dimensions and the Atlas `vector_index` must match. | `document_worker_config.yaml`, `bootstrap/validation.py`, `file_processing_stack.py`, `secrets_stack.py` |
-| Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `openai_embedder.py`, `factories/embedder.py` |
-| Embedding batch size | `embedding.max_batch_size: 128` | OpenAI local/default requests are split into provider-sized batches. Live near-10MB TXT testing hit OpenAI's request token cap before batching; batching preserves order and avoids one giant embedding request. | `document_worker_config.yaml`, `openai_embedder.py`, `factories/embedder.py`, `test_openai_embedder.py` |
+| Embedding timeout | `embedding.timeout_seconds: 60` | OpenAI client receives an explicit timeout so embedding calls do not consume the whole Worker Lambda budget. | `document_worker_config.yaml`, `adapters/embeddings/openai.py`, `factories/embedder.py` |
+| Embedding batch size | `embedding.max_batch_size: 128` | OpenAI local/default requests are split into provider-sized batches. Live near-10MB TXT testing hit OpenAI's request token cap before batching; batching preserves order and avoids one giant embedding request. | `document_worker_config.yaml`, `adapters/embeddings/openai.py`, `factories/embedder.py`, `test_openai_embedder.py` |
 | Parser provider | `parser.provider: auto`; `guardrails.allowed_parser_providers` empty by default | Local/dev auto mode preserves current behavior: use LlamaParse when credentials exist, otherwise BasicText. Prod CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` so confidential client documents do not leave AWS because a LlamaParse secret exists. | `document_worker_config.yaml`, `factories/parser.py`, `bootstrap/validation.py`, `file_processing_stack.py` common_env |
-| LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 900s Worker Lambda timeout. | `document_worker_config.yaml`, `llamaparse_parser.py` |
-| Mongo chunk insert batch size | `mongodb.chunk_insert_batch_size: 100` | MongoDB chunk inserts are batched and staged outside tenant query scope, then published only after reference artifacts are durable. | `document_worker_config.yaml`, `mongodb_store.py`, `pipeline.py` |
+| LlamaParse timeout | `llamaparse.timeout_seconds: 240` | Explicitly passed to LlamaParse `max_timeout` and `job_timeout_in_seconds`, below the 900s Worker Lambda timeout. | `document_worker_config.yaml`, `adapters/parsers/llamaparse.py` |
+| Mongo chunk insert batch size | `mongodb.chunk_insert_batch_size: 100` | MongoDB chunk inserts are batched and staged outside tenant query scope, then published only after reference artifacts are durable. | `document_worker_config.yaml`, `repositories/mongo_chunk_index.py`, `processing/document_processor.py` |
 | Embedding guardrail | Required provider/model/dimensions empty by YAML default | Prod-entry CDK/SSM now sets `REQUIRED_EMBEDDING_PROVIDER=bedrock`, `REQUIRED_EMBEDDING_MODEL=amazon.titan-embed-text-v2:0`, and `REQUIRED_EMBEDDING_DIMENSIONS=1024` so the first real corpus starts on the final provider contract. Local/default YAML remains OpenAI for test-data development. | `document_worker_config.yaml`, `bootstrap/validation.py`, `file_processing_stack.py` common_env |
-| S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. MongoDBVectorStore is the only active store locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `factories/vector_stores.py`, `s3_vectors_store.py` enabled flag |
+| S3 Vectors | `s3_vectors.enabled: false` in config | Disabled/stubbed by default. `MongoChunkIndexRepository` is the only active chunk index locally. In prod, S3VectorsStore is added to the list, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to no-op stub mode unless explicitly enabled elsewhere. | `document_worker_config.yaml`, `factories/chunk_indexes.py`, `adapters/vector_indexes/s3_vectors.py` enabled flag |
 | Vertical parsing instruction | Defined in `verticals_config.yaml` (legal has detailed instruction) | **Never injected.** Parser is constructed once at container cold start from global `llamaparse.*` config. Pipeline never reads `vertical_config.parsing.parsing_instruction` and passes it to the parser. | `factories/parser.py`, `vertical_loader.py` _build_parsing() |
 | Subscription tier limits | Defined in `verticals_config.yaml` (free/pro/enterprise) | **Never enforced.** Gate only uses vertical-based limits. `get_subscription_tier_limits()` exists but is never called. | `verticals_config.yaml` subscription_tiers section, `gate.py` _get_limits() |
 | Database name | `mongodb.database: ominsights` (worker config default) | Prod CDK overrides to `business-service` via `MONGODB_DATABASE` env var | `file_processing_stack.py` common_env |
@@ -171,15 +171,15 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 ## 6. Verified Gaps (Silent Correctness Drift)
 
-### Closed 2026-05-06: Vector Store Write Failure → False `completed`
+### Closed 2026-05-06: Chunk Index Write Failure → False `completed`
 
-**Previous behavior:** `_write_to_vector_stores()` iterated all stores. If MongoDB chunk write threw, the exception was caught, logged, and swallowed. Pipeline proceeded to Step 6 and Step 7. Document was marked `completed` with `chunks_count=N`.
+**Previous behavior:** `_write_to_chunk_indexes()` iterated all stores. If MongoDB chunk write threw, the exception was caught, logged, and swallowed. Pipeline proceeded to Step 6 and Step 7. Document was marked `completed` with `chunks_count=N`.
 
-**Current behavior:** `vector_stores[0]` is the primary retrieval store. If it throws, the exception is re-raised so the outer pipeline marks the document `failed` and records `processing_error`. Secondary stores remain non-fatal.
+**Current behavior:** `chunk_indexes[0]` is the primary retrieval store. If it throws, the exception is re-raised so the outer pipeline marks the document `failed` and records `processing_error`. Secondary stores remain non-fatal.
 
 **Impact:** Default-mode `completed` now means the authoritative MongoDB chunk write succeeded and FP did not store empty/mismatched embedding vectors. It still does not prove MCP query-time embedding/model alignment, cache freshness, or delete cleanup.
 
-**Evidence:** `pipeline.py` _write_to_vector_stores(), _validate_embeddings(); `file_processor/tests/test_pipeline_vector_store_contract.py`.
+**Evidence:** `processing/document_processor.py` _write_to_chunk_indexes(), EmbeddingValidator.validate(); `file_processor/tests/test_pipeline_vector_store_contract.py`.
 
 ---
 
@@ -187,11 +187,11 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Previous behavior:** For large documents, MongoDB chunks were inserted directly under the real `business_id` before reference artifacts were written and before document status was set to `completed`. MCP searches by `business_id`, so a query during processing could retrieve partial chunks from a document that was still `uploaded` or later failed.
 
-**Current behavior:** MongoDBVectorStore stages chunks with `business_id="__indexing__:{business_id}"`, `target_business_id={business_id}`, and `searchable=false`. After reference artifacts are written and the document still exists, FP publishes chunks by moving them to the real `business_id`, setting `searchable=true`, and then marking the document `completed`. Primary publish failure or publish-count mismatch is fatal and rolls back staged chunks.
+**Current behavior:** MongoChunkIndexRepository stages chunks with `business_id="__indexing__:{business_id}"`, `target_business_id={business_id}`, and `searchable=false`. After reference artifacts are written and the document still exists, FP publishes chunks by moving them to the real `business_id`, setting `searchable=true`, and then marking the document `completed`. Primary publish failure or publish-count mismatch is fatal and rolls back staged chunks.
 
 **Impact:** Default-mode `completed` means the primary chunks have been published into the authoritative tenant scope. In-flight chunks are not visible to MCP's tenant-scoped retrieval path.
 
-**Evidence:** `mongodb_store.py` `store_vectors()` / `publish_vectors()`; `pipeline.py` `_publish_vector_stores()`; `test_mongodb_vector_store.py`; live medium upload QA on 2026-05-12 processed 434 chunks with zero tenant-visible chunks before completion and zero staged chunks after completion; live large upload QA processed 2447 chunks and deleted cleanly.
+**Evidence:** `repositories/mongo_chunk_index.py` `store_vectors()` / `publish_vectors()`; `processing/document_processor.py` `_publish_chunk_indexes()`; `test_mongo_chunk_index_repository.py`; live medium upload QA on 2026-05-12 processed 434 chunks with zero tenant-visible chunks before completion and zero staged chunks after completion; live large upload QA processed 2447 chunks and deleted cleanly.
 
 ---
 
@@ -220,9 +220,10 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 **Previous behavior:** Multiple files used deprecated `datetime.utcnow()` instead of `datetime.now(timezone.utc)`.
 
 **Closed locations:**
-- `pipeline.py` _update_status(), _write_reference_to_s3()
+- `repositories/document_status.py` mark_completed(), mark_failed()
+- `processing/reference_artifacts.py` write()
 - `models/document.py` DocumentProcessingResult.processed_at
-- `storage/mongodb_store.py` store_vectors() created_at
+- `repositories/mongo_chunk_index.py` store_vectors() created_at
 - `ingestion/gate.py` _mark_processing()
 
 **Current behavior:** The reviewed FP code no longer contains `datetime.utcnow()`. Touched timestamp paths use timezone-aware UTC.
@@ -237,7 +238,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Impact:** Empty or missing vertical no longer leaks legal-specific behavior into the FP shell.
 
-**Evidence:** `gate.py` validate_and_route(), `pipeline.py` _write_to_vector_stores().
+**Evidence:** `gate.py` validate_and_route(), `processing/document_processor.py` _write_to_chunk_indexes().
 
 ---
 
@@ -277,7 +278,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Impact:** The document status still records the failure, and the SQS partial-retry contract now receives the retry signal it needs for transient failures.
 
-**Evidence:** `pipeline.py` outer `except`, `worker_service.py` _run_pipeline(), `lambdas/worker/handler.py` batchItemFailures logic, `test_worker_service_retry_contract.py`.
+**Evidence:** `processing/document_processor.py` outer `except`, `worker_service.py` _run_pipeline(), `lambdas/worker/handler.py` batchItemFailures logic, `test_worker_service_retry_contract.py`.
 
 ---
 
@@ -311,7 +312,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Residual risk:** This is an application-level race defense, not a distributed transaction across documents/chunks/S3. Periodic orphan cleanup is still useful for historical residue and rare failure windows.
 
-**Evidence:** `document_service.py` `DocumentDeletionCleanupError`, `_delete_from_s3()`, `_delete_s3_prefix()`; `api/v1/user/documents/document_routes.py` delete route 500 mapping; `pipeline.py` `_rollback_artifacts_after_failure()`, `_delete_from_vector_stores()`, `_delete_reference_files()`; `test_document_service.py`; `test_user_document_upload_route.py`; `test_pipeline_vector_store_contract.py`.
+**Evidence:** `document_service.py` `DocumentDeletionCleanupError`, `_delete_from_s3()`, `_delete_s3_prefix()`; `api/v1/user/documents/document_routes.py` delete route 500 mapping; `processing/document_processor.py` `_rollback_artifacts_after_failure()`, `rollback.delete_from_chunk_indexes()`, `rollback.delete_reference_files()`; `test_document_service.py`; `test_user_document_upload_route.py`; `test_pipeline_vector_store_contract.py`.
 
 ---
 
@@ -323,7 +324,7 @@ The embedding truth is the most dangerous drift. Local/dev chunks are OpenAI 153
 
 **Phase guidance:** Treat `chunks.jsonl` as disaster recovery only, not a retrieval store. It must be deleted with the document and remains valid only under the same embedding contract.
 
-**Evidence:** `pipeline.py` `_write_reference_to_s3()`, `_chunks_jsonl()`; `test_pipeline_vector_store_contract.py`; BS processed-prefix delete covers `chunks.jsonl`.
+**Evidence:** `processing/document_processor.py` `_write_reference_artifacts()`, `_chunks_jsonl()`; `test_pipeline_vector_store_contract.py`; BS processed-prefix delete covers `chunks.jsonl`.
 
 ---
 
@@ -463,19 +464,27 @@ processed/{business_id}/{document_id}/
 | `file_processor/services/router_service.py` | Gate validation orchestration |
 | `file_processor/services/worker_service.py` | Pipeline orchestration, error classification |
 | `file_processor/ingestion/gate.py` | DocumentGate — duplicate, size, storage, S3, rate checks |
-| `file_processor/processing/pipeline.py` | DocumentProcessor — the 7-step pipeline |
-| `file_processor/processing/openai_embedder.py` | OpenAI embedding adapter (local/default path; prod-entry uses Bedrock through the configured provider switch) |
-| `file_processor/parsing/llamaparse_parser.py` | LlamaParse parser (primary) |
-| `file_processor/parsing/basic_text_parser.py` | PyMuPDF/python-docx fallback parser |
+| `file_processor/processing/document_processor.py` | DocumentProcessor — the 7-step pipeline orchestrator |
+| `file_processor/processing/embedding_context.py` | Builds embedding-only contextual text and safe metadata passthrough |
+| `file_processor/processing/embedding_validation.py` | Fails empty, missing, or dimension-inconsistent embeddings before storage |
+| `file_processor/processing/reference_artifacts.py` | Writes `extracted.md`, `metadata.json`, and `chunks.jsonl` |
+| `file_processor/processing/rollback.py` | Rolls back chunk indexes and processed reference artifacts after failure/delete races |
+| `file_processor/adapters/embeddings/openai.py` | OpenAI embedding adapter (local/default path; prod-entry uses Bedrock through the configured provider switch) |
+| `file_processor/adapters/embeddings/bedrock.py` | Bedrock Titan embedding adapter |
+| `file_processor/adapters/parsers/llamaparse.py` | LlamaParse parser adapter |
+| `file_processor/adapters/parsers/basic_text.py` | PyMuPDF/python-docx fallback parser adapter |
 | `file_processor/chunking/document_chunker.py` | Header-based + paragraph + recursive chunking |
-| `file_processor/storage/mongodb_store.py` | MongoDBVectorStore — primary chunk storage |
-| `file_processor/storage/local_storage_adapter.py` | Local disk adapter (dev only) |
-| `file_processor/factories/` | Provider/adapter factories for parser, embedder, storage, vector stores, and Mongo client |
+| `file_processor/repositories/mongo_chunk_index.py` | MongoChunkIndexRepository — primary chunk index and staged publish semantics |
+| `file_processor/repositories/document_status.py` | Tenant-scoped document existence and status persistence |
+| `file_processor/adapters/object_storage/local.py` | Local disk object-storage adapter (dev only) |
+| `file_processor/adapters/object_storage/s3.py` | S3 object-storage adapter |
+| `file_processor/adapters/vector_indexes/s3_vectors.py` | Secondary S3 Vectors adapter/stub |
+| `file_processor/factories/` | Provider/adapter factories for parser, embedder, storage, chunk indexes, and Mongo client |
 | `file_processor/bootstrap/` | Config overrides and cold-start validation guardrails |
 | `file_processor/config/verticals_config.yaml` | Vertical-specific limits, parsing, chunking, vectors |
 | `file_processor/config/processing_lambdas_config/` | Worker and Router YAML configs |
 | `file_processor/config/vertical_loader.py` | VerticalConfigLoader — loads and caches vertical settings |
-| `file_processor/core/` | Protocol definitions (processor, parser, chunker, embedder, gate) |
+| `file_processor/contracts/` | Protocol definitions (record processor, document processor, parser, chunker, embedder, gate, object storage, chunk index) |
 | `file_processor/exceptions/` | Typed exception hierarchy |
 | `file_processor/models/document.py` | Pydantic models (message, context, chunk, result, gate) |
 | `infra/stacks/file_processing_stack.py` | CDK stack (Router + Worker + Reindex Lambdas) |
@@ -487,7 +496,7 @@ processed/{business_id}/{document_id}/
 | Check | Result |
 |-------|--------|
 | `python3 -m compileall -q app.py file_processor` | Pass — no syntax errors |
-| `python3 -m pytest file_processor/tests/ -v` | Pass — vector-store trust, embedding/parser config, provider guardrail, metadata, and gate dry-run tests passed |
+| `python3 -m pytest file_processor/tests/ -v` | Pass — chunk-index trust, embedding/parser config, provider guardrail, metadata, and gate dry-run tests passed |
 | CDK stack review | Confirms Docker-based Lambdas, prod-entry Bedrock guardrails, business-service DB |
 | BS trigger review | Confirms HTTP local / SQS prod split |
 | MCP document_search review | Confirms MongoDB `document_chunks` as retrieval source |
@@ -565,7 +574,7 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-06 | Tightened status guarantees, stale-doc warnings, retry gap, and lean strategy frame | Principal-engineer review found current-state precision and sequencing gaps |
 | 2026-05-06 | Added anti-pattern learning and next-on-touch standards | Global agent strategy now treats FP as a compounding improvement surface instead of a frozen legacy pattern to copy |
 | 2026-05-06 | Clarified proportional fix-on-touch guidance | FP governance should guide real engineering judgment without forcing over-restrictive process or unnecessary rewrites |
-| 2026-05-06 | Recorded P1 trust-fix implementation | Primary MongoDB vector-store failures are now fatal, FP embedding config reflects OpenAI runtime truth, and touched timestamp debt was removed |
+| 2026-05-06 | Recorded P1 trust-fix implementation | Primary MongoDB chunk-index failures are now fatal, FP embedding config reflects OpenAI runtime truth, and touched timestamp debt was removed |
 | 2026-05-06 | Closed neutral vertical fallback debt | Production gate now falls back to `all` instead of `legal`, matching the vertical-agnostic shell contract |
 | 2026-05-06 | Recorded provider guardrails, parser selection, stored embedding metadata, and local gate-check | Captures the implementation path for future Bedrock/prod readiness without changing current OpenAI runtime behavior |
 | 2026-05-07 | Recorded local storage alignment from live QA | Browser/API testing found local BS uploads were trying S3 and FP/BS local paths could diverge; `start_all.sh` now keeps local raw artifacts on one absolute shared path |
@@ -578,3 +587,4 @@ This section converts the verified gaps into a lean improvement loop. It does no
 | 2026-05-12 | Closed failure rollback and Bedrock-first prod-entry drift | FP rolls back vector/reference artifacts on generic pre-completion failure, BS delete fails closed if chunk cleanup fails, and prod-entry SSM/CDK now aligns to Bedrock Titan 1024d before first real data. |
 | 2026-05-12 | Recorded live E2E production-readiness fixes | Live local BS/FP/Mongo validation found and closed OpenAI request batching, partial chunk visibility before Ready, primary publish-count enforcement, staged-chunk delete cleanup, empty-upload zombie state, local multipart logging, and Makefile CDK Python drift. |
 | 2026-05-20 | Recorded legacy FP cleanup | Removed stale SAM/zip packaging, old `src`/`di` compatibility paths, unused config validator, and one-use Bedrock repository wrapper so the runtime map contains only active Lambda, bootstrap, factory, and pipeline paths. |
+| 2026-05-21 | Recorded FP service-split refactor | Protocols moved to `contracts/`, provider/client integrations moved to `adapters/`, Mongo chunk/status persistence moved to `repositories/`, and the pipeline split into a readable processor plus focused processing collaborators. |
