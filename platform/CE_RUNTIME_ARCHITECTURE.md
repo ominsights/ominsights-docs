@@ -401,14 +401,14 @@ flowchart TD
     KBExec -- "parse, validation, timeout, or executor error" --> KBFailOpen["Return Pass 1<br/>add KB_REFINEMENT_* degraded warning"]
     KBFailOpen --> GroundInput
 
-    GroundInput --> Ground["AnswerGroundingStep<br/>deterministic no-IO guard<br/>observation fields into context_strategy.actual"]
+    GroundInput --> Ground["AnswerGroundingStep<br/>deterministic structural no-IO guard<br/>observation fields into context_strategy.actual"]
     Ground --> Post["PostLLMStep<br/>DefaultPostLLMExecutor schedules background work"]
     Post --> Public["PublicResponseStep<br/>response envelope with context_strategy.recipe_name"]
 
     Post -. "fire-and-forget" .-> Persist["PersistenceCoordinator<br/>session memory write, rolling summary,<br/>MongoDB session checkpoint"]
     Persist --> SummaryLLM["summarization LLM<br/>compression, rollup,<br/>summary cap re-compression"]
     Post -. "fire-and-forget" .-> KBUsage["KB usage tracking to Business Service<br/>bounded warning-only call"]
-    Post -. "fire-and-forget" .-> Hooks["PostTurnHookProtocol hooks<br/>eval events and analytics"]
+    Post -. "fire-and-forget" .-> Hooks["PostTurnHookProtocol hooks<br/>structural eval event + optional semantic judge<br/>analytics in eval_events"]
   end
 
   classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
@@ -450,6 +450,7 @@ flowchart LR
     subgraph MemoryCalls["After response is built"]
       direction LR
       Summary["Memory compression and summaries<br/>summarization LLM<br/>rolling summary and recap maintenance"]
+      SemanticJudge["SemanticGroundingEvalHook<br/>fast LLM, opt-in observe mode<br/>document-grounded cache-miss eval only"]
     end
   end
 
@@ -461,11 +462,12 @@ flowchart LR
   Synth --> Refine
   Strong -. "candidate model role for synthesis or routed work" .-> Synth
   Synth -. "turn state" .-> Summary
+  Synth -. "answer + evidence telemetry" .-> SemanticJudge
 
   classDef llm fill:#fff3e0,stroke:#ef6c00,color:#4a2600;
   classDef det fill:#e8f5e9,stroke:#2e7d32,color:#0b3d16;
   classDef mcp fill:#ede7f6,stroke:#5e35b1,color:#1f0d3d;
-  class PlanRefine,ToolSelect,EvidencePlan,Recovery,TemplateTool,Synth,Strong,Refine,Summary llm;
+  class PlanRefine,ToolSelect,EvidencePlan,Recovery,TemplateTool,Synth,Strong,Refine,Summary,SemanticJudge llm;
 ```
 
 ```mermaid
@@ -495,8 +497,8 @@ flowchart TD
     L0 --> ProviderLLM["Provider LLM call"]
 
     ProviderLLM --> Public["PublicResponseStep builds response"]
-    Public --> L2Write["Layer 2 response cache write<br/>schedule_response_cache_write<br/>fire-and-forget after cache miss"]
-    L2Write --> L2Store["Response cache store<br/>Tier 1 exact index<br/>Tier 2 session semantic index only with request opt-in"]
+    Public --> L2Write["Layer 2 response cache write<br/>schedule_response_cache_write<br/>cache-safe strategy subset only<br/>fire-and-forget after cache miss"]
+    L2Write --> L2Store["Response cache store<br/>response text + compact tool/source refs<br/>Tier 1 exact index<br/>Tier 2 session semantic index only with request opt-in"]
 
     ArtifactInjected["Runtime artifacts injected into tool args"] -. "skip tool-result cache for freshness" .-> L1Read
   end
@@ -531,7 +533,7 @@ flowchart TD
       LoadC["ContextLoadingContainer<br/>session memory, Business Service KB,<br/>cross-session checkpoints"]
       FusionC["FusionContainer<br/>context needs, scope continuity,<br/>plan refiner, MCP context assembly,<br/>prompt builder"]
       ModelC["ModelRoutingContainer<br/>ModelSelector by request policy,<br/>tier, timeout"]
-      QualityC["AnswerQualityContainer<br/>grounding guard and eval event writer"]
+      QualityC["AnswerQualityContainer<br/>structural guard, eval writer,<br/>optional semantic grounding hook"]
       PostC["PostTurnContainer<br/>persistence coordinator and summarization"]
     end
 
@@ -624,7 +626,7 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Path | Public envelope | Must preserve |
 |---|---|---|
 | Conversational query | `ContextEngineQueryResponse(success, data=CEResponseData, error)` | `data.response`, `response_mode`, `tools_used`, `sources`, `token_usage`, `context_strategy`, `execution_warnings`, `cache`, `debug_logs`. |
-| Exact response-cache hit | Same `CEResponseData` via cached `InternalResponseBundle` | No recipe processor runs, but `cache.hit=true`, cache tier, grounding metadata, and `context_strategy.recipe_name` must still be present. |
+| Exact response-cache hit | Same `CEResponseData` via cached `InternalResponseBundle` | No recipe processor runs, but `cache.hit=true`, cache tier, minimal structural grounding metadata, and `context_strategy.recipe_name` must still be present. |
 | Semantic session-cache hit | Same `CEResponseData` after `conversational_semantic_cache_continuation` | `context_strategy.recipe_name=conversational_semantic_cache_continuation`; tools are skipped but cached tool evidence may be reused for synthesis/grounding. |
 | Structured extraction | `MCPResponse(success=true, data={status,response,structured_data,token_usage,model_name,degradation_level,degraded_reason})` | CE transport success is separate from extraction status. A pipeline/tool failure returns `status=failed` in `data`, not a raw transport crash. |
 
@@ -645,8 +647,8 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | `ToolResultPreLLMResultStep` | `mcp_context`, `tool_result` | empty `final_messages`, `debug_logs`, `pre_llm_result` | `StructuredResponseStep` | Only for tool-result recipes that return structured output without LLM synthesis. |
 | `LLMSynthesisStep` | `pre_llm_result.final_messages`, `mcp_context.policy` | `llm_result`, `response_mode`, `evidence_messages`, `context_strategy` | KB refinement, grounding, PostLLM, public response | Skip only when the route response is entirely tool-derived. |
 | `KBRefinementStep` | `llm_result`, KB context, request policy | updated `llm_result`, `kb_refinement_triggered` | Grounding and final response | Conditional; runs only when selected KB templates/exemplars/checklists justify Pass 2. |
-| `AnswerGroundingStep` | answer text, tool messages, request filters, `context_strategy` | `grounding_result`, grounding fields under `context_strategy.actual` | Public response, eval hooks, cache metadata | Should stay inline for user-visible answers; no network IO. |
-| `PostLLMStep` | `request`, `mcp_context`, `llm_result`, `grounding_result`, KB usage | schedules async persistence/hooks | Session memory, summaries, checkpoints, eval events, KB usage | Skip only for routes that intentionally do not write conversational memory or telemetry. |
+| `AnswerGroundingStep` | answer text, tool messages, request filters, `context_strategy` | `grounding_result`, structural grounding fields under `context_strategy.actual` | Public response and eval hooks | Should stay inline for user-visible answers; no network IO and no semantic truth judgment. |
+| `PostLLMStep` | `request`, `mcp_context`, `llm_result`, `grounding_result`, KB usage | schedules async persistence/hooks | Session memory, summaries, checkpoints, structural/semantic eval events, KB usage | Skip only for routes that intentionally do not write conversational memory or telemetry. |
 | `PublicResponseStep` | `llm_result`, `tool_result`, `grounding_result`, `context_strategy` | `response_bundle` | HTTP response and response-cache write | Required for conversational response routes. |
 | `StructuredResponseStep` | `tool_result`, `context_strategy`, request | `response_bundle` with `structured_data` | `/extract` HTTP response | Required for structured extraction and future tool-only machine-readable recipes. |
 
@@ -789,9 +791,10 @@ Use this section when deciding whether a new recipe can skip, replace, or reorde
 | Why did cache route a request this way? | `ce_cache_routing_outcome` structured log | Recipe selected, cache hit tier, timing, identity fields, and warning codes for cache bypass/miss/hit decisions. |
 | Which model path ran? | `context_strategy.actual.llm_tier`, `llm_model_label`, `llm_timeout_seconds`, `token_usage` | Synthesis model tier, timeout, and token cost. |
 | Did KB influence output? | `kb_entries_loaded`, `kb_refinement_triggered`, `kb_refinement_accepted`, warnings | Whether ambient KB was loaded and whether Pass 2 refinement changed the answer. |
-| Did grounding pass? | `grounding_mode`, `grounding_passed`, `grounding_action`, `grounding_reason` | Observation-mode grounding status before response envelope. |
+| Did structural grounding pass? | `grounding_mode`, `grounding_passed`, `grounding_action`, `grounding_reason` | Observation-mode structural status before response envelope. It is not semantic truth proof. |
+| Did semantic grounding judge run? | CE `eval_events` with `grounding_type=semantic` | Only for globally enabled, request-opted-in, document-grounded, cache-miss turns with usable evidence. |
 | Where did latency go? | `pipeline_step_latency_ms`, tracker stages, MCP tool execution logs | Per-step CE time plus MCP tool latency and tool-specific execution outcomes. |
-| Where are durable traces? | CE `eval_events`, CE `session_memory_checkpoints`, MCP `tool_executions`, BS KB usage counters | Service-owned stores for runtime/eval/tool/product-side effects. |
+| Where are durable traces? | CE `eval_events`, CE `session_memory_checkpoints`, MCP `tool_executions`, BS KB usage counters | Service-owned stores for runtime/eval/tool/product-side effects. Response cache stores only serving payload, compact tool/source refs, and a cache-safe `context_strategy` subset. |
 
 ### New Recipe Checklist
 
