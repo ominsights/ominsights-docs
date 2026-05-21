@@ -97,13 +97,11 @@ Not yet live-certified:
 Internal sources already reviewed:
 
 - `ominsights-docs/verticals/legal/LEGAL_VERTICAL_MATTER_READINESS_STRATEGY.md`
-- `ominsights-docs/platform/features/BUSINESS_MODE_READINESS_PLAN.md`
-- `ominsights-docs/platform/features/PAYMENT_ARCHITECTURE_GATE_REQUIREMENTS.md`
-- `ominsights-docs/platform/features/PAYMENT_ARCHITECTURE_GATE_DESIGN.md`
-- `ominsights-docs/QA/QA_WORK_10_PAYMENT_GATE_E2E_2026-05-05.md`
-- `ominsights-docs/QA/QA_WORK_11_PLAN_ENFORCEMENT_MATRIX_2026-05-05.md`
-- `ominsights-docs/platform/qa/QA_WORK_15_BROWSER_CE_PHASE2_GATE_2026-05-06.md`
-- `ominsights-docs/platform/OMINSIGHTS_PLATFORM_ARCHITECTURE.md`
+- `ominsights-docs/features/business-mode/BUSINESS_MODE_READINESS_PLAN.md`
+- `ominsights-docs/features/payments/PAYMENT_ARCHITECTURE_GATE_REQUIREMENTS.md`
+- `ominsights-docs/features/payments/PAYMENT_ARCHITECTURE_GATE_DESIGN.md`
+- Historical payment and CE Phase 2 QA reports reviewed during the original plan are not current implementation law; current QA evidence lives under `ominsights-docs/qa/`.
+- `ominsights-docs/architecture/OMINSIGHTS_PLATFORM_ARCHITECTURE.md`
 - `.ai-playbooks/bs-playbook.md`
 - `.ai-playbooks/bs-vertical-depth-lld.md`
 - `.ai-playbooks/ui-playbook.md`
@@ -648,7 +646,7 @@ Make OmInsights safe to monetize, meter, and later share across a chamber before
 Reference plan:
 
 ```text
-ominsights-docs/platform/features/BUSINESS_MODE_READINESS_PLAN.md
+ominsights-docs/features/business-mode/BUSINESS_MODE_READINESS_PLAN.md
 ```
 
 ### Why This Must Happen Before Phase 3
