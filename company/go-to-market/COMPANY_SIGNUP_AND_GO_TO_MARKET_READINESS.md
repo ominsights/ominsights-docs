@@ -77,7 +77,7 @@ Avoid:
 | Priority | Account / asset | Why now | Founder input required |
 | --- | --- | --- | --- |
 | 1 | LinkedIn Company Page | Highest ROI for B2B trust, lawyers, hiring, and partners | Company type, size, industry, tagline, logo, founder LinkedIn admin |
-| 2 | Careers page + `careers@ominsights.in` routing | Lets job posts look legitimate and centralized | Alias created; needs careers page copy and first role description |
+| 2 | Careers page + `careers@ominsights.in` routing | Lets job posts look legitimate and centralized | Complete: alias exists and public careers page is implemented |
 | 3 | Zoho CRM beta pipeline | Stops outreach/replies from becoming messy | Sales stages, fields, opt-out wording |
 | 4 | YouTube channel | Demo videos support LinkedIn/outreach and reduce repeated explanations | Channel handle, logo/banner approval |
 | 5 | Instagram Business + Facebook Page + Meta Business Suite | Useful visual proof and social consistency | Instagram handle, Facebook admin login, category |
