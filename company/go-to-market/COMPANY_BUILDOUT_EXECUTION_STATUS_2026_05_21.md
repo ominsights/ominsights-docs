@@ -1,6 +1,6 @@
 # OmInsights Company Buildout Execution Status
 
-Status: In progress; company-controlled surface updated, external profiles gated by account identity or phone requirements
+Status: Executed to current platform gates; company-controlled surface is live, LinkedIn and YouTube are staged, remaining external profiles are blocked by verification or legal-attestation gates
 Last updated: 2026-05-21
 
 ## Completed
@@ -14,16 +14,18 @@ Last updated: 2026-05-21
 | Site navigation | Added Careers link to the landing page nav and footer. |
 | Social preview image | Added `assets/ominsights-logo-1024.png` and wired Open Graph/Twitter image metadata on the landing page and careers page. |
 | Sitemap | Added `https://ominsights.in/careers.html`. |
+| LinkedIn staging | Staged the company page form with OmInsights name, `ominsights` public URL, `https://ominsights.in/`, Software Development industry, 0-1 employees, Privately held type, approved tagline, and logo. |
+| YouTube staging | Switched to the OmInsights Google account (`ominsights2025@gmail.com`) and staged channel creation with name `OmInsights`, available handle `@ominsightsin`, and logo upload. |
 
 ## External Account Status
 
 | Platform | Status | Blocker / decision |
 | --- | --- | --- |
-| LinkedIn Company Page | Not created yet | Chrome is logged into LinkedIn as `Nagamedha Sakhamuri`. Creating OmInsights under that admin identity may be wrong. Need founder-approved LinkedIn admin session. |
+| LinkedIn Company Page | Staged, not submitted | Form is ready with OmInsights branding and uploaded logo. Final checkbox requires a legal authorization attestation under the logged-in personal profile `Nagamedha Sakhamuri`; do not tick it or create the page until that profile is confirmed as an authorized OmInsights admin. |
 | Zoho CRM | Started, not completed | Company name is `OmInsights`; employee count is `1`; currency locale is India; timezone was changed from America/New_York to India Standard Time / Asia-Kolkata. Onboarding still requires a phone number. Company phone is intentionally pending; do not enter a personal or fake number. |
-| YouTube | Not created yet | Current YouTube session appears personal rather than a confirmed OmInsights/brand-owned Google account. Need correct Google account/brand channel path before creation. |
-| Instagram / Facebook / Meta Business Suite | Not created yet | Requires a personal Meta admin and often phone/email verification. Use only a founder-approved admin session and OmInsights branding. |
-| Wellfound | Not created yet | Wellfound shows login/signup; account creation likely requires email verification and a person/admin profile. Use `founder@ominsights.in` only after founder confirms admin posture. |
+| YouTube | Staged, not submitted | Correctly switched to the OmInsights Google account. Channel dialog is ready with name `OmInsights`, available handle `@ominsightsin`, and logo. Final `Create channel` click creates a public YouTube channel and remains a confirmation-gated action. |
+| Instagram / Facebook / Meta Business Suite | Not created yet | Instagram signup immediately requires contact, password, birthday, and profile identity details. Creating it autonomously would require personal data or invented data. Use only real founder-approved account details and a clean opt-in admin posture. |
+| Wellfound | Not created yet | Wellfound is at login/signup. Creating the account/profile requires a new account, email verification, and likely a person/admin profile before the startup profile can be published. |
 | Internshala / Naukri / Google Business / WhatsApp Business | Delayed | Correctly delayed by plan until hiring workflow, company phone/address, or broader paid hiring need exists. |
 
 ## Approved Public Profile Data
@@ -71,5 +73,7 @@ of completing the setup with US defaults.
 1. Zoho Accounts profile/timezone/data-center cleanup is MFA-gated; the page asks for authenticator OTP before profile changes.
 2. Zoho Mail Admin location creation requires a street address; do not create a partial location until registered-office posture is approved.
 3. Zoho CRM onboarding still requires a phone number; finish only after the dedicated company number exists.
-4. LinkedIn is logged into a personal profile not confirmed as the OmInsights admin; do not create the page under the wrong admin identity.
-5. YouTube/Meta/Wellfound need the correct company-owned or founder-approved admin account before creation.
+4. LinkedIn is staged but blocked on the legal authorization checkbox under the `Nagamedha Sakhamuri` personal profile.
+5. YouTube is staged in the OmInsights Google account but blocked on the final public channel creation click.
+6. Instagram/Meta needs a real birthday/admin identity flow; do not invent personal data.
+7. Wellfound needs account creation and verification before a company profile can be published.
