@@ -61,7 +61,7 @@ These must not change during implementation.
 | MCP ownership | MCP owns retrieval from `document_chunks` |
 | CE ownership | Context Engine owns orchestration and answer generation |
 | Current retrieval store | MongoDB `document_chunks` is authoritative today |
-| Secondary vector store | S3 Vectors remains non-fatal until explicitly promoted |
+| Secondary chunk index | S3 Vectors remains non-fatal until explicitly promoted |
 | Embedding contract | FP indexing model and MCP query model must change together and require a reindex plan |
 | Vertical depth | Vertical behavior is data/config-driven, not Python branches |
 
@@ -98,31 +98,31 @@ Requirement coverage:
 
 Pre-P1 behavior:
 
-- `DocumentProcessor._write_to_vector_stores()` loops through every vector store.
+- `DocumentProcessor._write_to_chunk_indexes()` loops through every chunk index.
 - Exceptions from every store are logged and swallowed.
 - MongoDB can fail while the document still becomes `completed`.
 
 Design:
 
-- Treat the first configured vector store as the authoritative primary store.
-- Keep `WorkerContainer._create_vector_stores()` ordering as MongoDB first, S3 Vectors second.
+- Treat the first configured chunk index as the authoritative primary store.
+- Keep `factories/chunk_indexes.py` ordering as MongoDB first, S3 Vectors second.
 - If the primary store fails in default processing mode, raise and let `process()` mark the document `failed`.
 - If a secondary store fails, log and continue.
 - Do not detect primary store by class name.
-- Do not introduce a vector-store registry until there is more than one authoritative retrieval store.
+- Do not introduce a chunk-index registry until there is more than one authoritative retrieval store.
 
 Implementation touchpoints:
 
 | File | Change |
 |------|--------|
-| `om-insights-file-processing/file_processor/processing/pipeline.py` | Change `_write_to_vector_stores()` to make index `0` fatal and later stores non-fatal |
-| `om-insights-file-processing/file_processor/di/worker_container.py` | Keep MongoDB first; add comment/log that list order defines primary/secondary role |
+| `om-insights-file-processing/file_processor/processing/document_processor.py` | Keep `_write_to_chunk_indexes()` index `0` fatal and later indexes non-fatal |
+| `om-insights-file-processing/file_processor/factories/chunk_indexes.py` | Keep MongoDB first; list order defines primary/secondary role |
 | `om-insights-file-processing/file_processor/tests/` | Add focused pipeline tests |
 
 Implementation shape:
 
 ```python
-for position, store in enumerate(self.vector_stores):
+for position, store in enumerate(self.chunk_indexes):
     try:
         store.store_vectors(vectors, index_name)
     except Exception:
@@ -135,11 +135,11 @@ Acceptance criteria:
 
 | Case | Expected Result |
 |------|-----------------|
-| No vector stores are configured | Pipeline logs that no vector stores are configured and still completes if all other steps succeed |
+| No chunk indexes are configured | Pipeline logs that no chunk indexes are configured and still completes if all other steps succeed |
 | MongoDB store succeeds, S3 Vectors disabled/stubbed | Document completes |
 | MongoDB store raises | Document becomes `failed`; `processing_error` is set |
 | MongoDB store succeeds, secondary store raises | Document completes; secondary failure is logged |
-| `knowledge_base` mode | Still completes with zero chunks because vector stores are intentionally skipped |
+| `knowledge_base` mode | Still completes with zero chunks because chunk indexes are intentionally skipped |
 
 What not to do:
 
@@ -168,7 +168,7 @@ Design:
 - Add an explicit `embedding` block to `document_worker_config.yaml`.
 - Make the current default provider/model OpenAI `text-embedding-3-small`.
 - Keep the existing `bedrock` block for Bedrock-specific settings when provider is Bedrock.
-- Update `WorkerContainer._create_embedder()` to read provider/model from config/env consistently.
+- Keep `factories/embedder.py` reading provider/model from config/env consistently.
 - Pass the configured OpenAI model into `OpenAIEmbedder`.
 - Keep the high-level rule: any embedding provider/model change is cross-service and requires a reindex plan.
 
@@ -186,8 +186,8 @@ Implementation touchpoints:
 | File | Change |
 |------|--------|
 | `om-insights-file-processing/file_processor/config/processing_lambdas_config/document_worker_config.yaml` | Add `embedding` block and clarify Bedrock is provider-specific |
-| `om-insights-file-processing/file_processor/di/worker_container.py` | Read `embedding.provider` and `embedding.model`; pass OpenAI model to `OpenAIEmbedder` |
-| `om-insights-file-processing/file_processor/processing/openai_embedder.py` | Keep model injectable; update comments to no longer say prod uses Bedrock by default |
+| `om-insights-file-processing/file_processor/factories/embedder.py` | Read `embedding.provider` and `embedding.model`; pass OpenAI model to `OpenAIEmbedder` |
+| `om-insights-file-processing/file_processor/adapters/embeddings/openai.py` | Keep model injectable; update comments to no longer say prod uses Bedrock by default |
 | `om-insights-mcp-servers/mcp_server/executor/embeddings.py` | Runtime startup guard validates required provider/model/dimensions when configured |
 
 Acceptance criteria:
@@ -280,7 +280,7 @@ Design:
 
 - Business Service processing dedup identity is `{document_id}:{action}`, not business+filename+size.
 - LlamaParse and OpenAI embedding explicit timeouts are below Worker Lambda timeout so FP can fail/update status instead of letting Lambda die mid-call.
-- Embedding provider output must have exactly one non-empty vector per chunk and consistent vector dimensions before any vector-store write.
+- Embedding provider output must have exactly one non-empty vector per chunk and consistent vector dimensions before any chunk-index write.
 - Active prod CDK pins FP and MCP required embedding provider/model/dimensions from shared SSM values, and FP pins `PARSER_PROVIDER=basic_text` with `ALLOWED_PARSER_PROVIDERS=basic_text`; future Bedrock launch must change FP, MCP, vector index, and reindex plan together.
 
 Implementation touchpoints:
@@ -288,9 +288,9 @@ Implementation touchpoints:
 | File | Change |
 |------|--------|
 | `om-insights-business-service/services/document_processing_trigger.py` | Use document/action dedup identity |
-| `om-insights-file-processing/file_processor/processing/pipeline.py` | Validate embedding output before vector-store write |
-| `om-insights-file-processing/file_processor/parsing/llamaparse_parser.py` | Pass SDK timeout fields |
-| `om-insights-file-processing/file_processor/processing/openai_embedder.py` | Pass explicit OpenAI client timeout |
+| `om-insights-file-processing/file_processor/processing/document_processor.py` | Validate embedding output before chunk-index write |
+| `om-insights-file-processing/file_processor/adapters/parsers/llamaparse.py` | Pass SDK timeout fields |
+| `om-insights-file-processing/file_processor/adapters/embeddings/openai.py` | Pass explicit OpenAI client timeout |
 | `om-insights-file-processing/infra/stacks/file_processing_stack.py` | Wire prod provider/parser guardrails |
 
 What not to do:
@@ -544,9 +544,9 @@ These are internal implementation helpers, not new user-facing contracts.
 
 | Test Area | Test |
 |-----------|------|
-| FP pipeline | Primary MongoDB vector store failure returns `failed` and updates document status |
+| FP pipeline | Primary MongoDB chunk index failure returns `failed` and updates document status |
 | FP pipeline | Secondary S3 Vectors failure does not fail document |
-| FP pipeline | Knowledge-base mode still skips vector stores and completes with zero chunks |
+| FP pipeline | Knowledge-base mode still skips chunk indexes and completes with zero chunks |
 | FP config | Default config selects OpenAI `text-embedding-3-small` |
 | BS upload route | Trigger failure after upload cleans up or marks failure according to chosen implementation |
 | BS upload route | Usage-recording failure after trigger success does not report upload failure |
@@ -591,8 +591,8 @@ Implementation sequencing note:
 
 ### P1 Checklist
 
-- [x] Update FP vector store write handling.
-- [x] Add/adjust FP pipeline tests for primary vs secondary vector store failures.
+- [x] Update FP chunk-index write handling.
+- [x] Add/adjust FP pipeline tests for primary vs secondary chunk-index failures.
 - [x] Add explicit `embedding` config block.
 - [x] Wire OpenAI model selection from config/env.
 - [x] Update stale embedder/container comments that claim prod defaults to Bedrock.
@@ -638,10 +638,11 @@ Recommended default answers for MVP:
 | Date | What | Why |
 |------|------|-----|
 | 2026-05-06 | Created Document Processing MVP hardening design | Converts approved requirements into implementation-ready P1/P2 design while preserving lean scalable boundaries |
-| 2026-05-06 | Added execution-order, cleanup-failure, and empty-vector-store refinements | Captures principal-engineer review notes before implementation starts |
+| 2026-05-06 | Added execution-order, cleanup-failure, and empty-chunk-index refinements | Captures principal-engineer review notes before implementation starts |
 | 2026-05-06 | Marked P1 implementation complete | Keeps the design doc aligned with implemented trust fixes and leaves P2/future work clearly pending |
 | 2026-05-06 | Added P1 post-review corrections | Worker validation is provider-aware and gate fallback is neutralized after implementation review |
 | 2026-05-06 | Marked implemented P2 confidence/safety items | Delete cleanup, local gate dry-run, initial DLQ alarms/dashboard, provider metadata, and vector-index parameterization are now implemented; canary, stuck-processing recovery, and orphan audit remain |
 | 2026-05-07 | Added P1-D post-review hardening slice | Captures document-action dedup, invalid embedding validation, parser/embedding timeouts, and active prod provider/parser guardrail wiring |
 | 2026-05-12 | Added future-gated prod-entry and quality items | Records `.doc`, in-flight delete, S3 versioned-delete, `chunks.jsonl`, format expansion, and contextual retrieval v2 as gated work, not current implementation scope |
 | 2026-05-12 | Recorded implementation of code-level prod-readiness gates | `.doc` rejection, in-flight delete defense, S3 version purge, default-mode `chunks.jsonl`, FP/MCP embedding guardrails, parser allowlist, and local canary script are now implemented; scheduled ops and external infra remain |
+| 2026-05-21 | Updated implementation touchpoints after FP service-split refactor | Active runtime paths now use `contracts/`, `adapters/`, `repositories/`, factories, and `processing/document_processor.py` |

@@ -148,10 +148,10 @@ The SQS message / fake record body looks like:
 |---|---|---|
 | Adapter | `LocalStorageAdapter` | `S3Adapter` |
 | Selection | `ENVIRONMENT=local` in WorkerContainer | `ENVIRONMENT=dev/prod` |
-| Call | `s3_adapter.get_object(bucket, key)` → reads from disk | `s3_adapter.get_object(bucket, key)` → reads from S3 |
+| Call | `object_storage.get_object(bucket, key)` → reads from disk | `object_storage.get_object(bucket, key)` → reads from S3 |
 | Base dir | `LOCAL_UPLOAD_DIR` (BS uploads folder) | N/A (S3 bucket) |
 
-The pipeline code is identical — it calls `self.s3_adapter.get_object()`. The DI container swaps the adapter based on `ENVIRONMENT`.
+The pipeline code is identical — it calls `self.object_storage.get_object()`. The Worker composition root swaps the adapter based on `ENVIRONMENT`.
 
 ---
 
@@ -189,7 +189,7 @@ The pipeline calls `ParserProtocol.parse()` in both modes. The selected parser d
 | Cost | OpenAI embedding pricing for test data | Bedrock Titan embedding pricing |
 | API key | `OPENAI_API_KEY` env var | AWS Bedrock runtime permissions/endpoint |
 
-**Same interface, different environment provider.** The pipeline calls `self.bedrock_adapter.embed_batch(texts)` because the field name is historical. The DI container provides OpenAI for local/default development and Bedrock when the prod-entry CDK sets `EMBEDDING_PROVIDER=bedrock`.
+**Same interface, different environment provider.** The pipeline calls the configured `embedder.embed_batch(texts)`. The Worker composition root provides OpenAI for local/default development and Bedrock when the prod-entry CDK sets `EMBEDDING_PROVIDER=bedrock`.
 
 Note: If production changes providers or dimensions after real data exists, all affected documents need an explicit reindex.
 
@@ -199,13 +199,13 @@ Note: If production changes providers or dimensions after real data exists, all 
 
 | | Local | Production |
 |---|---|---|
-| Primary store | `MongoDBVectorStore` | `MongoDBVectorStore` |
+| Primary index | `MongoChunkIndexRepository` | `MongoChunkIndexRepository` |
 | Secondary store | None | `S3VectorsStore` registered, but disabled/stubbed by default |
 | Database | `business-service` | `business-service` (see note below) |
 | Collection | `document_chunks` | `document_chunks` |
 | S3 Vectors | Disabled | Disabled unless `S3_VECTORS_ENABLED=true` is explicitly set |
 
-**Local**: Only MongoDB. Chunks with embeddings are written to `document_chunks` collection.
+**Local**: Only MongoDB. Chunks with embeddings are staged, then published into the `document_chunks` collection.
 
 **Production**: MongoDB is the active retrieval store. `S3VectorsStore` is added in non-local mode, but the current root CDK stack does not set `S3_VECTORS_ENABLED`, so the adapter defaults to stub/no-op mode unless explicitly enabled.
 
@@ -316,7 +316,7 @@ The pipeline code (`DocumentProcessor.process()`) is 100% identical between loca
 |---|---|---|---|
 | File storage | `LocalStorageAdapter` | `S3Adapter` | `get_object()`, `put_object()` |
 | Embeddings | `OpenAIEmbedder` | `OpenAIEmbedder` in the current CDK stack; Bedrock adapter exists behind provider switch | `embed_batch()` |
-| Vector store | `MongoDBVectorStore` only | `MongoDBVectorStore` + disabled/stubbed `S3VectorsStore` by default | `VectorStoreProtocol` |
+| Chunk index | `MongoChunkIndexRepository` only | `MongoChunkIndexRepository` + disabled/stubbed `S3VectorsStore` by default | `ChunkIndexProtocol` |
 | Queue trigger | HTTP POST to FP (port 8002) | SQS → Router Lambda (gate) → SQS → Worker Lambda | N/A (infra-level) |
 | Parsing | `auto`/LlamaParse/BasicText from config | Current CDK pins BasicTextParser | `ParserProtocol` |
 | Chunking | `DocumentChunker` | `DocumentChunker` | `ChunkerProtocol` |
@@ -399,13 +399,19 @@ This table is a historical readiness snapshot, not a current production health c
 | `services/document_service.py` | BS | File storage + MongoDB record |
 | `services/document_processing_trigger.py` | BS | Local: direct call to FP |
 | `config/settings.py` | BS | `file_storage_type`, `local_upload_dir` |
-| `file_processor/processing/pipeline.py` | FP | 7-step processing pipeline |
+| `file_processor/processing/document_processor.py` | FP | 7-step processing pipeline |
 | `file_processor/lambdas/worker/container.py` | FP | Worker composition root |
-| `file_processor/factories/` | FP | Parser/embedder/storage/vector-store selection |
+| `file_processor/factories/` | FP | Parser/embedder/object-storage/chunk-index selection |
 | `file_processor/bootstrap/` | FP | Config overrides and startup guardrails |
-| `file_processor/storage/local_storage_adapter.py` | FP | Local disk adapter |
-| `file_processor/storage/mongodb_store.py` | FP | MongoDB chunk writer |
-| `file_processor/processing/openai_embedder.py` | FP | Local embeddings |
-| `file_processor/storage/s3_adapter.py` | FP | Prod S3 adapter |
-| `file_processor/storage/s3_vectors_store.py` | FP | Prod S3 Vectors adapter |
+| `file_processor/adapters/object_storage/local.py` | FP | Local disk adapter |
+| `file_processor/repositories/mongo_chunk_index.py` | FP | MongoDB chunk writer |
+| `file_processor/adapters/embeddings/openai.py` | FP | Local embeddings |
+| `file_processor/adapters/object_storage/s3.py` | FP | Prod S3 adapter |
+| `file_processor/adapters/vector_indexes/s3_vectors.py` | FP | Prod S3 Vectors adapter |
 | `document_worker_config.yaml` | FP | Pipeline YAML config |
+
+## 8. Changelog
+
+| Date | What | Why |
+|------|------|-----|
+| 2026-05-21 | Updated FP file references after service-split refactor | Runtime paths now use `adapters/`, `repositories/`, factories, and `processing/document_processor.py` |

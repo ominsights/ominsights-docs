@@ -3,7 +3,7 @@
 Status: Current-runtime reference
 Last verified: 2026-05-20
 Audience: local developers, production deployers, future AI agents, maintainers debugging environment drift
-Scope: File Processing trigger, gate, storage, parser, embeddings, vector stores, MongoDB, artifacts, networking, and observability
+Scope: File Processing trigger, gate, storage, parser, embeddings, chunk indexes, MongoDB, artifacts, networking, and observability
 
 ## How To Use This Document
 
@@ -24,13 +24,13 @@ This is a reference doc, not a design doc. It documents what exists in code toda
 | Main switch | `ENVIRONMENT` environment variable |
 | Worker detection | `file_processor/bootstrap/config.py` reads `ENVIRONMENT`; worker factories use that value when adapters are constructed |
 | Local app override | `app.py` calls `os.environ.setdefault("ENVIRONMENT", "local")` before importing the worker container |
-| Missing `ENVIRONMENT` outside `app.py` | Defaults to `dev`, not local. Worker DI uses S3Adapter, prod-style vector-store list, and strict managed config validation |
+| Missing `ENVIRONMENT` outside `app.py` | Defaults to `dev`, not local. Worker composition uses S3Adapter, prod-style chunk-index list, and strict managed config validation |
 | Decision timing | One-time per process/Lambda container import. Changing `ENVIRONMENT` after container import does not rebuild adapters |
 | Correct local start | Run through `app.py`/`uvicorn` or `start_all.sh`, which sets `ENVIRONMENT=local` before FP imports the container |
 
 The pipeline should not branch on environment. The switch belongs in DI/adapters:
 
-- `file_processor/lambdas/worker/container.py` wires storage, parser, embedder, vector stores, and config validation through `bootstrap/` and `factories/`.
+- `file_processor/lambdas/worker/container.py` wires storage, parser, embedder, chunk indexes, and config validation through `bootstrap/` and `factories/`.
 - `Business Service` chooses local HTTP vs production SQS in `document_processing_trigger.py`.
 - Production Router/Gate runs through Lambda/SQS; local `/process` bypasses it, while local `/gate-check` dry-runs it.
 
@@ -41,13 +41,13 @@ The pipeline should not branch on environment. The switch belongs in DI/adapters
 | Trigger mechanism | BS starts a daemon thread and POSTs `http://localhost:8002/process` | BS sends SQS message to input queue | `settings.is_production` in BS | `ENVIRONMENT`, `DOCUMENT_PROCESSING_INPUT_QUEUE_URL` |
 | Gate/Router | Default local `/process` bypasses Router/Gate; `/gate-check` dry-runs `DocumentGate` without status mutation | Router Lambda validates, marks `processing`, forwards to Worker FIFO queue | Local FastAPI route vs production SQS event source | `WORKER_QUEUE_URL`, router config |
 | Worker entrypoint | FastAPI `app.py` wraps `WorkerService.process_record()` with fake SQS record | Worker Lambda handler processes SQS records | Local app vs Lambda handler | Lambda image command / uvicorn command |
-| File storage adapter | `LocalStorageAdapter`; reads/writes local disk | Shared `S3Adapter`; reads/writes S3 | `factories/storage.py` + `ENVIRONMENT` | `ENVIRONMENT`, `LOCAL_UPLOAD_DIR`, `S3_DOCUMENTS_BUCKET` |
+| File storage adapter | `LocalStorageAdapter`; reads/writes local disk | Shared `S3Adapter`; reads/writes S3 | `factories/object_storage.py` + `ENVIRONMENT` | `ENVIRONMENT`, `LOCAL_UPLOAD_DIR`, `S3_DOCUMENTS_BUCKET` |
 | Raw file location | Shared local upload root, normally `om-insights-business-service/uploads/documents`; raw keys live below `documents/{business_id}/{document_id}.{ext}` inside that root | S3 key `documents/{business_id}/{document_id}.{ext}` in documents bucket | BS `FILE_STORAGE_TYPE`; FP storage adapter | `FILE_STORAGE_TYPE`, `LOCAL_UPLOAD_DIR`, `S3_BUCKET_NAME`, `S3_DOCUMENTS_BUCKET` |
 | Parser | `PARSER_PROVIDER=auto` can use LlamaParse if credentials exist, else BasicText | Current FP CDK pins `PARSER_PROVIDER=basic_text` and `ALLOWED_PARSER_PROVIDERS=basic_text` | `factories/parser.py` + `bootstrap/validation.py` | `PARSER_PROVIDER`, `ALLOWED_PARSER_PROVIDERS`, `LLAMAPARSE_API_KEY`, `LLAMAPARSE_SECRET_NAME`, `LLAMAPARSE_TIMEOUT_SECONDS` |
 | Embedder | OpenAI by default; Bedrock possible through env/config | Prod-entry FP CDK pins Bedrock Titan v2 and required provider/model/dimension guardrails | `factories/embedder.py` + `bootstrap/validation.py` | `EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_PROVIDER`, `REQUIRED_EMBEDDING_MODEL`, `REQUIRED_EMBEDDING_DIMENSIONS`, `OPENAI_EMBEDDING_MODEL`, `BEDROCK_MODEL_ID` |
-| Vector stores | MongoDB only | MongoDB primary plus S3VectorsStore secondary/stub | `factories/vector_stores.py` + `ENVIRONMENT` | `ENVIRONMENT`, `S3_VECTORS_ENABLED`, `S3_VECTORS_BUCKET` |
-| Primary retrieval store | MongoDB `document_chunks` | MongoDB `document_chunks` | `vector_stores[0]` list-order contract | Worker DI list order |
-| S3 Vectors | Not registered locally | Registered after MongoDB; disabled/stubbed unless enabled | Non-local vector-store creation | `S3_VECTORS_ENABLED=false` by default |
+| Chunk indexes | MongoDB only | MongoDB primary plus S3VectorsStore secondary/stub | `factories/chunk_indexes.py` + `ENVIRONMENT` | `ENVIRONMENT`, `S3_VECTORS_ENABLED`, `S3_VECTORS_BUCKET` |
+| Primary retrieval store | MongoDB `document_chunks` | MongoDB `document_chunks` | `chunk_indexes[0]` list-order contract | Worker DI list order |
+| S3 Vectors | Not registered locally | Registered after MongoDB; disabled/stubbed unless enabled | Non-local chunk-index creation | `S3_VECTORS_ENABLED=false` by default |
 | MongoDB connection | `MONGODB_URI` or config default; local `mongodb://` stays non-TLS; `start_all.sh` sets `MONGODB_DATABASE=business-service` | `MONGODB_SECRET_NAME=ominsights/prod/mongodb-uri`, `MONGODB_DATABASE=business-service`; Atlas/SRV URIs use certifi-backed TLS | `factories/mongo.py` + `shared_layer.mongo_client_factory.create_mongo_client()` | `MONGODB_URI`, `MONGODB_SECRET_NAME`, `MONGODB_DATABASE` |
 | Secrets | `.env.local`, shell env, or direct env vars | Secrets Manager secret names in Lambda env | `shared_layer.secrets.load_secret_value()`; BS stack env | `*_SECRET_NAME`, direct secret env vars locally |
 | Config validation | Worker validation skipped when local mode is true | Worker validates S3 bucket, parser allowlist, embedding contract, and provider-specific settings | `bootstrap/validation.py` | `ENVIRONMENT`, `S3_DOCUMENTS_BUCKET`, `ALLOWED_PARSER_PROVIDERS`, `REQUIRED_EMBEDDING_*` |
@@ -65,8 +65,8 @@ The pipeline should not branch on environment. The switch belongs in DI/adapters
 | Message model | `DocumentProcessingMessage` validates the processing payload in both flows |
 | Chunking logic | `DocumentChunker` and its header/paragraph/recursive behavior are shared |
 | Embedding validation | FP validates embedding count, non-empty vectors, and consistent dimensions before storage |
-| Primary-store completion contract | Default-mode `completed` requires primary MongoDB vector-store write success |
-| Knowledge Base behavior | `processing_mode=knowledge_base` skips chunking/embedding/vector stores and completes with zero chunks |
+| Primary-store completion contract | Default-mode `completed` requires primary MongoDB chunk-index write and publish success |
+| Knowledge Base behavior | `processing_mode=knowledge_base` skips chunking/embedding/chunk indexes and completes with zero chunks |
 | Status semantics | `uploaded`, `processing`, `completed`, `failed` mean the same states; local usually skips the `processing` transition because the gate is bypassed |
 | Chunk schema | MongoDB chunks use the same fields, including provider/model/dimensions metadata |
 | Retry/error surface inside worker | Worker/pipeline classification is shared, though production SQS adds queue retry/DLQ behavior around it |
@@ -366,3 +366,4 @@ Network reminder:
 | 2026-05-12 | Aligned production-entry embedding posture | Local remains OpenAI-friendly for test data; prod-entry CDK/SSM now pins Bedrock Titan 1024d before the first real corpus to avoid reindex cost. |
 | 2026-05-20 | Updated Lambda composition and runtime dependency split | Active handlers now live under `file_processor/lambdas/*`, containers use bootstrap/factories, shared Lambda runtime helpers are used, and Docker installs `requirements-runtime.txt` instead of local/dev dependencies. |
 | 2026-05-12 | Added live E2E environment lessons | Documents exact local raw path mapping, upload-body logging safety, OpenAI batching, and Mongo chunk staging knobs found during live BS/FP/Mongo validation. |
+| 2026-05-21 | Updated FP service-split paths | Local/prod behavior is unchanged, but storage/chunk-index provider paths now map to `adapters/`, `repositories/`, `contracts/`, and focused processing collaborators. |

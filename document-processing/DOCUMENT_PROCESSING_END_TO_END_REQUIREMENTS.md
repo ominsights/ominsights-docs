@@ -143,7 +143,7 @@ Component: `WorkspaceDocumentsComponent`
 
 Current note:
 
-- After the P1 trust fix, default-mode `completed` requires the primary MongoDB vector-store write to succeed. If a Ready document is not retrievable, debug embedding-model alignment, MCP filters/indexes, or deleted/orphaned chunks rather than assuming FP swallowed the primary write failure.
+- After the P1 trust fix, default-mode `completed` requires the primary MongoDB chunk-index write and publish to succeed. If a Ready document is not retrievable, debug embedding-model alignment, MCP filters/indexes, or deleted/orphaned chunks rather than assuming FP swallowed the primary write failure.
 
 ### 4.4 Document-Scoped Chat
 
@@ -489,7 +489,7 @@ Fields added/updated by FP:
 |--------|-------------|-------------------|
 | `uploaded` | Business Service | Raw bytes are stored and metadata exists; processing has not started |
 | `processing` | File Processing Router gate in prod | Gate passed and worker message was forwarded; local dev normally skips this state |
-| `completed` in default mode | File Processing Worker | Parsed, chunked, embedded, primary MongoDB vector-store write succeeded, references were written, and status was updated. Secondary vector stores may fail non-fatally. |
+| `completed` in default mode | File Processing Worker | Parsed, chunked, embedded, primary MongoDB chunk-index write/publish succeeded, references were written, and status was updated. Secondary chunk indexes may fail non-fatally. |
 | `completed` in `knowledge_base` mode | File Processing Worker | Parsed reference text exists; zero chunks is intentional |
 | `failed` | File Processing Worker | Pipeline failed and `processing_error` is set |
 
@@ -524,8 +524,8 @@ Current fields:
 
 Current write behavior:
 
-- `MongoDBVectorStore.store_vectors()` deletes existing chunks for the document before inserting new chunks.
-- This makes reprocessing idempotent but creates a short delete-before-insert window.
+- `MongoChunkIndexRepository.store_vectors()` deletes existing chunks for the document, inserts new chunks under a non-queryable staging business id, and publishes them only after reference artifacts are durable.
+- This keeps reprocessing idempotent while preventing tenant-visible partial chunks during the write path.
 
 ### 8.4 Raw and Processed Storage
 
@@ -583,23 +583,23 @@ Worker steps:
 | 2. Parse | Local/dev auto mode uses LlamaParse if selected/credentialed, else BasicTextParser; prod CDK pins `PARSER_PROVIDER=basic_text` as the secure default |
 | 3. Chunk | Header/paragraph/recursive chunking |
 | 4. Embed | Current default OpenAI `text-embedding-3-small`; env overrides may select another configured provider/model |
-| 5. Store | MongoDB is primary and fatal for default-mode completion; S3 Vectors is secondary/non-fatal unless explicitly promoted later |
-| 6. Reference | Write `extracted.md` and `metadata.json` |
-| 7. Status | Set `completed` or `failed` in `documents` |
+| 5. Stage chunks | MongoDB is primary and fatal for default-mode completion; S3 Vectors is secondary/non-fatal unless explicitly promoted later |
+| 6. Reference | Write `extracted.md`, `metadata.json`, and default-mode `chunks.jsonl` |
+| 7. Publish/status | Publish staged chunks into tenant scope, then set `completed` or `failed` in `documents` |
 
 Knowledge Base mode:
 
-- `processing_mode="knowledge_base"` skips chunking, embedding, and vector store writes.
+- `processing_mode="knowledge_base"` skips chunking, embedding, and chunk-index writes.
 - It writes parsed reference text and marks completed with `chunks_count=0`.
 - This is intentional for KB ingestion.
 
 Current P1 behavior:
 
-- `_write_to_vector_stores()` treats `vector_stores[0]` as the primary retrieval store.
+- `_write_to_chunk_indexes()` treats `chunk_indexes[0]` as the primary retrieval store.
 - If MongoDB primary chunk write fails, the exception is re-raised and the document is marked `failed`.
-- Secondary stores (`vector_stores[1:]`) remain non-fatal and log failures.
+- Secondary stores (`chunk_indexes[1:]`) remain non-fatal and log failures.
 - `_embed_chunks()` validates provider output count, non-empty vectors, and consistent dimensions before storage.
-- `knowledge_base` mode still skips chunking, embedding, and vector-store writes.
+- `knowledge_base` mode still skips chunking, embedding, and chunk-index writes.
 
 ## 10. Local vs Production Separation
 
@@ -610,7 +610,7 @@ Current P1 behavior:
 | Worker | FastAPI wraps WorkerService | Worker Lambda handler |
 | Storage adapter | LocalStorageAdapter | S3Adapter |
 | Raw artifact location | `start_all.sh` defaults BS and FP to the same absolute `om-insights-business-service/uploads/documents` directory | S3 bucket from CDK/env |
-| Vector stores | MongoDB only | MongoDB plus S3VectorsStore |
+| Chunk indexes | MongoDB only | MongoDB plus S3VectorsStore |
 | S3 Vectors | Not used | Registered, but disabled/stubbed unless `S3_VECTORS_ENABLED=true` |
 | Embeddings | OpenAI by default | OpenAI by worker config/env; Bedrock only when `EMBEDDING_PROVIDER=bedrock` |
 | MongoDB | Config/env selected database | CDK sets `MONGODB_DATABASE=business-service` |
@@ -722,11 +722,11 @@ The shell is vertical-neutral code:
 |------------|-------|
 | Message model | `file_processor/models/document.py` |
 | Gate | `file_processor/ingestion/gate.py` |
-| Router service/handler | `file_processor/services/router_service.py`, `file_processor/src/router_handler.py` |
-| Worker service/handler | `file_processor/services/worker_service.py`, `file_processor/src/worker_handler.py` |
-| Pipeline | `file_processor/processing/pipeline.py` |
-| DI containers | `file_processor/di/*.py` |
-| Storage/vector protocols | `file_processor/core/*`, shared vector store protocol |
+| Router service/handler | `file_processor/services/router_service.py`, `file_processor/lambdas/router/handler.py` |
+| Worker service/handler | `file_processor/services/worker_service.py`, `file_processor/lambdas/worker/handler.py` |
+| Pipeline | `file_processor/processing/document_processor.py` |
+| Composition roots | `file_processor/lambdas/{router,worker,reindex}/container.py` |
+| Contracts/adapters/repositories | `file_processor/contracts/`, `file_processor/adapters/`, `file_processor/repositories/` |
 
 ### 13.2 Vertical Depth
 
@@ -775,7 +775,7 @@ Requirement:
 | Worker embedding exception or invalid empty/mismatched vectors | Pipeline catches and marks failed before storage | User sees Needs attention |
 | Worker timeout/process crash | SQS retries the whole message, then DLQs after max receives | Document can remain `processing` because the killed worker may not update status |
 | MongoDB chunk write exception | Primary store exception is fatal; document is marked failed | Ready/completed no longer lies about primary retrieval-store write success |
-| Reference write exception | Outer pipeline catches and marks failed | Chunks may already exist, status failed |
+| Reference write exception | Outer pipeline catches, rolls back staged chunks/reference files, and marks failed | Failed default-mode docs should not leave searchable chunks |
 | MCP query embedding failure | Skips vector search and falls back | Lower retrieval quality |
 | MCP vector index failure | Falls back to text/lexical/overview | Search may still return results |
 | Delete document | Best-effort deletes raw storage, processed artifacts, chunks, metadata, and CE cache | User delete no longer leaves retrievable chunks on the current path; cleanup failures are logged for audit |
@@ -795,7 +795,7 @@ Current logging:
 | BS query proxy | Logs duration, document_scoped flag, source/tool/warning counts, CE errors/timeouts |
 | FP gate | Structured logs for gate checks, rejects, processing mark |
 | FP worker | Step logs `[Step 0/7]` through completion/failure plus structured per-step duration fields |
-| MongoDB vector store | Logs delete existing chunks and insert count |
+| MongoDB chunk index repository | Logs delete existing chunks, staged insert count, and publish count |
 | MCP document_search | Logs strategy, hit counts, score summaries, query hash/length |
 | Infra | DLQs exist; alarm topic exists; input/worker DLQ alarms and dashboard graph exist; richer FP Lambda panels not implemented |
 
@@ -836,7 +836,7 @@ Needed production signals:
 | DP-R4 | Production FP must use Router Lambda gate before Worker Lambda | Implemented | FP CDK stack and `RouterService` |
 | DP-R5 | Local FP must run the same worker pipeline | Implemented | `app.py` wraps `WorkerService.process_record()` |
 | DP-R6 | Local dev must be able to exercise gate behavior | Implemented | FP local `POST /gate-check` dry-runs `DocumentGate` without SQS forwarding or status mutation |
-| DP-R7 | Default-mode `completed` must mean searchable in authoritative retrieval store | Implemented | `pipeline.py` re-raises primary `vector_stores[0]` failures and fails on empty/mismatched embeddings before storage; `test_pipeline_vector_store_contract.py` covers primary/secondary/empty/KB and invalid embedding paths |
+| DP-R7 | Default-mode `completed` must mean searchable in authoritative retrieval store | Implemented | `processing/document_processor.py` re-raises primary `chunk_indexes[0]` failures, fails on empty/mismatched embeddings before storage, and publishes staged chunks only after reference artifacts are durable; `test_pipeline_vector_store_contract.py` covers primary/secondary/empty/KB and invalid embedding paths |
 | DP-R8 | Knowledge-base mode may complete with zero chunks | Implemented | Pipeline skips chunk/embed/store for `knowledge_base` |
 | DP-R9 | FP and MCP embedding provider/model must stay aligned | Implemented guardrail; migration still gated | FP stores `embedding_provider`, `embedding_model`, and `embedding_dimensions`; FP/MCP prod CDK set required provider/model/dimensions from shared SSM; MCP startup guard fails on mismatch |
 | DP-R10 | Document delete must remove retrievable chunks | Implemented | `DocumentService.delete_document()` best-effort deletes raw file, processed artifacts, and `document_chunks`; tested in `test_document_service.py` |
@@ -947,10 +947,10 @@ Status: completed on 2026-05-06.
 
 | Work | Why | Evidence |
 |------|-----|----------|
-| Make MongoDB primary vector write fatal for default-mode completion | Closes false `completed` trust gap | `pipeline.py`, `test_pipeline_vector_store_contract.py` |
+| Make MongoDB primary chunk-index write fatal for default-mode completion | Closes false `completed` trust gap | `processing/document_processor.py`, `test_pipeline_vector_store_contract.py` |
 | Align worker YAML defaults with OpenAI runtime truth | Reduces config/runtime drift | `document_worker_config.yaml`, `worker_container.py`, `test_worker_container_embedding_config.py` |
 | Implement recovery rule for post-upload trigger failure | Prevents zombie `uploaded` documents after BS returns failure | `routes.py upload_document()`, `test_user_document_upload_route.py` |
-| Store embedding provider/dimensions with chunks and processed metadata | Makes future mixed-corpus detection possible before Bedrock cutover | `pipeline.py`, `mongodb_store.py`, `test_pipeline_vector_store_contract.py` |
+| Store embedding provider/dimensions with chunks and processed metadata | Makes future mixed-corpus detection possible before Bedrock cutover | `processing/document_processor.py`, `repositories/mongo_chunk_index.py`, `test_pipeline_vector_store_contract.py` |
 
 ### P2: Verification and Local/Prod Confidence
 
@@ -1017,13 +1017,13 @@ These are not "build now" tasks. They are gates before real legal production dat
 | FP message models | `om-insights-file-processing/file_processor/models/document.py` |
 | FP gate | `om-insights-file-processing/file_processor/ingestion/gate.py` |
 | FP router/worker services | `om-insights-file-processing/file_processor/services/` |
-| FP pipeline | `om-insights-file-processing/file_processor/processing/pipeline.py` |
-| FP MongoDB vector store | `om-insights-file-processing/file_processor/storage/mongodb_store.py` |
+| FP pipeline | `om-insights-file-processing/file_processor/processing/document_processor.py` |
+| FP MongoDB chunk index repository | `om-insights-file-processing/file_processor/repositories/mongo_chunk_index.py` |
 | FP config | `om-insights-file-processing/file_processor/config/` |
 | FP CDK | `om-insights-file-processing/infra/stacks/file_processing_stack.py` |
 | Shared queues/DLQs | `om-insights-infra/stacks/messaging_stack.py`, `ominsights_queue.py` |
 | Shared DLQ alarms/dashboard | `om-insights-infra/stacks/observability_stack.py` |
-| FP S3 Vectors adapter | `om-insights-file-processing/file_processor/storage/s3_vectors_store.py` |
+| FP S3 Vectors adapter | `om-insights-file-processing/file_processor/adapters/vector_indexes/s3_vectors.py` |
 | MCP document search | `om-insights-mcp-servers/mcp_server/executor/handlers/core/document_search.py` |
 | MCP embeddings | `om-insights-mcp-servers/mcp_server/executor/embeddings.py` |
 | MCP vector index script | `om-insights-mcp-servers/scripts/create_vector_index.py` |
@@ -1047,3 +1047,4 @@ These are not "build now" tasks. They are gates before real legal production dat
 | 2026-05-12 | Added phase-gated prod-entry requirements | Captures accepted `.doc`, in-flight delete, chunk DR artifact, S3 versioned-delete, format scan/quarantine, and contextual retrieval/source-text rules without making them pre-prod implementation work |
 | 2026-05-12 | Recorded prod-readiness implementation closures | `.doc` rejection, in-flight delete defense, default-mode `chunks.jsonl`, S3 version purge, FP/MCP embedding guardrails, and local canary script are now current implementation truth |
 | 2026-05-12 | Closed prod failure-mode search leaks and provider PoA drift | BS delete now fails closed if retrievable chunk cleanup fails, FP rolls back chunks/reference artifacts on generic pre-completion failure, and prod-entry SSM/CDK is Bedrock Titan 1024d aligned. |
+| 2026-05-21 | Updated FP runtime paths after service-split refactor | FP now uses `contracts/`, `adapters/`, `repositories/`, and `processing/document_processor.py`; chunk-index terminology replaces stale vector-store writer names |

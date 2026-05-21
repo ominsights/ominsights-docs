@@ -32,7 +32,7 @@ Do not open real-document production usage until Tier 1 is complete and the PoA 
 | BS owns the user-facing document lifecycle | UI calls BS; BS stores metadata/raw files and triggers FP; UI never calls FP |
 | FP is a worker, not a public upload API | Router validates; Worker parses/chunks/embeds/stores; no user auth surface in FP |
 | MongoDB is the current retrieval corpus | MCP reads `business-service.document_chunks`; S3 Vectors is not primary today |
-| `completed` must mean retrieval-ready for default mode | MongoDB primary chunk write is fatal; secondary vector stores are non-fatal |
+| `completed` must mean retrieval-ready for default mode | MongoDB primary chunk-index write/publish is fatal; secondary chunk indexes are non-fatal |
 | `knowledge_base` mode is different | It intentionally completes with `chunks_count=0` after parsed reference text is stored |
 | Embedding provider changes are cross-service changes | FP writes vectors; MCP embeds queries. Provider/model/dimensions must match |
 | Prod corpus starts clean | Do not migrate local/M0/demo chunks into production |
