@@ -148,8 +148,13 @@ as a typo, not a supported convention.
 | `LEGAL_ECOURTS_INDIA_API_KEY_QUERY_PARAM` | Query auth param name | config_value | `.env.example` | `api_key` | Env/default | Optional | Query-param mode fails |
 | `LEGAL_ECOURTS_INDIA_TIMEOUT_SECONDS` | eCourts timeout | config_value | `.env.example` | `15` | Env/default | Required if provider enabled | Provider calls hang/fail |
 | `MCP_INDIAN_KANOON_BASE_URL` | Indian Kanoon base URL for MCP legal authority search | service_url | MCP `.env.example` | `https://api.indiankanoon.org` | MCP env/default | Optional | Authority lookup points at wrong provider endpoint |
+| `MCP_INDIAN_KANOON_PUBLIC_BASE_URL` | Public Indian Kanoon URL used in normalized source refs | service_url | MCP `.env.example` | `https://indiankanoon.org` | MCP env/default | Optional | User-facing source links point at API host instead of public documents |
 | `MCP_INDIAN_KANOON_API_TOKEN` | Indian Kanoon token for MCP legal authority search | credential | MCP `.env.example` | empty | ECS Secrets Manager field `value` from `ominsights/prod/legal/indian-kanoon-api-token`; same env var in local/dev | Required when authority lookup is enabled | Authority lookup fails or silently returns provider auth errors |
 | `MCP_INDIAN_KANOON_TIMEOUT_SECONDS` | Indian Kanoon timeout for MCP legal authority search | config_value | MCP `.env.example` | `12` | MCP env/default | Optional | Provider calls hang/fail |
+| `MCP_INDIAN_KANOON_RESULT_LIMIT` | Maximum normalized authority results per provider search | config_value | MCP `.env.example` | `8` | MCP env/default | Optional | Too many/few authorities reach downstream synthesis |
+| `MCP_INDIAN_KANOON_SEARCH_MAX_CITES` | Citation count requested from Indian Kanoon search | config_value | MCP `.env.example` | `5` | MCP env/default | Optional | Normalized citations are sparse |
+| `MCP_INDIAN_KANOON_FRAGMENT_HYDRATION_LIMIT` | Number of top-ranked authorities hydrated through docfragment | config_value | MCP `.env.example` | `3` | MCP env/default | Optional | Summaries rely only on search snippets |
+| `MCP_INDIAN_KANOON_FRAGMENT_MAX_CHARS` | Per-fragment text cap for normalized authority records | config_value | MCP `.env.example` | `1800` | MCP env/default | Optional | Authority artifacts become too large or too thin |
 
 ### Razorpay Live Go-Live Delta
 
