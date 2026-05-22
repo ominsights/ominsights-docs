@@ -147,9 +147,9 @@ as a typo, not a supported convention.
 | `LEGAL_ECOURTS_INDIA_AUTH_MODE` | eCourts auth style | config_value | `.env.example` | `bearer` | BS Lambda env | Required if provider enabled | Provider auth fails |
 | `LEGAL_ECOURTS_INDIA_API_KEY_QUERY_PARAM` | Query auth param name | config_value | `.env.example` | `api_key` | Env/default | Optional | Query-param mode fails |
 | `LEGAL_ECOURTS_INDIA_TIMEOUT_SECONDS` | eCourts timeout | config_value | `.env.example` | `15` | Env/default | Required if provider enabled | Provider calls hang/fail |
-| `LEGAL_INDIAN_KANOON_BASE_URL` | Indian Kanoon base URL | service_url | `.env.example` | `https://api.indiankanoon.org` | Env/default | Optional/reserved | Future authority lookup fails when enabled |
-| `LEGAL_INDIAN_KANOON_API_TOKEN` / `LEGAL_INDIAN_KANOON_API_TOKEN_SECRET_NAME` | Indian Kanoon token | credential | `.env.example` | empty | Secrets/env when enabled | Required only when authority lookup is enabled | Future authority lookup fails when enabled |
-| `LEGAL_INDIAN_KANOON_TIMEOUT_SECONDS` | Indian Kanoon timeout | config_value | `.env.example` | `15` | Env/default | Optional | Provider calls hang/fail |
+| `MCP_INDIAN_KANOON_BASE_URL` | Indian Kanoon base URL for MCP legal authority search | service_url | MCP `.env.example` | `https://api.indiankanoon.org` | MCP env/default | Optional | Authority lookup points at wrong provider endpoint |
+| `MCP_INDIAN_KANOON_API_TOKEN` | Indian Kanoon token for MCP legal authority search | credential | MCP `.env.example` | empty | ECS Secrets Manager field `value` from `ominsights/prod/legal/indian-kanoon-api-token`; same env var in local/dev | Required when authority lookup is enabled | Authority lookup fails or silently returns provider auth errors |
+| `MCP_INDIAN_KANOON_TIMEOUT_SECONDS` | Indian Kanoon timeout for MCP legal authority search | config_value | MCP `.env.example` | `12` | MCP env/default | Optional | Provider calls hang/fail |
 
 ### Razorpay Live Go-Live Delta
 
