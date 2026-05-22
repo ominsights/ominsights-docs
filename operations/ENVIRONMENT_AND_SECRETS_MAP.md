@@ -155,6 +155,11 @@ as a typo, not a supported convention.
 | `MCP_INDIAN_KANOON_SEARCH_MAX_CITES` | Citation count requested from Indian Kanoon search | config_value | MCP `.env.example` | `5` | MCP env/default | Optional | Normalized citations are sparse |
 | `MCP_INDIAN_KANOON_FRAGMENT_HYDRATION_LIMIT` | Number of top-ranked authorities hydrated through docfragment | config_value | MCP `.env.example` | `3` | MCP env/default | Optional | Summaries rely only on search snippets |
 | `MCP_INDIAN_KANOON_FRAGMENT_MAX_CHARS` | Per-fragment text cap for normalized authority records | config_value | MCP `.env.example` | `1800` | MCP env/default | Optional | Authority artifacts become too large or too thin |
+| `MCP_INDIAN_KANOON_DOCUMENT_HYDRATION_LIMIT` | Number of top-ranked authorities hydrated through the document endpoint for bounded excerpts | config_value | MCP `.env.example` | `3` | MCP env/default | Optional | Precedent synthesis relies only on snippets/fragments |
+| `MCP_INDIAN_KANOON_DOCUMENT_HYDRATION_MAX_DOCSIZE_CHARS` | Maximum search-reported document size eligible for document endpoint hydration | config_value | MCP `.env.example` | `300000` | MCP env/default | Optional | Large judgments can slow authority search or bloat payloads |
+| `MCP_INDIAN_KANOON_DOCUMENT_EXCERPT_MAX_CHARS` | Per-document excerpt cap for normalized authority records | config_value | MCP `.env.example` | `2600` | MCP env/default | Optional | Authority artifacts become too large or too thin |
+| `MCP_INDIAN_KANOON_DOCUMENT_MAX_CITES` | Citation references requested from Indian Kanoon document endpoint | config_value | MCP `.env.example` | `10` | MCP env/default | Optional | Citation graph is sparse |
+| `MCP_INDIAN_KANOON_DOCUMENT_MAX_CITED_BY` | Cited-by references requested from Indian Kanoon document endpoint | config_value | MCP `.env.example` | `10` | MCP env/default | Optional | Cited-by authority signal is sparse |
 
 ### Razorpay Live Go-Live Delta
 
