@@ -142,7 +142,7 @@ Runtime covered:
 | Direct MCP `legal_authority_search` against Indian Kanoon | Passed with hydrated `document_excerpt`, citation metrics, public Indian Kanoon URLs, and provider metadata |
 | Direct MCP `legal_research_query_builder -> legal_authority_search -> precedent_research` | Passed with 4 key precedents and `source_quality_summary` |
 | CE `/v1/context-engine/extract` with `active_tools=["legal_case_summary_generation"]` | Passed, completed with `degradation_level=none` |
-| CE `/v1/context-engine/extract` with `active_tools=["legal_case_summary_enrichment"]` | Passed, completed with append-only patch operations |
+| CE `/v1/context-engine/extract` with `active_tools=["legal_case_summary_enrichment"]` | Passed, completed with source-backed live-state patch operations |
 
 Important evidence:
 
