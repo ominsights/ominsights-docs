@@ -83,6 +83,25 @@ Do not turn this gate into a full pattern-compliance sweep:
 After this sweep passes, ship controlled beta and let Fix-on-Touch handle the
 remaining internal cleanup as Phase 3 work touches those files.
 
+## Confidence Suites
+
+Confidence suites are request-triggered deep QA gates, not default test jobs.
+They should run only for a named feature sweep, pre-launch signoff, or an
+explicit user request to prove a product path end to end.
+
+Rules:
+
+- Do not add confidence suites to routine `npm test`, service unit tests, or
+  fast PR checks unless a human explicitly asks for that release gate.
+- Do not mock, stub, intercept, or fake external calls inside a confidence
+  suite. Unit tests may mock; confidence suites must exercise production code.
+- The reusable framework belongs under `tests/confidence/framework`; feature
+  facts belong under `tests/confidence/suites/<feature>`.
+- Every suite must keep its own cleanup rules, seeds, Mongo proof readers, and
+  run-state config. Framework code must stay feature-neutral.
+- Every suite must write evidence and a checkpoint report so failed runs are
+  inspectable without rerunning the browser flow.
+
 ## Capability And Tool Release Checks
 
 When a change affects tools, custom tools, external capabilities, workflows, or any user-selectable execution primitive, run checks that prove:
