@@ -1,0 +1,110 @@
+{
+  "created_at": "2026-05-26T21:42:05.750Z",
+  "results": [
+    {
+      "cnr": "APGU000054682016",
+      "status": "preview_ready",
+      "duration_ms": 13772,
+      "http_status": 200,
+      "snapshot_id": "54905939-0d26-4cf2-8524-55d80b568246",
+      "summary": {
+        "title": "Muppalla Anjaneyulu vs Karasala Sivaiah and 9 others",
+        "status": "DISPOSED",
+        "stage": "HEARING",
+        "current_purpose": "HEARING",
+        "next_date": "2023-05-04",
+        "last_hearing_date": "2023-05-04",
+        "last_business_text": "Appellant is called absent. No representation from appellant when matter is called at 1.40 PM. Appeal is dismissed for default without costs.\nNature of Disposal\n:\nDISMISSED FOR DEFAULT\nDisposal Date\n:\n04-05-2023\nPrl. District and Sessions Judge",
+        "provider_data_modified_at": "2026-05-26T21:32:05.539239Z",
+        "timeline_count": 56,
+        "order_count": 1,
+        "warnings": []
+      }
+    },
+    {
+      "cnr": "DLHC010147692025",
+      "status": "failed",
+      "duration_ms": 26303,
+      "http_status": 504,
+      "message": "/businesses/me/verticals/legal/matters/import-cnr/preview 504 {\"success\":false,\"data\":null,\"message\":\"The court data provider timed out\",\"error\":{\"code\":\"LEGAL_PROVIDER_TIMEOUT\",\"message\":\"The court data provider timed out\"},\"trace_id\":\"trace_466c1255768940119fe60c69415c1e79\"}",
+      "payload": {
+        "success": false,
+        "data": null,
+        "message": "The court data provider timed out",
+        "error": {
+          "code": "LEGAL_PROVIDER_TIMEOUT",
+          "message": "The court data provider timed out"
+        },
+        "trace_id": "trace_466c1255768940119fe60c69415c1e79"
+      }
+    },
+    {
+      "cnr": "APHC010152162023",
+      "status": "failed",
+      "duration_ms": 15958,
+      "http_status": 504,
+      "message": "/businesses/me/verticals/legal/matters/import-cnr/preview 504 {\"success\":false,\"data\":null,\"message\":\"The court data provider timed out\",\"error\":{\"code\":\"LEGAL_PROVIDER_TIMEOUT\",\"message\":\"The court data provider timed out\"},\"trace_id\":\"trace_2a2a5f4eada64196bf68f69e1e213767\"}",
+      "payload": {
+        "success": false,
+        "data": null,
+        "message": "The court data provider timed out",
+        "error": {
+          "code": "LEGAL_PROVIDER_TIMEOUT",
+          "message": "The court data provider timed out"
+        },
+        "trace_id": "trace_2a2a5f4eada64196bf68f69e1e213767"
+      }
+    },
+    {
+      "cnr": "HCBM010305452021",
+      "status": "failed",
+      "duration_ms": 15997,
+      "http_status": 504,
+      "message": "/businesses/me/verticals/legal/matters/import-cnr/preview 504 {\"success\":false,\"data\":null,\"message\":\"The court data provider timed out\",\"error\":{\"code\":\"LEGAL_PROVIDER_TIMEOUT\",\"message\":\"The court data provider timed out\"},\"trace_id\":\"trace_8ad38dd860a84c758286a532b4c7bf97\"}",
+      "payload": {
+        "success": false,
+        "data": null,
+        "message": "The court data provider timed out",
+        "error": {
+          "code": "LEGAL_PROVIDER_TIMEOUT",
+          "message": "The court data provider timed out"
+        },
+        "trace_id": "trace_8ad38dd860a84c758286a532b4c7bf97"
+      }
+    },
+    {
+      "cnr": "SCIN010451072023",
+      "status": "failed",
+      "duration_ms": 15891,
+      "http_status": 504,
+      "message": "/businesses/me/verticals/legal/matters/import-cnr/preview 504 {\"success\":false,\"data\":null,\"message\":\"The court data provider timed out\",\"error\":{\"code\":\"LEGAL_PROVIDER_TIMEOUT\",\"message\":\"The court data provider timed out\"},\"trace_id\":\"trace_ea91f9bd7a834dfc978240340e8af3c6\"}",
+      "payload": {
+        "success": false,
+        "data": null,
+        "message": "The court data provider timed out",
+        "error": {
+          "code": "LEGAL_PROVIDER_TIMEOUT",
+          "message": "The court data provider timed out"
+        },
+        "trace_id": "trace_ea91f9bd7a834dfc978240340e8af3c6"
+      }
+    },
+    {
+      "cnr": "RERA-GRG-5855-2019",
+      "status": "failed",
+      "duration_ms": 1430,
+      "http_status": 502,
+      "message": "/businesses/me/verticals/legal/matters/import-cnr/preview 502 {\"success\":false,\"data\":null,\"message\":\"The court data provider returned an error\",\"error\":{\"code\":\"LEGAL_PROVIDER_BAD_RESPONSE\",\"message\":\"The court data provider returned an error\"},\"trace_id\":\"trace_7708806d76304deaa7cf78d613eef47a\"}",
+      "payload": {
+        "success": false,
+        "data": null,
+        "message": "The court data provider returned an error",
+        "error": {
+          "code": "LEGAL_PROVIDER_BAD_RESPONSE",
+          "message": "The court data provider returned an error"
+        },
+        "trace_id": "trace_7708806d76304deaa7cf78d613eef47a"
+      }
+    }
+  ]
+}

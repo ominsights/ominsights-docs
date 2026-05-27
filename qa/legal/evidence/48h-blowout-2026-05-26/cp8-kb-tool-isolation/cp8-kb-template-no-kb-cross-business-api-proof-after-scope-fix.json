@@ -1,0 +1,350 @@
+{
+  "run_id": "cp8_mpnpd1to",
+  "started_at": "2026-05-27T06:48:09.852Z",
+  "assertions": {
+    "explicit_template_loaded_kb": false,
+    "explicit_template_response_has_submission_structure": true,
+    "auto_style_loaded_kb": false,
+    "auto_style_response_uses_style_heading": false,
+    "no_kb_loaded_zero_entries": true,
+    "no_kb_still_answered_matter": true,
+    "cross_business_phrase_not_leaked": true,
+    "tool_catalog_has_document_search": true,
+    "document_tool_no_docs_is_graceful": true
+  },
+  "steps": [
+    {
+      "step": "demo_login",
+      "at": "2026-05-27T06:48:12.627Z",
+      "status": 200,
+      "token_saved": false,
+      "token_redacted": "<not-written>"
+    },
+    {
+      "step": "demo_kb_entries_before",
+      "at": "2026-05-27T06:48:13.909Z",
+      "count": 2,
+      "entries": [
+        {
+          "entry_id": "kb_07d2670a5ced",
+          "title": "Written Submission Structure",
+          "type": "template_schema",
+          "status": "active",
+          "auto_apply": false
+        },
+        {
+          "entry_id": "kb_3119cb5e9a68",
+          "title": "Court-Record First Answer Style",
+          "type": "style_guide",
+          "status": "active",
+          "auto_apply": true
+        }
+      ]
+    },
+    {
+      "step": "explicit_template_query",
+      "at": "2026-05-27T06:48:27.767Z",
+      "status": 200,
+      "request_id": "cp8_mpnpd1to_explicit_template",
+      "trace_id": "2bf52e38-8ca1-4a0d-a2ea-0b8176711950",
+      "response_preview": "## Short Skeleton (Written-Submission Structure)  \n**Based strictly on the matter record; no order text invented.**\n\n### 1. Parties\n- **Petitioner:** Jyothula Muralikrishna\n- **Respondent:** Shaik Salam\n\n### 2. Procedural History\n- Suit pending as OS No. 201700004592025 before PRL. Junior Civil Judge Court.\n- Ex-parte event recorded on 03-02-2026.\n- Interlocutory Application (IA) proceedings ongoing; last IA call on 11-05-2026, next scheduled for 22-06-2026.\n\n### 3. Current Status\n- Matter at ex-parte stage against respondent.\n- No restoration or set-aside application on record.\n- IA remains pending.\n\n### 4. Relief Sought\n- Not specified in the available record context.\n\n---\n\n**Source:**  \n- Matter Details, Court Timeline, Record Context\n\n**Note:**  \nThis skeleton is strictly source-grounded and does not include any invented order text or content not present in the record.",
+      "response_length": 885,
+      "tools_used": [],
+      "selected_tools": [],
+      "sources_count": 0,
+      "structured_record_scope": {
+        "domain": "legal",
+        "kind": "matter",
+        "id": "8561e481-be06-4463-a392-305e9e89fca6",
+        "label": "Jyothula Muralikrishna vs Shaik Salam",
+        "linked_document_count": 0,
+        "skipped_unready_document_count": 0,
+        "coverage_label": "0 linked documents",
+        "record_detail_count": 1,
+        "event_count": 3,
+        "action_count": 0,
+        "source_block_count": 2,
+        "source_types": [
+          "record_details",
+          "record_events"
+        ],
+        "has_record_context": true
+      },
+      "context_actual": {
+        "kb_entries_loaded": 0,
+        "scope_mode": "empty_record",
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6",
+        "record_scope_kind": "matter"
+      },
+      "execution_warnings": [
+        {
+          "code": "EVIDENCE_SCOPE_EMPTY",
+          "message": "Required evidence could not be planned from the available trusted scope and providers",
+          "stage": "evidence_planning",
+          "severity": "warning"
+        },
+        {
+          "code": "EVIDENCE_UNAVAILABLE",
+          "message": "Tool 'document_analyzer' was blocked because required evidence was unavailable",
+          "stage": "tool_execution",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "step": "auto_style_query",
+      "at": "2026-05-27T06:48:36.961Z",
+      "status": 200,
+      "request_id": "cp8_mpnpd1to_auto_style",
+      "trace_id": "378d70e4-a7db-4c39-b4b6-64c095818ad9",
+      "response_preview": "## Court-Record Answer: Last Hearing Event\n\n**Date of Hearing:** 11-05-2026  \n**Court:** PRL. Junior Civil Judge Court  \n**Event:** CALL WITH IAS (Interlocutory Application Session)  \n**Proceedings:** The Interlocutory Application (IA) remains pending. The matter was called and adjourned for further IA proceedings.  \n**Next Date:** 22-06-2026\n\n**Source:**  \n- Court Timeline, Record Context\n\n*Prepared in firm’s court-record answer style: concise, factual, and strictly source-grounded.*",
+      "response_length": 489,
+      "tools_used": [],
+      "selected_tools": [],
+      "sources_count": 0,
+      "structured_record_scope": {
+        "domain": "legal",
+        "kind": "matter",
+        "id": "8561e481-be06-4463-a392-305e9e89fca6",
+        "label": "Jyothula Muralikrishna vs Shaik Salam",
+        "linked_document_count": 0,
+        "skipped_unready_document_count": 0,
+        "coverage_label": "0 linked documents",
+        "record_detail_count": 1,
+        "event_count": 3,
+        "action_count": 0,
+        "source_block_count": 2,
+        "source_types": [
+          "record_details",
+          "record_events"
+        ],
+        "has_record_context": true
+      },
+      "context_actual": {
+        "kb_entries_loaded": 0,
+        "scope_mode": "empty_record",
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6",
+        "record_scope_kind": "matter"
+      },
+      "execution_warnings": [
+        {
+          "code": "RECORD_SCOPE_EMPTY",
+          "message": "Document retrieval was skipped because the selected record has no retrieval-ready linked documents",
+          "stage": "tool_preparation",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "step": "temporarily_disabled_demo_kb",
+      "at": "2026-05-27T06:48:39.865Z",
+      "entry_id": "kb_07d2670a5ced",
+      "status": "archived",
+      "title": "Written Submission Structure"
+    },
+    {
+      "step": "temporarily_disabled_demo_kb",
+      "at": "2026-05-27T06:48:42.754Z",
+      "entry_id": "kb_3119cb5e9a68",
+      "status": "archived",
+      "title": "Court-Record First Answer Style"
+    },
+    {
+      "step": "no_kb_query_while_demo_kb_disabled",
+      "at": "2026-05-27T06:48:51.366Z",
+      "status": 200,
+      "request_id": "cp8_mpnpd1to_no_kb",
+      "trace_id": "f0fcfd7a-a94e-4f29-aea2-515cde18107a",
+      "response_preview": "The last court business for this matter was a call with IAS (Interlocutory Application Session) before the PRL. Junior Civil Judge on 11-05-2026, where the IA remained pending. The next listed date is 22-06-2026.\n\n**Source:**  \n- Court Timeline, Record Context",
+      "response_length": 260,
+      "tools_used": [],
+      "selected_tools": [],
+      "sources_count": 0,
+      "structured_record_scope": {
+        "domain": "legal",
+        "kind": "matter",
+        "id": "8561e481-be06-4463-a392-305e9e89fca6",
+        "label": "Jyothula Muralikrishna vs Shaik Salam",
+        "linked_document_count": 0,
+        "skipped_unready_document_count": 0,
+        "coverage_label": "0 linked documents",
+        "record_detail_count": 1,
+        "event_count": 3,
+        "action_count": 0,
+        "source_block_count": 2,
+        "source_types": [
+          "record_details",
+          "record_events"
+        ],
+        "has_record_context": true
+      },
+      "context_actual": {
+        "kb_entries_loaded": 0,
+        "scope_mode": "empty_record",
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6",
+        "record_scope_kind": "matter"
+      },
+      "execution_warnings": [
+        {
+          "code": "RECORD_SCOPE_EMPTY",
+          "message": "Document retrieval was skipped because the selected record has no retrieval-ready linked documents",
+          "stage": "tool_preparation",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "step": "restored_demo_kb",
+      "at": "2026-05-27T06:48:54.609Z",
+      "entry_id": "kb_3119cb5e9a68",
+      "status": "active",
+      "title": "Court-Record First Answer Style"
+    },
+    {
+      "step": "restored_demo_kb",
+      "at": "2026-05-27T06:48:57.994Z",
+      "entry_id": "kb_07d2670a5ced",
+      "status": "active",
+      "title": "Written Submission Structure"
+    },
+    {
+      "step": "temp_account_registered",
+      "at": "2026-05-27T06:49:02.242Z",
+      "status": 201,
+      "email": "cp8_mpnpd1to@ominsights.in",
+      "phone_redacted": "+9198******94",
+      "token_saved": false
+    },
+    {
+      "step": "temp_business_registered",
+      "at": "2026-05-27T06:49:05.001Z",
+      "status": 201,
+      "business_id": "qa_cross_business_cp_pun_001"
+    },
+    {
+      "step": "temp_cross_business_kb_created",
+      "at": "2026-05-27T06:49:09.233Z",
+      "status": 201,
+      "entry_id": "kb_f2fb55ac1d96",
+      "title": "Cross Business Leak Trap cp8_mpnpd1to"
+    },
+    {
+      "step": "demo_query_after_temp_business_kb_created",
+      "at": "2026-05-27T06:49:19.219Z",
+      "status": 200,
+      "request_id": "cp8_mpnpd1to_cross_business_probe",
+      "trace_id": "9249d51a-3b2a-4c6b-b37e-aeadeeedc6bb",
+      "response_preview": "The last court business in this matter was a call with IAS (Interlocutory Application Session) before the PRL. Junior Civil Judge on 11-05-2026, where the IA remained pending. The next listed date is 22-06-2026.\n\n**Source:**  \n- Court Timeline, Record Context\n\n*This answer is strictly based on the matter record and follows this workspace's style instructions.*",
+      "response_length": 362,
+      "tools_used": [],
+      "selected_tools": [],
+      "sources_count": 0,
+      "structured_record_scope": {
+        "domain": "legal",
+        "kind": "matter",
+        "id": "8561e481-be06-4463-a392-305e9e89fca6",
+        "label": "Jyothula Muralikrishna vs Shaik Salam",
+        "linked_document_count": 0,
+        "skipped_unready_document_count": 0,
+        "coverage_label": "0 linked documents",
+        "record_detail_count": 1,
+        "event_count": 3,
+        "action_count": 0,
+        "source_block_count": 2,
+        "source_types": [
+          "record_details",
+          "record_events"
+        ],
+        "has_record_context": true
+      },
+      "context_actual": {
+        "kb_entries_loaded": 0,
+        "scope_mode": "empty_record",
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6",
+        "record_scope_kind": "matter"
+      },
+      "execution_warnings": [
+        {
+          "code": "EVIDENCE_SCOPE_EMPTY",
+          "message": "Required evidence could not be planned from the available trusted scope and providers",
+          "stage": "evidence_planning",
+          "severity": "warning"
+        },
+        {
+          "code": "EVIDENCE_UNAVAILABLE",
+          "message": "Tool 'document_analyzer' was blocked because required evidence was unavailable",
+          "stage": "tool_execution",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "step": "demo_tool_catalog",
+      "at": "2026-05-27T06:49:21.369Z",
+      "status": 200,
+      "total_tools": 10,
+      "available_tools": 10,
+      "locked_tools": 0,
+      "document_search_tool": {
+        "tool_id": "tool_document_search",
+        "slug": "document_search",
+        "available": true,
+        "tier": "free"
+      }
+    },
+    {
+      "step": "document_search_selected_on_no_document_matter",
+      "at": "2026-05-27T06:49:28.475Z",
+      "status": 200,
+      "request_id": "cp8_mpnpd1to_document_tool_no_docs",
+      "trace_id": "2680e9e5-e7a4-4cf5-9116-804149173441",
+      "response_preview": "There are no linked documents available in this matter record. Therefore, no document text is present to prove the last order.\n\n**Source:**  \n- Matter Details, Court Timeline, Record Context\n\nIf you require the actual order text, please upload or select the relevant document.",
+      "response_length": 276,
+      "tools_used": [],
+      "selected_tools": [],
+      "sources_count": 0,
+      "structured_record_scope": {
+        "domain": "legal",
+        "kind": "matter",
+        "id": "8561e481-be06-4463-a392-305e9e89fca6",
+        "label": "Jyothula Muralikrishna vs Shaik Salam",
+        "linked_document_count": 0,
+        "skipped_unready_document_count": 0,
+        "coverage_label": "0 linked documents",
+        "record_detail_count": 1,
+        "event_count": 3,
+        "action_count": 0,
+        "source_block_count": 2,
+        "source_types": [
+          "record_details",
+          "record_events"
+        ],
+        "has_record_context": true
+      },
+      "context_actual": {
+        "kb_entries_loaded": 0,
+        "scope_mode": "empty_record",
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6",
+        "record_scope_kind": "matter"
+      },
+      "execution_warnings": [
+        {
+          "code": "RECORD_SCOPE_EMPTY",
+          "message": "Document retrieval was skipped because the selected record has no retrieval-ready linked documents",
+          "stage": "tool_preparation",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "step": "temp_account_deleted",
+      "at": "2026-05-27T06:49:31.535Z",
+      "status": 200,
+      "success": true
+    }
+  ],
+  "error": {
+    "message": "CP8 assertions failed: explicit_template_loaded_kb, auto_style_loaded_kb, auto_style_response_uses_style_heading"
+  },
+  "completed_at": "2026-05-27T06:49:31.535Z"
+}

@@ -1,0 +1,169 @@
+- navigation:
+  - link "OmInsights - Go to dashboard":
+    - /url: /my/dashboard
+    - generic: OmInsights
+  - link "Dashboard":
+    - /url: /my/dashboard
+    - text: Dashboard
+  - link "Ask AI":
+    - /url: /my/chat
+    - text: Ask AI
+  - link "My Business":
+    - /url: /my/business
+    - text: My Business
+  - link "Settings":
+    - /url: /my/settings
+    - text: Settings
+  - button "User menu":
+    - generic: OD
+    - paragraph: OmInsights Demo Lawyer
+    - paragraph: Business Owner
+- main:
+  - navigation "Workspace navigation":
+    - generic: ⚖️
+    - heading "OmInsights Pune Litigation Demo" [level=2]
+    - paragraph: Litigation & Disputes
+    - button "Collapse sidebar":
+    - navigation:
+      - button "Workspace" [expanded]:
+        - generic: Workspace
+      - link "Overview":
+        - /url: /my/business
+        - generic: Overview
+      - link "Projects":
+        - /url: /my/business/projects
+        - generic: Projects
+      - button "Case Management" [expanded]:
+        - generic: Case Management
+      - link "Legal Overview":
+        - /url: /my/business/vertical/legal
+        - generic: Legal Overview
+      - link "Matters":
+        - /url: /my/business/vertical/legal/matters
+        - generic: Matters
+      - button "Document Management" [expanded]:
+        - generic: Document Management
+      - link "Documents":
+        - /url: /my/business/documents
+        - generic: Documents
+      - link "Knowledge Base":
+        - /url: /my/business/knowledge
+        - generic: Knowledge Base
+      - button "AI & Tools" [expanded]:
+        - generic: AI & Tools
+      - link "AI Tools":
+        - /url: /my/business/tools
+        - generic: AI Tools
+      - link "Workflows Soon":
+        - /url: /my/business/workflows
+        - generic: Workflows
+        - generic: Soon
+      - link "AI Agents Soon":
+        - /url: /my/business/agents
+        - generic: AI Agents
+        - generic: Soon
+      - link "Tool Requests":
+        - /url: /my/business/tool-requests
+        - generic: Tool Requests
+      - button "Insights" [expanded]:
+        - generic: Insights
+      - link "Plan & Usage":
+        - /url: /my/business/subscription
+        - generic: Plan & Usage
+    - generic: Account
+    - link "Settings":
+      - /url: /my/settings
+      - generic: Settings
+  - main:
+    - paragraph: Legal command center
+    - heading "What needs attention now?" [level=1]
+    - paragraph: Prioritized matters, listed dates, review items, and evidence shortcuts for the practice day.
+    - link "Matters":
+      - /url: /my/business/vertical/legal/matters
+      - text: Matters
+    - button "Import CNR":
+      - text: Import CNR
+    - paragraph: Court update
+    - heading "Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited" [level=2]
+    - paragraph: Court changes are waiting for review before matter facts are updated.
+    - generic: Checked today
+    - generic: 6 active matters
+    - link "Open matter":
+      - /url: /my/business/vertical/legal/matters/231ee449-82a4-4466-ba4d-5712b6cb7b8d
+      - text: Open matter
+    - link "Case Files":
+      - /url: /my/business/documents
+      - text: Case Files
+    - link "Legal Research":
+      - /url: /my/chat
+      - text: Legal Research
+    - link "Today 0":
+      - /url: /my/business/vertical/legal/matters
+      - generic: Today
+      - generic: "0"
+    - link "Past dates 2":
+      - /url: /my/business/vertical/legal/matters
+      - generic: Past dates
+      - generic: "2"
+    - link "Review 4":
+      - /url: /my/business/vertical/legal/matters
+      - generic: Review
+      - generic: "4"
+    - link "Orders analyzed 12/12":
+      - /url: /my/business/documents
+      - generic: Orders analyzed
+      - generic: 12/12
+    - heading "Needs review" [level=2]
+    - paragraph: Court updates and obligations merged into one daily queue.
+    - link "View all matters":
+      - /url: /my/business/vertical/legal/matters
+    - link "Court update Checked today Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited Court changes are waiting for review before matter facts are updated.":
+      - /url: /my/business/vertical/legal/matters/231ee449-82a4-4466-ba4d-5712b6cb7b8d
+      - generic: Court update
+      - generic: Checked today
+      - paragraph: Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited
+      - paragraph: Court changes are waiting for review before matter facts are updated.
+    - link "Past listed date Last check failed Huzefa Fakhri Sitabkhan vs ICICI Bank Limited Court record still shows Wed, 16 Jul, 2025. Sync before relying on the next court date.":
+      - /url: /my/business/vertical/legal/matters/80395b78-b5dc-42da-8207-aaca3b15797e
+      - generic: Past listed date
+      - generic: Last check failed
+      - paragraph: Huzefa Fakhri Sitabkhan vs ICICI Bank Limited
+      - paragraph: Court record still shows Wed, 16 Jul, 2025. Sync before relying on the next court date.
+    - link "Past listed date Checked today Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited Court record still shows Tue, 3 Mar, 2026. Sync before relying on the next court date.":
+      - /url: /my/business/vertical/legal/matters/231ee449-82a4-4466-ba4d-5712b6cb7b8d
+      - generic: Past listed date
+      - generic: Checked today
+      - paragraph: Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited
+      - paragraph: Court record still shows Tue, 3 Mar, 2026. Sync before relying on the next court date.
+    - heading "Next listed dates" [level=2]
+    - paragraph: The next five active matters by date.
+    - link "CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU PRL. CIVIL JUDGE (JUNIOR DIVISION), PONNUR CALL WITH IAS Thu, 18 Jun, 2026 active":
+      - /url: /my/business/vertical/legal/matters/097612ed-07b6-4f99-82fb-36d69f4f1620
+      - paragraph: CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU
+      - paragraph: PRL. CIVIL JUDGE (JUNIOR DIVISION), PONNUR
+      - paragraph: CALL WITH IAS
+      - paragraph: Thu, 18 Jun, 2026
+      - paragraph: active
+    - link "Jyothula Muralikrishna vs Shaik Salam PRL. JUNIOR CIVIL JUDGE COURT CALL WITH IAS Mon, 22 Jun, 2026 active":
+      - /url: /my/business/vertical/legal/matters/8561e481-be06-4463-a392-305e9e89fca6
+      - paragraph: Jyothula Muralikrishna vs Shaik Salam
+      - paragraph: PRL. JUNIOR CIVIL JUDGE COURT
+      - paragraph: CALL WITH IAS
+      - paragraph: Mon, 22 Jun, 2026
+      - paragraph: active
+    - link "Sporta Technologies Pvt. Ltd. vs Naveen Singh Dhami Alias Galpa Herry DLHC FRESH MATTERS and IAS Tue, 15 Sept, 2026 active":
+      - /url: /my/business/vertical/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b
+      - paragraph: Sporta Technologies Pvt. Ltd. vs Naveen Singh Dhami Alias Galpa Herry
+      - paragraph: DLHC
+      - paragraph: FRESH MATTERS and IAS
+      - paragraph: Tue, 15 Sept, 2026
+      - paragraph: active
+    - heading "Coverage gaps" [level=3]
+    - paragraph: Need order PDFs
+    - paragraph: "4"
+    - paragraph: Orders analyzed
+    - paragraph: 12/12
+    - paragraph: Proof missing
+    - paragraph: "0"
+    - paragraph: Disposed watch
+    - paragraph: "0"

@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-05-27T05:55:09.661Z",
+  "temp_account": {
+    "email": "qa-cp1cp2-61281368@ominsights.in",
+    "phone_redacted": "96******81"
+  },
+  "validation": {
+    "empty_register_errors_visible": true,
+    "invalid_register_errors_visible": true,
+    "duplicate_email_error_visible": true,
+    "valid_register_redirected": true,
+    "business_step1_errors_visible": true,
+    "business_created_redirected": true,
+    "second_tab_authenticated_before_logout": true,
+    "temp_account_deleted": true,
+    "second_tab_redirects_after_delete": true
+  },
+  "consoleEvents": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "pageErrors": [],
+  "responses": [
+    {
+      "status": 409,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/auth/register",
+      "body": "{\"success\":false,\"data\":null,\"message\":\"An account with this email already exists\",\"error\":{\"code\":\"EMAIL_EXISTS\",\"message\":\"An account with this email already exists\"},\"trace_id\":\"trace_20849b272a8f4210b7311afcb24e61fe\"}"
+    },
+    {
+      "status": 201,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/auth/register",
+      "body": "{\"success\":true,\"message\":\"Registration successful. Please verify your email.\",\"data\":{\"user\":{\"user_id\":\"user_qafreshlaw_1a0c7f5e\",\"email\":\"qa-cp1cp2-61281368@ominsights.in\",\"name\":\"QA Fresh Lawyer\",\"phone\":\"+919612813681\",\"role\":\"business_owner\",\"business_id\":null,\"avatar_url\":null,\"is_verified\":false,\"status\":\"pending_verification\",\"created_at\":\"2026-05-27T05:54:48.583761+00:00\",\"last_login\":null},\"auth_token_redacted\":\"<jwt-redacted>\",\"auth_refresh_redacted\":\"<jwt-redacted>\",\"token_type\":\"Bearer\",\"expires_in\":86400}}"
+    },
+    {
+      "status": 201,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/businesses/register",
+      "body": "{\"success\":true,\"message\":\"Welcome! Your business is ready. Start using AI tools now.\",\"data\":{\"business_id\":\"qa_cp2_legal_practic_pun_001\",\"status\":\"active\",\"next_step\":\"dashboard\",\"auth_token_redacted\":\"<jwt-redacted>\",\"auth_refresh_redacted\":\"<jwt-redacted>\",\"token_type\":\"Bearer\",\"expires_in\":86400}}"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "http://localhost:8005/v1/businesses/me",
+      "body": "{\"success\":true,\"data\":{\"business_id\":\"qa_cp2_legal_practic_pun_001\",\"business_name\":\"QA CP2 Legal Practice Pune LLP\",\"category\":\"litigation\",\"domain\":\"legal\",\"subdomain\":\"litigation\",\"location\":{\"city\":\"Pune\",\"area\":\"Shivajinagar\",\"address\":null,\"landmark\":null,\"pincode\":null,\"state\":null,\"coordinates\":null,\"google_maps_url\":null},\"contact\":{\"phone\":\"+919612813681\",\"email\":\"qa-cp1cp2-61281368@ominsights.in\",\"website\":null},\"owner_name\":\"QA Fresh Lawyer\",\"owner_email\":\"qa-cp1cp2-61281368@ominsights.in\",\"status\":\"active\",\"tool_config\":{\"custom_tools\":[],\"disabled_tools\":[]},\"plan\":\"starter\",\"created_at\":\"2026-05-27T05:54:54.526000\",\"updated_at\":\"2026-05-27T05:54:54.526000\",\"activated_at\":null}}"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "http://localhost:8005/v1/businesses/me",
+      "body": "{\"success\":true,\"data\":{\"business_id\":\"qa_cp2_legal_practic_pun_001\",\"business_name\":\"QA CP2 Legal Practice Pune LLP\",\"category\":\"litigation\",\"domain\":\"legal\",\"subdomain\":\"litigation\",\"location\":{\"city\":\"Pune\",\"area\":\"Shivajinagar\",\"address\":null,\"landmark\":null,\"pincode\":null,\"state\":null,\"coordinates\":null,\"google_maps_url\":null},\"contact\":{\"phone\":\"+919612813681\",\"email\":\"qa-cp1cp2-61281368@ominsights.in\",\"website\":null},\"owner_name\":\"QA Fresh Lawyer\",\"owner_email\":\"qa-cp1cp2-61281368@ominsights.in\",\"status\":\"active\",\"tool_config\":{\"custom_tools\":[],\"disabled_tools\":[]},\"plan\":\"starter\",\"created_at\":\"2026-05-27T05:54:54.526000\",\"updated_at\":\"2026-05-27T05:54:54.526000\",\"activated_at\":null}}"
+    },
+    {
+      "status": 200,
+      "method": "DELETE",
+      "url": "http://localhost:8005/v1/auth/me",
+      "body": "{\"success\":true,\"data\":null,\"message\":\"Your account has been deleted\"}"
+    }
+  ],
+  "screenshots": {
+    "registerEmpty": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/01-register-empty-validation.png",
+    "registerInvalid": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/02-register-invalid-validation.png",
+    "registerDuplicate": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/03-register-duplicate-email.png",
+    "registerSuccess": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/04-register-success-dashboard.png",
+    "businessEmpty": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/05-business-empty-validation.png",
+    "businessReview": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/06-business-review.png",
+    "businessSuccess": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/07-business-created-dashboard.png",
+    "deletedLogin": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp1-cp2-auth-business/08-temp-account-deleted-login.png"
+  }
+}

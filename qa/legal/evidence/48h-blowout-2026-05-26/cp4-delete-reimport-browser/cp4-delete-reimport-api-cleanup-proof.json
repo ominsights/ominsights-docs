@@ -1,0 +1,21 @@
+{
+  "matter_id": "0fb60416-92b0-45fe-a1bd-7787d9377d3c",
+  "cnr": "ODHC010104322024",
+  "pre_cleanup_get_status": 200,
+  "pre_cleanup_matter": {
+    "matter_id": "0fb60416-92b0-45fe-a1bd-7787d9377d3c",
+    "cnr_number": "ODHC010104322024",
+    "title": "Sonai Mandinga vs Biri Mandingi",
+    "status": "active",
+    "court_name": "High Court of Orissa, Cuttack, Odisha",
+    "next_date": "2025-09-01",
+    "import_snapshot_id": "76925429-0b93-4fb2-8586-f42681a947df",
+    "last_synced_at": "2026-05-27T06:10:54.418000"
+  },
+  "pre_cleanup_timeline_count": 15,
+  "cleanup_delete_status": 200,
+  "cleanup_delete_elapsed_seconds": 38.64,
+  "post_cleanup_get_status": 404,
+  "post_cleanup_search_status": 200,
+  "post_cleanup_search_total": 0
+}

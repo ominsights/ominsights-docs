@@ -1,0 +1,122 @@
+{
+  "scenario": "CP9 dashboard summary and owner attention live API smoke",
+  "matter_total_from_list": 13,
+  "status_counts_from_list": {
+    "disposed": 8,
+    "active": 5
+  },
+  "summary_counts": {
+    "matter_count": 13,
+    "summarized_matter_count": 13,
+    "active_matter_count": 5,
+    "disposed_needing_action_count": 0,
+    "stale_listing_count": 2,
+    "overdue_obligation_count": 0,
+    "unreviewed_count": 0,
+    "court_updates_count": 16
+  },
+  "queues": {
+    "today": [],
+    "this_week": [],
+    "upcoming": [
+      [
+        "CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU",
+        "2026-06-18",
+        "active"
+      ],
+      [
+        "Jyothula Muralikrishna vs Shaik Salam",
+        "2026-06-22",
+        "active"
+      ],
+      [
+        "Sporta Technologies Pvt. Ltd. vs Naveen Singh Dhami Alias Galpa Herry",
+        "2026-09-15",
+        "active"
+      ]
+    ],
+    "stale_listings": [
+      [
+        "Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited",
+        "2026-03-03",
+        "active"
+      ],
+      [
+        "Huzefa Fakhri Sitabkhan vs ICICI Bank Limited",
+        "2026-05-07",
+        "active"
+      ]
+    ],
+    "court_updates": [
+      [
+        "Yashwanth Kumar N vs Karnataka Power Corporation Limited",
+        "2026-03-13",
+        "disposed"
+      ],
+      [
+        "Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited",
+        "2026-03-03",
+        "active"
+      ],
+      [
+        "Huzefa Fakhri Sitabkhan vs ICICI Bank Limited",
+        "2026-05-07",
+        "active"
+      ],
+      [
+        "Monika Kurichh vs The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh",
+        "2023-12-01",
+        "disposed"
+      ]
+    ]
+  },
+  "coverage_gaps": {
+    "matters_without_order_pdf": 3,
+    "linked_order_pdfs": 12,
+    "processed_order_pdfs": 12,
+    "unprocessed_order_pdfs": 0,
+    "obligations_without_proof": 0
+  },
+  "owner_attention": [
+    {
+      "title": "Matter has past listed date",
+      "message": "Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited still shows 2026-03-03. Sync before relying on the next court date.",
+      "actionLabel": "Sync matter",
+      "actionRoute": "/my/business/vertical/legal/matters/231ee449-82a4-4466-ba4d-5712b6cb7b8d",
+      "type": "warning"
+    },
+    {
+      "title": "Matter has past listed date",
+      "message": "Huzefa Fakhri Sitabkhan vs ICICI Bank Limited still shows 2026-05-07. Sync before relying on the next court date.",
+      "actionLabel": "Sync matter",
+      "actionRoute": "/my/business/vertical/legal/matters/80395b78-b5dc-42da-8207-aaca3b15797e",
+      "type": "warning"
+    },
+    {
+      "title": "Matter has court updates",
+      "message": "Tbea Energy India Private Limited vs Bharat Heavy Electricals Limited has court updates waiting for review.",
+      "actionLabel": "Review updates",
+      "actionRoute": "/my/business/vertical/legal/matters/231ee449-82a4-4466-ba4d-5712b6cb7b8d",
+      "type": "info"
+    },
+    {
+      "title": "Matter has court updates",
+      "message": "Yashwanth Kumar N vs Karnataka Power Corporation Limited has court updates waiting for review.",
+      "actionLabel": "Review updates",
+      "actionRoute": "/my/business/vertical/legal/matters/e9087c4b-b300-4ade-bf3c-9c45c7ce9edb",
+      "type": "info"
+    },
+    {
+      "title": "Matter has court updates",
+      "message": "Huzefa Fakhri Sitabkhan vs ICICI Bank Limited has court updates waiting for review.",
+      "actionLabel": "Review updates",
+      "actionRoute": "/my/business/vertical/legal/matters/80395b78-b5dc-42da-8207-aaca3b15797e",
+      "type": "info"
+    }
+  ],
+  "assertions": {
+    "summary_matches_list_total": true,
+    "attention_routes_point_to_matter_or_business": true,
+    "attention_messages_are_short": true
+  }
+}

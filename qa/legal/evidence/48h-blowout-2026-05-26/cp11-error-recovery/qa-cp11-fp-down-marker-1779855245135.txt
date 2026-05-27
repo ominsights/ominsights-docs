@@ -1,0 +1,2 @@
+qa-cp11-fp-down-marker-1779855245135
+QA-only upload after FP outage fix with marker-scoped validation.

@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-05-27T05:21:45.626Z",
+  "marker": "qa-cp11-upload-token-refresh-1779859282724",
+  "validation": {
+    "upload_response_success": true,
+    "file_selection_survived_token_poison": true,
+    "auth_refresh_called": false,
+    "uploaded_document_id_captured": true,
+    "cleanup_attempted": true,
+    "cleanup_status_ok": false
+  },
+  "uploadResponse": {
+    "status": 201,
+    "url": "http://localhost:8005/v1/businesses/me/documents"
+  },
+  "uploadedDocumentId": "doc_4a6147f417ad",
+  "cleanup": {
+    "status": 401,
+    "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_e175c1a74c4d4cb39179eefb85ef257a\"}"
+  },
+  "consoleEvents": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "responses": [
+    {
+      "status": 201,
+      "url": "http://localhost:8005/v1/businesses/me/documents",
+      "body": "{\"success\":true,\"message\":\"Document uploaded successfully. Processing started.\",\"data\":{\"document_id\":\"doc_4a6147f417ad\",\"filename\":\"qa-cp11-upload-token-refresh-1779859282724.txt\",\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_4a6147f417ad.txt\",\"size_bytes\":102,\"storage_key\":\"documents/ominsights_pune_liti_pun_001/doc_4a6147f417ad.txt\",\"content_sha256\":\"4155bfaee23b6670c99fd80644fed72e1157afd680ca21eef96b68d3584734c0\",\"status\":\"processing\",\"idempotent_replay\":false}}"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/documents/doc_4a6147f417ad",
+      "body": "{\"success\":true,\"data\":{\"document_id\":\"doc_4a6147f417ad\",\"filename\":\"qa-cp11-upload-token-refresh-1779859282724.txt\",\"mime_type\":\"text/plain\",\"size_bytes\":102,\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_4a6147f417ad.txt\",\"status\":\"processing\",\"created_at\":\"2026-05-27T05:21:35.325000\",\"updated_at\":\"2026-05-27T05:21:37.994000\",\"processed_at\":null,\"chunks_count\":null,\"processing_error\":null}}"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/documents/doc_4a6147f417ad",
+      "body": "{\"success\":true,\"data\":{\"document_id\":\"doc_4a6147f417ad\",\"filename\":\"qa-cp11-upload-token-refresh-1779859282724.txt\",\"mime_type\":\"text/plain\",\"size_bytes\":102,\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_4a6147f417ad.txt\",\"status\":\"processing\",\"created_at\":\"2026-05-27T05:21:35.325000\",\"updated_at\":\"2026-05-27T05:21:37.994000\",\"processed_at\":null,\"chunks_count\":null,\"processing_error\":null}}"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/documents/doc_4a6147f417ad",
+      "body": "{\"success\":true,\"data\":{\"document_id\":\"doc_4a6147f417ad\",\"filename\":\"qa-cp11-upload-token-refresh-1779859282724.txt\",\"mime_type\":\"text/plain\",\"size_bytes\":102,\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_4a6147f417ad.txt\",\"status\":\"processing\",\"created_at\":\"2026-05-27T05:21:35.325000\",\"updated_at\":\"2026-05-27T05:21:37.994000\",\"processed_at\":null,\"chunks_count\":null,\"processing_error\":null}}"
+    }
+  ],
+  "screenshots": {
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/30-upload-token-refresh-preserved-file.png"
+  }
+}

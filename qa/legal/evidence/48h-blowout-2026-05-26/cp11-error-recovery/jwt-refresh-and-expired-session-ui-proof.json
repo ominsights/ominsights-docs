@@ -1,0 +1,99 @@
+{
+  "validRefreshCase": {
+    "finalUrl": "http://localhost:4200/my/chat",
+    "sawAskAi": true,
+    "refreshResponses": [
+      {
+        "status": 200,
+        "url": "http://localhost:8005/v1/auth/refresh",
+        "body": "{\"success\":true,\"data\":{\"user\":{\"user_id\":\"user_ominsights_52707b1c\",\"email\":\"demo.lawyer@ominsights.in\",\"name\":\"OmInsights Demo Lawyer\",\"phone\":\"+919410001111\",\"role\":\"business_owner\",\"business_id\":\"ominsights_pune_liti_pun_001\",\"avatar_url\":null,\"is_verified\":false,\"status\":\"pending_verification\",\"created_at\":\"2026-05-26T21:28:54.874000\",\"last_login\":\"2026-05-27T04:44:31.504000\"},\"auth_token_redacted\":\"<redacted>\",\"token_type\":\"Bearer\",\"expires_in\":86400}}"
+      }
+    ],
+    "consoleErrors": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      }
+    ],
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/17-jwt-refresh-recovered.png"
+  },
+  "invalidRefreshCase": {
+    "finalUrl": "http://localhost:4200/login",
+    "landedOnLogin": true,
+    "expiredResponses": [
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/domain-catalog",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_fa3741d6478043d1880884f504f2525b\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_4606abd71b194212907306722e8e39b4\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me/projects/with-documents?documents_limit=3",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_41de93e8cb4e4d99b231ce1a7e7369b8\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me/storage",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_0eaa662d9ca34556b3e1a8d4da08d3f9\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me/tool-catalog",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_f6866035c4b74f33b4ca0e80164ca263\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/auth/refresh",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid refresh token\",\"error\":{\"code\":\"INVALID_REFRESH_TOKEN\",\"message\":\"Invalid refresh token\"},\"trace_id\":\"trace_adc6ffa6e447447bbd167078c2caabd5\"}"
+      }
+    ],
+    "consoleErrors": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load tool catalog: Error: Auth scope changed while waiting for token refresh\n    at http://localhost:4200/main.js:208:121\n    at Observable2.init [as _subscribe] (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:1843:29)\n    at Observable2._trySubscribe (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:697:19)\n    at http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:691:115\n    at errorContext (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:466:5)\n    at Observable2.subscribe (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:689:5)\n    at http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:3992:45\n    at OperatorSubscriber2._this._next (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:796:9)\n    at Subscriber2.next (http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:499:12)\n    at http://localhost:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-MARUHEWW.js?v=9179da0e:2924:20"
+      }
+    ],
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/18-expired-refresh-redirect-login.png"
+  }
+}

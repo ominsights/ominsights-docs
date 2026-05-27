@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-05-27T02:06:47.657147+00:00",
+  "purpose": "Live batch sync to self-heal provider-owned court display names in demo account",
+  "login_status": 200,
+  "results": [
+    {
+      "matter_id": "231ee449-82a4-4466-ba4d-5712b6cb7b8d",
+      "cnr": "DLHC010277802022",
+      "before_http_status": 200,
+      "sync_http_status": 200,
+      "after_http_status": 200,
+      "sync_ms": 18607,
+      "sync_status": "changes_found",
+      "before_court_name": "DLHC",
+      "after_court_name": "High Court of Delhi, Delhi",
+      "after_status": "active",
+      "after_next_date": "2026-03-03"
+    },
+    {
+      "matter_id": "ecfd749f-0bfa-445f-8720-9598268f455b",
+      "cnr": "DLHC010147692025",
+      "before_http_status": 200,
+      "sync_http_status": 200,
+      "after_http_status": 200,
+      "sync_ms": 21765,
+      "sync_status": "changes_found",
+      "before_court_name": "DLHC",
+      "after_court_name": "High Court of Delhi, Delhi",
+      "after_status": "active",
+      "after_next_date": "2026-09-15"
+    },
+    {
+      "matter_id": "8ca17ac3-5781-44cc-9259-9b5bc0508be8",
+      "cnr": "DLHC010633452006",
+      "before_http_status": 200,
+      "sync_http_status": 200,
+      "after_http_status": 200,
+      "sync_ms": 16350,
+      "sync_status": "changes_found",
+      "before_court_name": "DLHC",
+      "after_court_name": "High Court of Delhi, Delhi",
+      "after_status": "disposed",
+      "after_next_date": null
+    },
+    {
+      "matter_id": "e9087c4b-b300-4ade-bf3c-9c45c7ce9edb",
+      "cnr": "KAHC030011922025",
+      "before_http_status": 200,
+      "sync_http_status": 200,
+      "after_http_status": 200,
+      "sync_ms": 18363,
+      "sync_status": "changes_found",
+      "before_court_name": "KAHC",
+      "after_court_name": "High Court of Karnataka, Kalaburagi Bench",
+      "after_status": "disposed",
+      "after_next_date": "2026-03-13"
+    },
+    {
+      "matter_id": "81c9c507-f457-4c06-8a28-044d8051c716",
+      "cnr": "APHC010152162023",
+      "before_http_status": 200,
+      "sync_http_status": 200,
+      "after_http_status": 200,
+      "sync_ms": 21649,
+      "sync_status": "changes_found",
+      "before_court_name": "APHC",
+      "after_court_name": "High Court of Andhra Pradesh, Amaravati",
+      "after_status": "disposed",
+      "after_next_date": "2024-06-20"
+    }
+  ]
+}

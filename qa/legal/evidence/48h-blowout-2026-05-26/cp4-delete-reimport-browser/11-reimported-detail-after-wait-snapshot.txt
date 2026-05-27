@@ -1,0 +1,86 @@
+- navigation:
+  - link "OmInsights - Go to dashboard":
+    - /url: /my/dashboard
+    - generic: OmInsights
+  - link "Dashboard":
+    - /url: /my/dashboard
+    - text: Dashboard
+  - link "Ask AI":
+    - /url: /my/chat
+    - text: Ask AI
+  - link "My Business":
+    - /url: /my/business
+    - text: My Business
+  - link "Settings":
+    - /url: /my/settings
+    - text: Settings
+  - button "User menu":
+    - generic: OD
+    - paragraph: OmInsights Demo Lawyer
+    - paragraph: Business Owner
+- main:
+  - navigation "Workspace navigation":
+    - generic: ⚖️
+    - heading "OmInsights Pune Litigation Demo" [level=2]
+    - paragraph: Litigation & Disputes
+    - button "Collapse sidebar":
+    - navigation:
+      - button "Workspace" [expanded]:
+        - generic: Workspace
+      - link "Overview":
+        - /url: /my/business
+        - generic: Overview
+      - link "Projects":
+        - /url: /my/business/projects
+        - generic: Projects
+      - button "Case Management" [expanded]:
+        - generic: Case Management
+      - link "Legal Overview":
+        - /url: /my/business/vertical/legal
+        - generic: Legal Overview
+      - link "Matters":
+        - /url: /my/business/vertical/legal/matters
+        - generic: Matters
+      - button "Document Management" [expanded]:
+        - generic: Document Management
+      - link "Documents":
+        - /url: /my/business/documents
+        - generic: Documents
+      - link "Knowledge Base":
+        - /url: /my/business/knowledge
+        - generic: Knowledge Base
+      - button "AI & Tools" [expanded]:
+        - generic: AI & Tools
+      - link "AI Tools":
+        - /url: /my/business/tools
+        - generic: AI Tools
+      - link "Workflows Soon":
+        - /url: /my/business/workflows
+        - generic: Workflows
+        - generic: Soon
+      - link "AI Agents Soon":
+        - /url: /my/business/agents
+        - generic: AI Agents
+        - generic: Soon
+      - link "Tool Requests":
+        - /url: /my/business/tool-requests
+        - generic: Tool Requests
+      - button "Insights" [expanded]:
+        - generic: Insights
+      - link "Plan & Usage":
+        - /url: /my/business/subscription
+        - generic: Plan & Usage
+    - generic: Account
+    - link "Settings":
+      - /url: /my/settings
+      - generic: Settings
+  - main:
+    - link "Matters":
+      - /url: /my/business/vertical/legal/matters
+      - text: Matters
+    - heading "Matter could not be opened" [level=1]
+    - paragraph: Business Service is unreachable. Keep this tab open and retry after the connection is restored.
+    - button "Retry":
+      - text: Retry
+    - link "Back to matters":
+      - /url: /my/business/vertical/legal/matters

@@ -1,0 +1,71 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+New Chat
+
+What did the last order say? Give only what is in the record.
+
+6:00 PM
+
+Used
+document_search
+legal_order_obligation_extraction
+Key Finding: Last Order Contents
+
+The last order in the record (dated 27th July 2022) contains the following directions:
+
+Impleadment of Informant:
+"Informant shall be impleaded as a party respondent No.2 in the applications wherein he has not been impleaded within a week. After making amendment, copies of the amended applications be served immediately on the newly added respondent."
+
+Cooperation with Investigation:
+"Learned A.P.P submits that the applicants have been co-operating with the Investigating Agency."
+
+Report from Sub Divisional Officer:
+"A report of the Sub Divisional Officer, Panvel was called for by this Court by an order dated 18th August, 2021 which has not yet been received. Sub Divisional Officer is directed to submit on record his report on or before the next date. It is made clear that no further extension shall be granted."
+
+Next Listing:
+"List the application on 24th August, 2022."
+
+Interim Protection:
+"Interim protection granted earlier shall continue to operate till the next date."
+
+— All directions above are directly quoted or paraphrased from the order ([2022-07-27_order-1.pdf], page 3).
+
+Source
+2022-07-27_order-1.pdf (pages 1–3)
+Actionable Next Steps
+Confirm whether the informant has been impleaded as directed.
+Check if the Sub Divisional Officer’s report was filed by the next date.
+Verify the status of interim protection and any subsequent orders after 24th August, 2022.
+
+If you need the verbatim text or further breakdown, please specify.
+
+Copy
+Sources
+2022-07-27_order-1.pdf
+2022-07-27_order-1.pdf
+
+Answered from matter details, court timeline, and 1 linked matter document
+
+6:01 PM ·4395 tokens
+
+Who are the parties in this matter?
+Who is respondent 2?
+What did the last order say?
+Using matter: Kisanrao Dhavaji Rathod vs The State of Maharashtra
+matter
+Kisanrao Dhavaji Rathod vs The State of Maharashtra
+Add context
+Mode
+Auto
+Brief
+Detailed
+Table

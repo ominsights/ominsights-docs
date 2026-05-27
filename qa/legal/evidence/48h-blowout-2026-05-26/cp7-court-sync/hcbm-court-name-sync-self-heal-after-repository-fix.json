@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-05-27T02:02:46.331955+00:00",
+  "purpose": "Live sync proof after repository allow-list fix for provider-owned court display fields",
+  "matter_id": "d3ba99e8-92be-4b7b-9d91-3f51ec8247f0",
+  "cnr": "HCBM010305452021",
+  "login_status": 200,
+  "before_http_status": 200,
+  "sync_http_status": 200,
+  "after_http_status": 200,
+  "before": {
+    "court_name": "HCHC",
+    "court_type": "high_court",
+    "case_type": "IA",
+    "case_type_full": "CRIMINAL OTHERS",
+    "case_number": "233700022892021",
+    "filing_number": "13786/2021",
+    "registration_number": "2289/2021",
+    "status": "disposed",
+    "next_date": "2022-10-03",
+    "last_synced_at": "2026-05-27T02:01:10.643000",
+    "sync_status": "changes_found"
+  },
+  "sync_result": {
+    "status": "changes_found",
+    "message": "New court activity was detected."
+  },
+  "after": {
+    "court_name": "Bombay High Court, Mumbai, Maharashtra",
+    "court_type": "high_court",
+    "case_type": "IA",
+    "case_type_full": "CRIMINAL OTHERS",
+    "case_number": "233700022892021",
+    "filing_number": "13786/2021",
+    "registration_number": "2289/2021",
+    "status": "disposed",
+    "next_date": "2022-10-03",
+    "last_synced_at": "2026-05-27T02:02:40.247000",
+    "sync_status": "changes_found"
+  },
+  "result": "pass"
+}

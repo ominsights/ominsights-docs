@@ -1,0 +1,229 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+⚖️
+OmInsights Pune Litigation Demo
+
+Litigation & Disputes
+
+WORKSPACE
+Overview
+Projects
+CASE MANAGEMENT
+Legal Overview
+Matters
+DOCUMENT MANAGEMENT
+Documents
+Knowledge Base
+AI & TOOLS
+AI Tools
+Workflows
+SOON
+AI Agents
+SOON
+Tool Requests
+INSIGHTS
+Plan & Usage
+ACCOUNT
+Settings
+Matters
+Active
+High Court
+Yashwanth Kumar N vs Karnataka Power Corporation Limited
+
+KAHC · CNR KAHC030011922025
+
+Ask about this matter
+Sync eCourts
+
+NEXT HEARING 
+from eCourts
+
+Pending
+
+Awaiting next listing
+
+ Checked today
+
+No next hearing date is in the court record. Sync eCourts or verify listing before relying.
+
+Overview
+Timeline
+4
+Obligations
+0
+Preparation
+
+MATTER INTELLIGENCE BRIEF
+
+Brief current
+
+Case memo from checked material · WA S-Service Matter RES-Residuary · KAHC
+
+CURRENT STATUS
+
+The matter is currently at the interlocutory application hearing stage, with the last hearing held on March 17, 2025. No recent orders have been recorded. The case remains active and ongoing.
+
+This matter involves petitioner Yashwanth Kumar N against respondent Karnataka Power Corporation Limited in a writ appeal (WA) service matter concerning residuary issues. The case...
+
+Read full context
+Case turns on
+1
+
+Proper service of notice under Section 106 of the Transfer of Property Act in tenancy-related disputes involving Karnataka Power Corporation Limited.
+
+2
+
+Scrutiny of interlocutory applications under Order XLI Rule 27 CPC for relevance to the main appeal issues.
+
+3
+
+Whether letters demanding arrears of rent constitute renewal or revocation of tenancy termination notices.
+
+4
+
+Compliance with procedural requirements under the Code of Civil Procedure, 1908 for interlocutory applications and service of notices.
+
++ 1 more issues
+Lawyer checks
+
+Verify the proper service of termination notices under Section 106 of the Transfer of Property Act as per the facts of this case.
+
+Review interlocutory application papers to confirm the relevance of documents sought to be produced, ensuring alignment with Order XLI Rule 27 CPC requirements.
+
+Examine the latest hearing transcripts or orders dated March 17, 2025, for any procedural directions or rulings impacting case strategy.
+
+Consult the cited Karnataka High Court precedents for detailed ratio and procedural guidance, and verify their applicability to the current matter facts.
+
+Prepare arguments distinguishing any arrears-related communications from tenancy renewal or revocation to avoid evidentiary objections.
+
+Authorities that matter
+
+Verify before citing in court.
+
++ 2 more checked
+
+Sri V Chandrashekar vs Karnataka Power Corporation Ltd
+
+2018-03-02, Karnataka High Court · Karnataka High Court
+
+View source
+
+A notice terminating tenancy under Section 106 of the Transfer of Property Act must be duly served. Interlocutory applications under Order XLI Rule 27 CPC to produce documents during appeal are rejected if the documents relate only to arrears recovery and not renewal of tenancy. A letter demanding arrears cannot be construed as revocation of termination notice or renewal of lease.
+
+APPLIES HERE
+
+In interlocutory applications involving tenancy termination notices by Karnataka Power Corporation Limited, courts require strict compliance with service of notice rules and scrutinize the relevance of documents sought to be produced during appeals. Letters demanding arrears do not affect the validity of termination notices.
+
+indian_kanoon
+
+Sri R Kumar @ Late D.D.Rajagopal Lopies vs Karnataka Power Corporation Ltd
+
+2018-03-02, Karnataka High Court · Karnataka High Court
+
+View source
+
+Service of legal notice terminating tenancy under Section 106 of the Transfer of Property Act by Karnataka Power Corporation Limited is not disputed. Interlocutory application under Order XLI Rule 27 CPC to produce a letter during appeal was rejected as the letter related only to arrears recovery and not renewal of tenancy. Such letters do not revoke termination notices.
+
+APPLIES HERE
+
+In interlocutory applications concerning tenancy termination notices, courts require proper service of notice and reject attempts to introduce documents irrelevant to tenancy renewal during appeals.
+
+indian_kanoon
+
+Sri V Chandrashekar vs Karnataka Power Corporation Ltd, Karnataka High Court, 2018-03-02, indian_kanoon, https://indiankanoon.org/doc/160878908/
+
+Risk flags
+REVIEW
+
+Potential challenge to validity of tenancy termination notices if service under Section 106 Transfer of Property Act...
+
+Proper service of notice is critical and has been a decisive factor in Karnataka High Court precedents.
+
+matter:current_purpose
+REVIEW
+
+Interlocutory applications to produce documents unrelated to tenancy renewal (e.g., arrears recovery letters) may be...
+
+Letters demanding arrears do not revoke termination notices and are not considered relevant for interlocutory applications under Order XLI Rule 27 CPC.
+
+Sri R Kumar @ Late D.D.Rajagopal Lopies vs Karnataka Power Corporation Ltd, Karnataka High Court, 2018-03-02, indian_kanoon, https://indiankanoon.org/doc/81963372/
+
+CHECKED MATERIAL
+
+15 sources
+
+Source
+matter:case_type_full
+Source
+matter:status
+Source
+matter:stage
+Source
+matter:current_purpose
+Source
+matter:last_hearing_date
++ 10 more sources
+Generated 26 May, 05:35 pm
+
+CASE AT A GLANCE
+
+Yashwanth Kumar N vs Karnataka Power Corporation Limited
+
+KAHC
+
+CNR KAHC030011922025
+COURT
+COURT
+KAHC
+High Court · HEARING - INTERLOCUTORY APPLN
+BEFORE
+K NATARAJAN, VIJAYKUMAR A. PATIL
+CASE NO.
+214502000202025
+CNR KAHC030011922025
+UNDER
+WA S-Service Matter RES-Residuary
+PARTIES
+YOUR SIDE
+Yashwanth Kumar N
+Petitioner
+OPPOSITE SIDE
+Karnataka Power Corporation Limited
+YOUR ADVOCATE
+SUDARSHAN M
+OPP. ADVOCATE
+VENKATESH C MALLABADI
+KEY DATES
+FILED
+Thu, 23 Jan, 2025
+REGISTERED
+Mon, 27 Jan, 2025
+LAST HEARD
+Mon, 17 Mar, 2025
+PROGRESS
+STAGE
+HEARING - INTERLOCUTORY APPLN
+HEARINGS
+4 hearings
+DURATION
+53 days
+
+Imported from court data. Review all imported fields before relying on them.
+
+More case details
+Project documents
+
+Project files are available to link to this matter or a specific hearing. Readiness and AI use the explicit links you save.
+
+No documents found
+
+Upload documents to this matter's project from the workspace documents area first.

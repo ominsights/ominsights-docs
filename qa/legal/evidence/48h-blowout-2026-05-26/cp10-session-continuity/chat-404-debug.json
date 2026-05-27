@@ -1,0 +1,16 @@
+[
+  {
+    "type": "requestfailed",
+    "url": "http://localhost:8005/v1/businesses/me",
+    "failure": {
+      "errorText": "net::ERR_ABORTED"
+    }
+  },
+  {
+    "type": "requestfailed",
+    "url": "http://localhost:8005/v1/businesses/domain-catalog",
+    "failure": {
+      "errorText": "net::ERR_ABORTED"
+    }
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "cnr": "APGU1E0015662025",
+  "matterId": "8561e481-be06-4463-a392-305e9e89fca6",
+  "syncStatus": 200,
+  "syncBody": "{\"success\":true,\"data\":{\"status\":\"no_changes\",\"message\":\"No new court activity found.\",\"checked_at\":\"2026-05-26T23:59:57.336664Z\",\"matter\":{\"matter_id\":\"8561e481-be06-4463-a392-305e9e89fca6\",\"business_id\":\"ominsights_pune_liti_pun_001\",\"title\":\"Jyothula Muralikrishna vs Shaik Salam\",\"matter_type\":\"litigation\",\"status\":\"active\",\"court_type\":\"district_court\",\"court_name\":\"PRL. JUNIOR CIVIL JUDGE COURT\",\"case_type\":\"OS\",\"case_type_full\":\"CODE OF CIVIL PROCEDURE, 1908 (HB) - 26\",\"case_number\":\"201700004592025\",\"cnr_number\":\"APGU1E0015662025\",\"filing_number\":\"7894/2025\",\"registration_number\":\"459/2025\",\"court_stage\":\"CALL WITH IAS\",\"current_purpose\":\"CALL WITH IAS\",\"client_name\":\"QA Sync Client Alias\",\"client_role\":\"petitioner\",\"opponent_name\":\"QA Sync Opponent Alias\",\"petitioners\":[\"Jyothula Muralikrishna\"],\"respondents\":[\"Shaik Salam\"],\"advocates\":[],\"respondent_advocates\":[],\"acts_sections\":[],\"next_date\":\"2026-06-22\",\"limitation_date\":null,\"filing_date\":\"2025-08-13\",\"registration_date\":\"2025-08-13\",\"decision_date\":null,\"first_hearing_date\":\"2025-09-19\",\"last_hearing_date\":\"2026-05-11\",\"last_business_text\":\"IA pending call on 22-06-2026.\",\"provider_data_modified_at\":\"2026-05-26T23:58:15.390000\",\"linked_project_id\":\"proj_9add90c0b286\",\"linked_document_ids\":[],\"linked_document_links\":[],\"practice_area\":\"OS\",\"notes\":\"QA sync overwrite guard rerun 2026-05-26T23:59:16.234Z\",\"tags\":[\"imported\",\"ecourts\",\"qa-sync-protected\"],\"next_date_source\":\"ecourts_india\",\"last_verified_at\":null,\"import_snapshot_id\":\"b43ebe51-9a9e-4167-86b6-a5c949e380ec\",\"import_provider\":\"ecourts_india\",\"provider\":\"ecourts_india\",\"imported_at\":\"2026-05-26T21:31:13.090000\",\"last_synced_at\":\"2026-05-26T23:59:57.082000\",\"last_sync_failed_at\":null,\"sync_status\":\"no_changes\",\"pending_summary_delta_count\":1,\"last_summary_enrichment_at\":null,\"summary_delta_status\":\"has_delta\",\"last_refresh_snapshot_id\":\"26edcd78-e444-418d-b1a7-9c35f9058e93\",\"trust_state\":\"ai_extracted_needs_review\",\"unreviewed_change_signal_count\":0,\"latest_change_signal_at\":null,\"case_lifecycle\":{\"state\":\"active\",\"disposition_kind\":null,\"event_date\":null,\"deadline_date\":null,\"deadline_status\":null,\"next_action\":\"Prepare for the next listed hearing.\",\"urgency\":\"normal\",\"confidence\":\"medium\",\"source_refs\":[\"Provider status from ecourts_india\"]},\"case_duration_days\":271,\"hearing_count\":12,\"order_count\":null,\"district\":\"Guntur\",\"state\":\"AP\",\"judges\":[\"PRL. JR. CIVIL JUDGE\"],\"is_active\":true,\"created_at\":\"2026-05-26T21:31:13.090000\",\"updated_at\":\"2026-05-26T23:59:57.082000\"},\"snapshot_id\":\"26edcd78-e444-418d-b1a7-9c35f9058e93\",\"created_timeline_count\":0,\"created_obligation_count\":0,\"created_change_signal_count\":0,\"changed\":false,\"warnings\":[]}}",
+  "preserved": true,
+  "restoredTo": {
+    "client_name": "Jyothula Muralikrishna",
+    "opponent_name": "Shaik Salam",
+    "notes": "Imported from court data. Review all imported fields before relying on them.",
+    "tags": [
+      "imported",
+      "ecourts"
+    ]
+  },
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    },
+    {
+      "type": "log",
+      "text": "Angular is running in development mode.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-RDR77CYX.js?v=9179da0e",
+        "lineNumber": 11208,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "SessionService: Failed to load sessions from backend, falling back to localStorage 0 Http failure response for http://localhost:8005/v1/sessions?limit=20: 0 undefined",
+      "location": {
+        "url": "http://127.0.0.1:4200/chunk-T7DFBZ74.js",
+        "lineNumber": 107,
+        "columnNumber": 14
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "log",
+      "text": "Angular is running in development mode.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-RDR77CYX.js?v=9179da0e",
+        "lineNumber": 11208,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    }
+  ],
+  "pageErrors": [],
+  "checkedAt": "2026-05-27T00:00:05.219Z"
+}

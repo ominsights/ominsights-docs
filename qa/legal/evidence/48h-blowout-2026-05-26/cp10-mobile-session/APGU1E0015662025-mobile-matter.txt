@@ -1,0 +1,231 @@
+OmInsights
+OD
+Dashboard
+Ask AI
+My Business
+Settings
+⚖️
+OmInsights Pune Litigation Demo
+⚖️
+OmInsights Pune Litigation Demo
+
+Litigation & Disputes
+
+WORKSPACE
+Overview
+Projects
+CASE MANAGEMENT
+Legal Overview
+Matters
+DOCUMENT MANAGEMENT
+Documents
+Knowledge Base
+AI & TOOLS
+AI Tools
+Workflows
+SOON
+AI Agents
+SOON
+Tool Requests
+INSIGHTS
+Plan & Usage
+ACCOUNT
+Settings
+Matters
+Active
+District Court
+Jyothula Muralikrishna vs Shaik Salam
+
+PRL. JUNIOR CIVIL JUDGE COURT · CNR APGU1E0015662025
+
+Ask about this matter
+Sync eCourts
+
+NEXT HEARING 
+from eCourts
+
+Mon, 22 Jun, 2026 (CALL WITH IAS)
+
+Hearing in 27 days
+
+ Checked today
+
+Overview
+Timeline
+12
+Obligations
+0
+Preparation
+
+MATTER INTELLIGENCE BRIEF
+
+Brief current
+
+Case memo from checked material · CODE OF CIVIL PROCEDURE, 1908 (HB) - 26 · PRL. JUNIOR CIVIL JUDGE COURT
+
+CURRENT STATUS
+
+The last hearing was on May 11, 2026, where the court noted an IA pending call on June 22, 2026. The matter remains active and is awaiting further procedural directions related to the interlocutory application. No final judgment or disposal has been recorded y...
+
+Read full status
+
+This is an active civil suit filed by petitioner Jyothula Muralikrishna against respondent Shaik Salam in the Prl. Junior Civil Judge Court, Guntur, Andhra Pradesh. The suit was re...
+
+Read full context
+Case turns on
+1
+
+Status and impact of the pending interlocutory application on case progression
+
+2
+
+Submission to court jurisdiction implied by parties' participation in interlocutory proceedings
+
+3
+
+Avoidance of undue delay caused by interlocutory applications in civil suits
+
+4
+
+Verification of the nature and grounds of the interlocutory application pending
+
++ 1 more issues
+Lawyer checks
+
+Verify the exact nature, grounds, and relief sought in the pending interlocutory application scheduled for call on 22-06-2026.
+
+Review the IA papers carefully to confirm compliance with procedural requirements under CPC provisions cited in precedents.
+
+Prepare arguments referencing A. Ramaswamy vs K. Rama Murthy to address jurisdictional issues arising from parties' participation in IA.
+
+Consider the implications of Jambulingayya Hiremath vs Akkamahadevi regarding avoidance of undue delay due to pending IAs.
+
+Monitor the court's directions at the next hearing to assess impact on case timeline and strategy.
+
+Authorities that matter
+
+Verify before citing in court.
+
++ 1 more checked
+
+A. Ramaswamy (Died) And Others vs K. Rama Murthy (Died) And Others
+
+https://indiankanoon.org/doc/475920/ · Andhra HC (Pre-Telangana)
+
+View source
+
+The Court held that participation by defendants in filing objections to interlocutory applications and other procedural steps implies submission to the jurisdiction of the court. An IA filed under Section 34 of the Arbitration Act was held not maintainable as the defendants took effective steps to defend the suit on merit, showing jurisdictional submission. Adjournments for filing written statements are deemed to be at the request of parties who filed vakalat, even if not explicitly recorded.
+
+APPLIES HERE
+
+This precedent clarifies that in civil suits, interlocutory applications and related procedural acts by parties indicate acceptance of court jurisdiction. It also guides that adjournments for filing written statements are presumed to be requested by parties who have appeared, impacting IA proceedings and jurisdictional questions.
+
+indian_kanoon
+
+Jambulingayya Hiremath And Ors vs Smt. Akkamahadevi @ Shashikala & Ors
+
+https://indiankanoon.org/doc/180482926/ · Karnataka High Court
+
+View source
+
+An interlocutory application filed under Section 151 read with Order XLI Rule 27 CPC seeking permission to produce a certified copy of a document was pending. The Court held that allowing the pending IA would further delay a suit already 14 years old and that the trial court was justified in decreeing the suit without production of the document. The pending IA did not require allowance as it did not affect the interests of the parties.
+
+APPLIES HERE
+
+This case illustrates the court's approach to pending interlocutory applications in civil suits, emphasizing avoidance of unnecessary delay and that pending IAs may be refused if they do not affect parties' interests or the suit's merits.
+
+indian_kanoon
+
+A. Ramaswamy (Died) And Others vs K. Rama Murthy (Died) And Others, Andhra HC (Pre-Telangana), 1998-12-31, indian_kanoon, https://indiankanoon.org/doc/475920/
+
+Risk flags
+REVIEW
+
+Pending interlocutory application may cause procedural delay impacting timely resolution.
+
+The IA is pending call on 22-06-2026, which may prolong the case duration if not managed efficiently.
+
+business_on_date:2026-05-11:43c0f9d038f3:11
+REVIEW
+
+Parties' participation in interlocutory proceedings implies acceptance of court jurisdiction, potentially limiting ju...
+
+Participation by petitioner and respondent in IA-related steps may be deemed submission to court jurisdiction as per relevant precedent.
+
+https://indiankanoon.org/doc/475920/
+
+CHECKED MATERIAL
+
+14 sources
+
+Source
+matter:case_type_full
+Source
+matter:status
+Source
+matter:stage
+Source
+matter:current_purpose
+Source
+matter:next_date
++ 9 more sources
+Generated 26 May, 05:32 pm
+
+CASE AT A GLANCE
+
+Jyothula Muralikrishna vs Shaik Salam
+
+PRL. JUNIOR CIVIL JUDGE COURT
+
+CNR APGU1E0015662025
+COURT
+COURT
+PRL. JUNIOR CIVIL JUDGE COURT
+District Court · CALL WITH IAS
+BEFORE
+PRL. JR. CIVIL JUDGE
+CASE NO.
+201700004592025
+CNR APGU1E0015662025
+UNDER
+CODE OF CIVIL PROCEDURE, 1908 (HB) - 26
+PARTIES
+YOUR SIDE
+Jyothula Muralikrishna
+Petitioner
+OPPOSITE SIDE
+Shaik Salam
+KEY DATES
+FILED
+Wed, 13 Aug, 2025
+REGISTERED
+Wed, 13 Aug, 2025
+FIRST HEARD
+Fri, 19 Sept, 2025
+LAST HEARD
+Mon, 11 May, 2026
+NEXT LISTED
+Mon, 22 Jun, 2026
+CALL WITH IAS
+PROGRESS
+STAGE
+CALL WITH IAS
+HEARINGS
+12 hearings
+DURATION
+271 days
+
+LATEST COURT BUSINESS
+
+Mon, 11 May, 2026 - IA pending call on 22-06-2026.
+
+Imported from court data. Review all imported fields before relying on them.
+
+More case details
+Project documents
+
+Project files are available to link to this matter or a specific hearing. Readiness and AI use the explicit links you save.
+
+No documents found
+
+Upload documents to this matter's project from the workspace documents area first.

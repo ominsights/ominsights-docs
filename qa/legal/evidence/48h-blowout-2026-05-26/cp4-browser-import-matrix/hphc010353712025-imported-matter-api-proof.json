@@ -1,0 +1,30 @@
+{
+  "matter": {
+    "cnr_number": "HPHC010353712025",
+    "court_name": "High Court of Himachal Pradesh at, Shimla",
+    "court_stage": null,
+    "court_type": "high_court",
+    "current_purpose": null,
+    "hearing_count": 1,
+    "import_snapshot_id": "10152615-748a-4ce4-9fdb-9d52f719737a",
+    "last_business_text": null,
+    "last_hearing_date": "2025-07-23",
+    "next_date": null,
+    "order_count": null,
+    "pending_summary_delta_count": 0,
+    "status": "disposed",
+    "summary_delta_status": "clean",
+    "timeline_count": null,
+    "title": "Union of India vs Vimal Industries"
+  },
+  "matter_id": "858e3e1f-ae94-4954-b837-a16c5cad0c71",
+  "source_snapshot": {
+    "has_source_index": true,
+    "provider": "ecourts_india",
+    "request_kind": "import_cnr_preview",
+    "snapshot_id": "10152615-748a-4ce4-9fdb-9d52f719737a",
+    "source_ref_count": 5,
+    "warnings": []
+  },
+  "verdict": "PASS: HPHC matter imported through real Chrome and has source-backed BS matter snapshot."
+}

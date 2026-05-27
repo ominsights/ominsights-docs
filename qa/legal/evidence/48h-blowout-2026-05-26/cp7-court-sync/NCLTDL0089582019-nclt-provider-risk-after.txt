@@ -1,0 +1,240 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+⚖️
+OmInsights Pune Litigation Demo
+
+Litigation & Disputes
+
+WORKSPACE
+Overview
+Projects
+CASE MANAGEMENT
+Legal Overview
+Matters
+DOCUMENT MANAGEMENT
+Documents
+Knowledge Base
+AI & TOOLS
+AI Tools
+Workflows
+SOON
+AI Agents
+SOON
+Tool Requests
+INSIGHTS
+Plan & Usage
+ACCOUNT
+Settings
+Matters
+Active
+Other
+Huzefa Fakhri Sitabkhan vs ICICI Bank Limited
+
+NCLT - National Company Law Tribunal, New Delhi Bench · CNR NCLTDL0089582019
+
+Ask about this matter
+Sync eCourts
+
+LAST HEARING 
+from eCourts
+
+Thu, 7 May, 2026 (Arguments)
+
+Court provider still reports a listed date 19 day(s) ago. Verify the latest listing before preparation.
+
+ Checked today
+
+Overview
+Timeline
+33
+Obligations
+0
+Preparation
+
+MATTER INTELLIGENCE BRIEF
+
+Update brief: Authorities may need review
+
+Case memo from checked material · Interlocutory Application (Companies Act) · NCLT - National Company Law Tribunal, New Delhi Bench
+
+Authorities may need another check before citation.
+
+CURRENT STATUS
+
+The matter is currently active with the latest procedural event recorded on April 30, 2025, indicating arguments scheduled for the next hearing on July 16, 2025. No final order text is available, and the case remains pending before the tribunal.
+
+This matter involves an interlocutory application filed under the Companies Act by petitioner Huzefa Fakhri Sitabkhan against respondent ICICI Bank Limited before the National Comp...
+
+Read full context
+Case turns on
+1
+
+Whether the interlocutory application remains within the scope of the main relief sought in the principal petition.
+
+2
+
+Compliance with procedural requirements for affidavits, specifically that affidavits be based on personal knowledge or clearly state grounds for belief.
+
+3
+
+Validity and admissibility of evidence and representation in interlocutory proceedings before the NCLT.
+
+4
+
+Potential objections by respondents on grounds of jurisdiction, scope of relief, and mala fide intent.
+
++ 1 more issues
+Lawyer checks
+
+Verify that the interlocutory application does not seek relief beyond the scope of the main petition to avoid dismissal under the precedent from Shoe Specialities P. Ltd.
+
+Ensure all affidavits supporting the interlocutory application comply with procedural requirements, being based on personal knowledge or stating grounds for belief as per S.P. Jain.
+
+Review the latest orders and hearing transcripts to confirm the procedural posture and any rulings affecting the interlocutory application.
+
+Prepare to address potential respondent objections on jurisdiction, scope, and mala fide intent, referencing the established precedents.
+
+Confirm the admissibility and validity of evidence and representation submitted in the interlocutory proceedings.
+
+Authorities that matter
+
+Verify before citing in court.
+
++ 1 more checked
+
+Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. ... on 16 October, 1996
+
+Madras High Court, 1996-10-16 · Madras High Court
+
+View source
+
+Interlocutory applications in company matters must not exceed the scope of the main relief petitioned. The tribunal may refuse to entertain interlocutory applications that seek relief beyond the main petition or after disposal of the main petition. The rights of petitioners and respondents in interlocutory applications include contesting the scope and propriety of relief sought, and the tribunal must consider objections including mala fide intent and procedural propriety.
+
+APPLIES HERE
+
+The court held that the Board was functus officio after disposal of the main petition and that the interlocutory application seeking supersession of directors and appointment of an interim administrator was barred as it went beyond the main relief. The tribunal also examined the validity of votes and representation in the interlocutory stage.
+
+indian_kanoon
+
+S.P. Jain vs Union Of India And Ors. on 7 October, 1965
+
+Bombay High Court, 1965-10-07 · Bombay High Court
+
+View source
+
+In interlocutory applications under the Companies Act, affidavits must be confined to facts within the deponent's personal knowledge, except that statements of belief may be admitted if grounds are stated. Evidence is generally tendered by affidavit, and oral evidence is limited to cross-examination of deponents. Substantive applications require affidavits verifying the petition on personal knowledge.
+
+APPLIES HERE
+
+The court held that the petitioner failed to establish a case under section 398 of the Companies Act due to lack of supporting affidavits on personal knowledge. The petition was liable to be dismissed in limine. The procedural rules of Order 19 of the Civil Procedure Code were emphasized for interlocutory applications.
+
+indian_kanoon
+
+Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. ... on 16 October, 1996, Madras High Court, 1996-10-16, indian_kanoon, https://indiankanoon.org/doc/741903/
+
+Risk flags
+REVIEW
+
+Potential dismissal or refusal of interlocutory application if relief sought exceeds the scope of the main petition o...
+
+The Madras High Court in Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. held that interlocutory applications beyond the main relief or post-disposal may be barred.
+
+Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. ... on 16 October, 1996, Madras High Court, 1996-10-16, indian_kanoon, https://indiankanoon.org/doc/741903/
+REVIEW
+
+Non-compliance with affidavit requirements may lead to dismissal in limine of interlocutory applications.
+
+The Bombay High Court in S.P. Jain vs Union Of India And Ors. emphasized affidavits must be on personal knowledge or clearly state grounds for belief, failing which the petition may be dismissed.
+
+S.P. Jain vs Union Of India And Ors. on 7 October, 1965, Bombay High Court, 1965-10-07, indian_kanoon, https://indiankanoon.org/doc/1685429/
+REVIEW
+
+Respondent may raise objections on jurisdiction, scope, mala fide intent, and procedural propriety, potentially impac...
+
+Precedents indicate tribunals consider objections including mala fide intent and procedural propriety in interlocutory applications.
+
+Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. ... on 16 October, 1996, Madras High Court, 1996-10-16, indian_kanoon, https://indiankanoon.org/doc/741903/
+
+CHECKED MATERIAL
+
+7 sources
+
+Source
+Shoe Specialities P. Ltd. And Others vs Standard Distilleries And Breweries P. ... on 16 October, 1996, Madras High Court, 1996-10-16, indian_kanoon, https://indiankanoon.org/doc/741903/
+Source
+S.P. Jain vs Union Of India And Ors. on 7 October, 1965, Bombay High Court, 1965-10-07, indian_kanoon, https://indiankanoon.org/doc/1685429/
+Source
+matter:next_date
+Source
+matter:status
+Source
+hearing_history:2025-04-30:147a8743a3d0:31
++ 2 more sources
+Generated 26 May, 05:37 pm
+Court updates
+
+Latest court check changed this matter.
+
+Mark reviewed
+Applications / IAs updated - 4 records
+Hearing date updated - Next hearing: Thu, 7 May, 2026
+New hearing history - 1 hearing row
+
+CASE AT A GLANCE
+
+Huzefa Fakhri Sitabkhan vs ICICI Bank Limited
+
+NCLT - National Company Law Tribunal, New Delhi Bench
+
+CNR NCLTDL0089582019
+COURT
+COURT
+NCLT - National Company Law Tribunal, New Delhi Bench
+Other
+CASE NO.
+IA(Companies.Act)/402/ND/2019
+CNR NCLTDL0089582019
+UNDER
+Interlocutory Application (Companies Act)
+PARTIES
+YOUR SIDE
+Huzefa Fakhri Sitabkhan
+Petitioner
+OPPOSITE SIDE
+ICICI Bank Limited
+YOUR ADVOCATE
+NA
+OPP. ADVOCATE
+NA
+KEY DATES
+FILED
+Wed, 22 May, 2019
+REGISTERED
+Tue, 11 Jun, 2019
+FIRST HEARD
+Fri, 5 Jul, 2019
+NEXT LISTED
+Thu, 7 May, 2026
+PROGRESS
+HEARINGS
+33 hearings
+
+Imported from court data. Review all imported fields before relying on them.
+
+More case details
+Project documents
+
+Project files are available to link to this matter or a specific hearing. Readiness and AI use the explicit links you save.
+
+No documents found
+
+Upload documents to this matter's project from the workspace documents area first.

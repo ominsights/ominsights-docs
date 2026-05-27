@@ -1,0 +1,26 @@
+{
+  "runId": "rzp_onetime_1779869392550",
+  "email": "qa.rzp_onetime_1779869392550@ominsights.in",
+  "business_id": "qa_razorpay_onetime__pun_001",
+  "checkout_intent_id": "checkout_98bb0ebbba454cd78322523ba20462e4",
+  "order_id": "order_SuJk8fn4Pdqr5t",
+  "paid": false,
+  "result": null,
+  "frames": [
+    {
+      "frame": 0,
+      "url": "about:blank",
+      "text": "Pay\nTest Mode"
+    },
+    {
+      "frame": 1,
+      "url": "https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&unified_session_id=SuJkA0DDPaQDql&session_token=253AE72B28924CF38E574CDD2593FC5CFAAD48B743AB9E28D1BDFC0822C833771A8DA895CADA3693CB3204102257FB60BAD1EB1A80C4347955E48858DF1500015342E5911788AC9B036E257A93918E98AFAE33A6A11EEC3312C88950A40CDF4F5C58D1643BA99710",
+      "text": "O\nOmInsights\nPrice Summary\n₹\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n,\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\nUsing as +91 97554 57070\nSecured by\nPayment Options\nCards\nNetbanking\nWallet\nPay Later\nAdd a new card\nSave this card as per RBI guidelines\nContinue\n\nSave your card as per RBI guidelines?\n\nNo need to enter details every time you make a payment\nSecure and faster payments\n\nAs per RBI, the relevant card information will be tokenised & secured with card networks(VISA, Mastercard, RuPay, Amex & Diners) or card issuers ensuring your card number is not misused.\n\nMaybe later\nYes, secure my card"
+    },
+    {
+      "frame": 2,
+      "url": "https://api.sardine.ai/assets/collector.min.d6170a0.html?r=2026-04-23-d6170a0#eyJsb2FkZXJJbml0VGltZSI6MTc3OTg2OTQwNDA0OCwiZW5hYmxlQmlvbWV0cmljcyI6dHJ1ZSwiZW5hYmxlRE5TIjp0cnVlLCJyZXZpc2lvbiI6IjIwMjYtMDQtMjMtZDYxNzBhMCIsIm9yaWdpbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbSIsImNvbGxlY3RvckRvbWFpbiI6ImFwaS5zYXJkaW5lLmFpIiwicGl4ZWxVUkwiOiJodHRwczovL3Auc2FyZGluZS5haS92MS9iLnBuZyIsImRuc0Jhc2VEb21haW4iOiJkLnNhcmRpbmUuYWkiLCJsb2NhdGlvbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbS92MS9jaGVja291dC9wdWJsaWM/dHJhZmZpY19lbnY9cHJvZHVjdGlvbiZidWlsZD1jZWUyMzc4NTBjNDM1NzdmZjJjMWY0ZmU4ZmU5NjI4NTNiZWZlMmVjJmJ1aWxkX3YxPWRhNGVlM2Y0M2EyOGFkODFkYmE4ZWQwNmRhZjg5OWE0NTIwYzY5MWYmY2hlY2tvdXRfdjI9MSZuZXdfc2Vzc2lvbj0xJnVuaWZpZWRfc2Vzc2lvbl9pZD1TdUprQTBERFBhUURxbCZzZXNzaW9uX3Rva2VuPTI1M0FFNzJCMjg5MjRDRjM4RTU3NENERDI1OTNGQzVDRkFBRDQ4Qjc0M0FCOUUyOEQxQkRGQzA4MjJDODMzNzcxQThEQTg5NUNBREEzNjkzQ0IzMjA0MTAyMjU3RkI2MEJBRDFFQjFBODBDNDM0Nzk1NUU0ODg1OERGMTUwMDAxNTM0MkU1OTExNzg4QUM5QjAzNkUyNTdBOTM5MThFOThBRkFFMzNBNkExMUVFQzMzMTJDODg5NTBBNDBDREY0RjVDNThEMTY0M0JBOTk3MTAiLCJyZWZlcnJlciI6IiIsInV1aWQiOiI3YjU5NzY5NC1jZmQ5LTQxZWYtOWI1OC1mODZkMjZkZWQwNzciLCJjbGllbnRJZCI6ImQ0N2NlYWM3LTdlMWEtNDNlNi1hNjBhLTQ5MGU2NjVlMWQ2YiIsInNlc3Npb25LZXkiOiJTdUprQmZzaGppMXpMViIsImZsb3ciOiJjaGVja291dCIsImVudmlyb25tZW50IjoicHJvZHVjdGlvbiIsImVuYWJsZVBvcnRTY2FubmluZyI6dHJ1ZX0=",
+      "text": ""
+    }
+  ]
+}

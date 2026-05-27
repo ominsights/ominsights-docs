@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-05-27T04:51:10.011Z",
+  "validation": {
+    "valid_refresh_recovered": true,
+    "invalid_refresh_redirected_to_login": true,
+    "invalid_refresh_has_no_stack_console_log": true,
+    "no_jwt_tokens_in_evidence": true
+  },
+  "validRefreshCase": {
+    "finalUrl": "http://localhost:4200/my/chat",
+    "sawAskAi": true,
+    "responses": [
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me/tool-catalog",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_a2b043987920411ea4a2c036dd78c5ef\"}"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:8005/v1/auth/refresh",
+        "body": "{\"success\":true,\"data\":{\"user\":{\"user_id\":\"user_ominsights_52707b1c\",\"email\":\"demo.lawyer@ominsights.in\",\"name\":\"OmInsights Demo Lawyer\",\"phone\":\"+919410001111\",\"role\":\"business_owner\",\"business_id\":\"ominsights_pune_liti_pun_001\",\"avatar_url\":null,\"is_verified\":false,\"status\":\"pending_verification\",\"created_at\":\"2026-05-26T21:28:54.874000\",\"last_login\":\"2026-05-27T04:50:51.663000\"},\"auth_token_redacted\":\"<redacted>\",\"token_type\":\"Bearer\",\"expires_in\":86400}}"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:8005/v1/businesses/me/tool-catalog",
+        "body": "{\"success\":true,\"tools\":[{\"tool_id\":\"tool_document_search\",\"name\":\"Document Search\",\"slug\":\"document_search\",\"description\":\"Core retrieval primitive. Searches uploaded documents using hybrid vector + text + lexical search. Retrieves the most relevant passages from your uploaded documents — agreements, orders, notices, filings, contracts, or any professional document. Supports scoping by specific document, multiple documents, or project.\",\"short_description\":\"Search uploaded documents using hybrid vector + text search.\",\"category\":\"retrieval\",\"tier\":\"free\",\"icon\":\"search\",\"is_featured\":true,\"available\":true,\"enabled\":true,\"tags\":[\"search\",\"retrieval\",\"documents\",\"vector\",\"hybrid\"],\"source\":\"system\",\"requires_document\":true,\"contract_role\":\"producer\",\"selection_visibility\":\"auto_selectable\",\"side_effect\":\"read\",\"implementation_type\":\"native\"},{\"tool_id\":\"tool_document_analyzer\",\"name\":\"Document Analyzer\",\"slug\":\"document_analyzer\",\"description\":\"Summarize, answer questions, generate brie"
+      }
+    ],
+    "consoleEvents": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "log",
+        "text": "Angular is running in development mode."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "log",
+        "text": "Angular is running in development mode."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      }
+    ],
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/19-jwt-refresh-recovered-after-console-fix.png"
+  },
+  "invalidRefreshCase": {
+    "finalUrl": "http://localhost:4200/login",
+    "landedOnLogin": true,
+    "responses": [
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/businesses/me/tool-catalog",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_8534ece8ebe84a69bccbd024ae6d4885\"}"
+      },
+      {
+        "status": 401,
+        "url": "http://localhost:8005/v1/auth/refresh",
+        "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid refresh token\",\"error\":{\"code\":\"INVALID_REFRESH_TOKEN\",\"message\":\"Invalid refresh token\"},\"trace_id\":\"trace_6fa04ab9df48492884a85fb5c8a8b21d\"}"
+      }
+    ],
+    "consoleEvents": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "log",
+        "text": "Angular is running in development mode."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "log",
+        "text": "Angular is running in development mode."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "warning",
+        "text": "Tool catalog unavailable: request failed"
+      }
+    ],
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/20-expired-refresh-redirect-login-after-console-fix.png"
+  }
+}

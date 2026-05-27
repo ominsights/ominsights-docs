@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-05-27T03:29:41.934Z",
+  "matterId": "9f99b878-3e4f-4da3-adfd-1d059b6d7f1f",
+  "matterTitle": "Jyothula Muralikrishna vs Shaik Salam",
+  "query": "For this matter, name the petitioner and respondent from the court record.",
+  "flows": [
+    {
+      "name": "localhost matter scoped Ask AI answer",
+      "status": "passed",
+      "contains_petitioner": true,
+      "contains_respondent": true,
+      "url": "http://localhost:4200/my/chat?matter_id=9f99b878-3e4f-4da3-adfd-1d059b6d7f1f&matter_title=Jyothula%20Muralikrishna%20vs%20Shaik%20Salam&linked_documents=0"
+    },
+    {
+      "name": "127.0.0.1 matter scoped session hydration",
+      "status": "passed",
+      "contains_question": true,
+      "contains_petitioner": true,
+      "contains_respondent": true,
+      "url": "http://127.0.0.1:4200/my/chat?matter_id=9f99b878-3e4f-4da3-adfd-1d059b6d7f1f&matter_title=Jyothula%20Muralikrishna%20vs%20Shaik%20Salam&linked_documents=0"
+    }
+  ],
+  "console": [
+    {
+      "origin": "http://localhost:4200",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://localhost:4200/my/chat?matter_id=9f99b878-3e4f-4da3-adfd-1d059b6d7f1f&matter_title=Jyothula%20Muralikrishna%20vs%20Shaik%20Salam&linked_documents=0"
+    }
+  ],
+  "page_errors": [],
+  "ended_at": "2026-05-27T03:30:23.825Z",
+  "verdict": "PASS_WITH_CONSOLE_FINDINGS_TO_REVIEW"
+}

@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-05-27T01:28:42Z",
+  "scope": "CP3 Razorpay test-mode checkout side-effect proof",
+  "runtime": {
+    "business_service_base_url": "http://localhost:8005",
+    "mongodb_database": "business-service",
+    "razorpay_test_mode": true,
+    "webhook_secret_present": false,
+    "ngrok_available": false
+  },
+  "checkout_intent": {
+    "collection": "checkout_intents",
+    "provider_order_id": "order_SuCkjwjpM9Eh42",
+    "checkout_intent_id": "checkout_1aaf6c80b89d4b09ab8a7a0d93e5ebbe",
+    "business_id": "ominsights_pune_liti_pun_001",
+    "user_id": "user_ominsights_52707b1c",
+    "plan_code": "chambers",
+    "billing_cycle": "annual",
+    "amount_inr": 24999,
+    "currency": "INR",
+    "status": "created",
+    "is_test": true,
+    "public_key_prefix": "rzp_test",
+    "expires_at": "2026-05-27T01:49:41.811Z"
+  },
+  "mongo_side_effects_before_payment": {
+    "payment_records_for_order": 0,
+    "invoice_records_for_order": 0,
+    "webhook_event_records_for_order": 0,
+    "subscriptions_for_business": 0,
+    "access_grants_for_business": 1
+  },
+  "api_truth_after_checkout_only": {
+    "subscription_endpoint": {
+      "plan": "professional",
+      "status": "active",
+      "subscription": null,
+      "active_grant_plan": "professional",
+      "active_grant_type": "beta"
+    },
+    "payments_endpoint_count": 0,
+    "invoices_endpoint_count": 0
+  },
+  "negative_webhook_signature": {
+    "endpoint": "/v1/webhooks/razorpay",
+    "status": 400,
+    "error_code": "INVALID_WEBHOOK",
+    "message": "Invalid Razorpay webhook signature"
+  },
+  "focused_service_tests": {
+    "command": "python3 -m pytest tests/billing_entitlements/test_razorpay_adapter.py tests/billing_entitlements/test_payment_service.py tests/billing_entitlements/test_routes.py -q",
+    "result": "28 passed"
+  },
+  "judgment": {
+    "passed": [
+      "Authenticated product/API flow created a real Razorpay test order.",
+      "Real Chrome rendered the Razorpay test checkout for ₹24,999 and accepted public test card details without using mocks or intercepted API responses.",
+      "Closing the checkout returned to OmInsights with a 'Plan unchanged' message and did not activate paid access.",
+      "Checkout intent persisted in Mongo with status created and is_test true.",
+      "Checkout-only state did not create payment, invoice, webhook, or paid subscription records.",
+      "Bad webhook signature was rejected with INVALID_WEBHOOK and no side effects."
+    ],
+    "not_proven_yet": [
+      "Real checkout card completion.",
+      "Razorpay dashboard webhook delivery through ngrok.",
+      "Captured payment activation to paid subscription.",
+      "Payment and invoice record creation from provider-authenticated webhook.",
+      "Duplicate real webhook idempotency."
+    ],
+    "blockers": [
+      "RAZORPAY_WEBHOOK_SECRET is not configured locally.",
+      "ngrok is not installed/running in this environment.",
+      "In-app browser detected a Razorpay iframe after clicking Buy annual Chambers, but the cross-origin checkout UI did not render inspectable content for completion evidence.",
+      "Chrome real-browser checkout is ready at the Continue step, but the financial submit step was not clicked without explicit action-time confirmation."
+    ]
+  }
+}
