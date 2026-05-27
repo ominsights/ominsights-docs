@@ -1,0 +1,39 @@
+{
+  "run_id": "cp8_mpnqc07a",
+  "started_at": "2026-05-27T07:15:20.710Z",
+  "completed_at": "2026-05-27T07:15:30.982Z",
+  "assertions": {},
+  "steps": [
+    {
+      "step": "demo_login",
+      "at": "2026-05-27T07:15:22.333Z",
+      "status": 200,
+      "token_saved": false,
+      "token_redacted": "<not-written>"
+    },
+    {
+      "step": "demo_kb_entries_before",
+      "at": "2026-05-27T07:15:23.500Z",
+      "count": 2,
+      "entries": [
+        {
+          "entry_id": "kb_07d2670a5ced",
+          "title": "Written Submission Structure",
+          "type": "template_schema",
+          "status": "active",
+          "auto_apply": false
+        },
+        {
+          "entry_id": "kb_3119cb5e9a68",
+          "title": "Court-Record First Answer Style",
+          "type": "style_guide",
+          "status": "active",
+          "auto_apply": true
+        }
+      ]
+    }
+  ],
+  "error": {
+    "message": "POST /query expected 200 got 502: {\"success\":false,\"data\":null,\"message\":\"Ask AI is temporarily unavailable. Please try again.\",\"error\":{\"code\":\"CE_ERROR\",\"message\":\"Ask AI is temporarily unavailable. Please try again.\"},\"trace_id\":\"trace_07cb8f6e3782486589f1133db1073633\"}"
+  }
+}

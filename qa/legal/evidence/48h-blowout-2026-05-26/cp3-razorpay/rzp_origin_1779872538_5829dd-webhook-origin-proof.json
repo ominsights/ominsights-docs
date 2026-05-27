@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "db_name": "business-service",
+  "webhook_events": [
+    {
+      "provider_event_id": "SuKfxx3fWEDqGz",
+      "event_type": "payment.captured",
+      "status": "processed",
+      "provider_order_id": "order_SuKdXd13xZKPUd",
+      "provider_payment_id": "pay_SuKfTG3U3IWJm7",
+      "received_at": "2026-05-27T09:04:45.675Z",
+      "processed_at": "2026-05-27T09:04:51.759Z",
+      "is_test": true
+    }
+  ],
+  "payment_record_count": 1,
+  "invoice_record_count": 1,
+  "subscription_count": 1
+}

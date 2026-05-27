@@ -1,0 +1,222 @@
+- navigation:
+  - link "OmInsights - Go to dashboard":
+    - /url: /my/dashboard
+    - generic: OmInsights
+  - link "Dashboard":
+    - /url: /my/dashboard
+    - text: Dashboard
+  - link "Ask AI":
+    - /url: /my/chat
+    - text: Ask AI
+  - link "My Business":
+    - /url: /my/business
+    - text: My Business
+  - link "Settings":
+    - /url: /my/settings
+    - text: Settings
+  - button "User menu":
+    - generic: OD
+    - paragraph: OmInsights Demo Lawyer
+    - paragraph: Business Owner
+- main:
+  - navigation "Workspace navigation":
+    - generic: ⚖️
+    - heading "OmInsights Pune Litigation Demo" [level=2]
+    - paragraph: Litigation & Disputes
+    - button "Collapse sidebar":
+    - navigation:
+      - button "Workspace" [expanded]:
+        - generic: Workspace
+      - link "Overview":
+        - /url: /my/business
+        - generic: Overview
+      - link "Projects":
+        - /url: /my/business/projects
+        - generic: Projects
+      - button "Case Management" [expanded]:
+        - generic: Case Management
+      - link "Legal Overview":
+        - /url: /my/business/vertical/legal
+        - generic: Legal Overview
+      - link "Matters":
+        - /url: /my/business/vertical/legal/matters
+        - generic: Matters
+      - button "Document Management" [expanded]:
+        - generic: Document Management
+      - link "Documents":
+        - /url: /my/business/documents
+        - generic: Documents
+      - link "Knowledge Base":
+        - /url: /my/business/knowledge
+        - generic: Knowledge Base
+      - button "AI & Tools" [expanded]:
+        - generic: AI & Tools
+      - link "AI Tools":
+        - /url: /my/business/tools
+        - generic: AI Tools
+      - link "Workflows Soon":
+        - /url: /my/business/workflows
+        - generic: Workflows
+        - generic: Soon
+      - link "AI Agents Soon":
+        - /url: /my/business/agents
+        - generic: AI Agents
+        - generic: Soon
+      - link "Tool Requests":
+        - /url: /my/business/tool-requests
+        - generic: Tool Requests
+      - button "Insights" [expanded]:
+        - generic: Insights
+      - link "Plan & Usage":
+        - /url: /my/business/subscription
+        - generic: Plan & Usage
+    - generic: Account
+    - link "Settings":
+      - /url: /my/settings
+      - generic: Settings
+  - main:
+    - paragraph: Business mode
+    - heading "Plan and usage" [level=1]
+    - paragraph: Track workspace capacity, beta access, and payment-ready plan limits.
+    - link "Back to workspace":
+      - /url: /my/business
+    - paragraph: Current plan
+    - heading "Professional" [level=2]
+    - paragraph: "Status: active"
+    - paragraph: professional beta access until 25/6/2026
+    - button "View plans"
+    - heading "Usage" [level=2]
+    - paragraph: Limits and burst controls are enforced by Business Service. Daily and monthly counters show their reset cycle.
+    - generic: Active matters
+    - generic: 6 / 25
+    - paragraph: Current workspace total
+    - generic: AI actions
+    - generic: 25 / 750
+    - paragraph: Resets monthly
+    - generic: Hearing packets
+    - generic: 0 / 20
+    - paragraph: Resets monthly
+    - generic: AI exports
+    - generic: 0 / 50
+    - paragraph: Resets monthly
+    - generic: Storage
+    - generic: 19 MB / 10 GB
+    - paragraph: Current workspace total
+    - generic: Documents
+    - generic: 42 / 250
+    - paragraph: Current workspace total
+    - generic: Knowledge entries
+    - generic: 1 / 50
+    - paragraph: Current workspace total
+    - generic: Custom tools
+    - generic: 0 / 3
+    - paragraph: Current workspace total
+    - region "Billing history":
+      - heading "Billing history" [level=2]
+      - paragraph: Recent provider-confirmed payments and invoices for this workspace.
+      - button "Refresh"
+      - generic: No payments have been recorded for this workspace yet.
+    - heading "Plans" [level=2]
+    - paragraph: Annual checkout starts from this catalog. Access changes after OmInsights receives confirmed payment.
+    - article:
+      - heading "Free" [level=3]
+      - paragraph: Try one real matter-readiness loop
+      - paragraph: Free
+      - paragraph: No annual billing
+      - paragraph: 10/min query burst
+      - term: Matters
+      - definition: "1"
+      - term: AI actions
+      - definition: "8"
+      - term: Packets
+      - definition: "1"
+      - term: Storage
+      - definition: 500 MB
+      - term: KB entries
+      - definition: "3"
+      - term: Custom tools
+      - definition: "0"
+      - button "Cancel paid renewal"
+      - paragraph: Cancel paid renewal for the next cycle. Current paid access stays available until then and your data remains readable.
+    - article:
+      - heading "Starter" [level=3]
+      - paragraph: Prepare up to 3 active matters
+      - paragraph: ₹399/month
+      - paragraph: ₹3,999/year
+      - paragraph: 20/min query burst
+      - term: Matters
+      - definition: "3"
+      - term: AI actions
+      - definition: "150"
+      - term: Packets
+      - definition: "3"
+      - term: Storage
+      - definition: 2.0 GB
+      - term: KB entries
+      - definition: "10"
+      - term: Custom tools
+      - definition: "0"
+      - button "Request downgrade"
+      - paragraph: Request this plan for your next renewal. Current paid access stays available until then and your data remains readable.
+    - article:
+      - heading "Professional" [level=3]
+      - generic: Current
+      - paragraph: Run your full solo practice with 25 active matters
+      - paragraph: ₹899/month
+      - paragraph: ₹8,999/year
+      - paragraph: 30/min query burst
+      - term: Matters
+      - definition: "25"
+      - term: AI actions
+      - definition: "750"
+      - term: Packets
+      - definition: "20"
+      - term: Storage
+      - definition: 10 GB
+      - term: KB entries
+      - definition: "50"
+      - term: Custom tools
+      - definition: "3"
+      - generic: Current plan
+    - article:
+      - heading "Chambers" [level=3]
+      - paragraph: Share matter readiness across a small team
+      - paragraph: ₹2,499/month
+      - paragraph: ₹24,999/year
+      - paragraph: 60/min query burst
+      - term: Matters
+      - definition: "100"
+      - term: AI actions
+      - definition: "2500"
+      - term: Packets
+      - definition: "75"
+      - term: Storage
+      - definition: 30 GB
+      - term: KB entries
+      - definition: "200"
+      - term: Custom tools
+      - definition: "10"
+      - generic: Opening checkout...
+      - paragraph: Secure checkout is opening. Your current plan stays active until Business Service confirms payment.
+    - article:
+      - heading "Enterprise" [level=3]
+      - paragraph: Custom access, seats, support, and controls
+      - paragraph: Custom
+      - paragraph: Assisted annual contract
+      - paragraph: 120/min query burst
+      - term: Matters
+      - definition: Custom
+      - term: AI actions
+      - definition: Custom
+      - term: Packets
+      - definition: Custom
+      - term: Storage
+      - definition: Custom
+      - term: KB entries
+      - definition: Custom
+      - term: Custom tools
+      - definition: Custom
+      - button "Email us"
+      - paragraph: Send a billing request from this page. OmInsights stores it and follows up by email.
+- generic: Test Mode
+- iframe [active]

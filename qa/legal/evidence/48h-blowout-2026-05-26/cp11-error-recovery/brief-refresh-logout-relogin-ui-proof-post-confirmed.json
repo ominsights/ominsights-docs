@@ -1,0 +1,1358 @@
+{
+  "generated_at": "2026-05-27T05:00:01.775Z",
+  "matter": {
+    "matter_id": "ecfd749f-0bfa-445f-8720-9598268f455b",
+    "cnr": "DLHC010147692025"
+  },
+  "validation": {
+    "refresh_post_confirmed": true,
+    "logout_redirected_to_login": true,
+    "relogin_restored_matter_detail": true,
+    "after_latest_returned": true
+  },
+  "beforeLatest": {
+    "status": 200,
+    "body": {
+      "brief": {
+        "summary_id": "f5f8cb80-c0ca-4591-95a5-be0a0adac1f1",
+        "matter_id": "ecfd749f-0bfa-445f-8720-9598268f455b",
+        "generated_at": "2026-05-26T21:51:30.572000",
+        "generation_mode": "initial",
+        "refresh_reason": "initial_import",
+        "one_line_takeaway": null,
+        "current_position": "The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.",
+        "client_position": null,
+        "case_overview": "This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.",
+        "key_issues": [
+          {
+            "text": "Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Application and impact of interlocutory orders such as injunctions in relation to fresh matters.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Ensuring expeditious disposal of the suit while managing interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Binding effect of interim orders on parties entering into agreements during the suit pendency.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Avoidance of unnecessary adjournments in interlocutory proceedings.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "risks_to_watch": [
+          {
+            "text": "The Supreme Court has held that parties entering agreements during the pendency of a civil suit are governed by injunction orders granted by the court.",
+            "label": "Potential binding effect of existing injunctions on any new agreements entered during the suit pendency.",
+            "detail": "The Supreme Court has held that parties entering agreements during the pendency of a civil suit are governed by injunction orders granted by the court.",
+            "severity": "cannot_determine",
+            "source_refs": [
+              "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "The Supreme Court directed courts to expedite hearing and avoid unnecessary adjournments in interlocutory proceedings.",
+            "label": "Risk of delays due to interlocutory applications and adjournments affecting expeditious suit disposal.",
+            "detail": "The Supreme Court directed courts to expedite hearing and avoid unnecessary adjournments in interlocutory proceedings.",
+            "severity": "cannot_determine",
+            "source_refs": [
+              "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "lawyer_attention_points": [
+          {
+            "text": "Verify the latest court order dated 11 May 2026 once available to assess its impact on fresh matters and interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Review the applicability of the Supreme Court precedent in Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd. to the current interlocutory applications and fresh matters in this suit.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Confirm whether any new agreements or claims have arisen during the pendency of the suit that may be subject to existing injunctions.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Prepare arguments emphasizing the need for expeditious disposal and caution against unnecessary adjournments, consistent with Supreme Court guidance.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Monitor upcoming hearing on 15 September 2026 for developments on fresh matters and interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "missing_materials": [],
+        "authorities_to_verify": [
+          {
+            "text": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "detail": "2022-03-07 · Supreme Court of India",
+            "severity": null,
+            "source_refs": [
+              "74038563"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "74038563",
+            "source_url": "https://indiankanoon.org/doc/74038563/",
+            "provider": "Indian Kanoon",
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "label": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "detail": "2022-03-07 · Supreme Court of India",
+            "severity": null,
+            "source_refs": [
+              "189509928"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "189509928",
+            "source_url": "https://indiankanoon.org/doc/189509928/",
+            "provider": "Indian Kanoon",
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "authority_cards": [
+          {
+            "title": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "citation": "2022-03-07",
+            "court": "Supreme Court of India",
+            "ratio": "Interlocutory applications involving fresh matters during a civil suit pendency, such as new agreements, are governed by existing injunction orders. The court may grant interim injunctions if a prima facie case and balance of convenience favor the applicant. The court directed expeditious hearing of the suit without influence from interim order observations.",
+            "applies_to_matter": "The court held that agreements entered into during the pendency of the civil suit are subject to the injunction order granted by the Single Judge. It allowed the interlocutory appeal, restored the injunction, and emphasized prompt suit disposal and avoidance of unnecessary adjournments.",
+            "provider": "Indian Kanoon",
+            "source_label": null,
+            "source_url": "https://indiankanoon.org/doc/74038563/",
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "citation": "2022-03-07",
+            "court": "Supreme Court of India",
+            "ratio": "Interlocutory applications in civil suits involving fresh matters such as new agreements during pendency are subject to existing injunction orders. The court may grant interim relief where a prima facie case and balance of convenience exist, and directs expeditious suit disposal.",
+            "applies_to_matter": "The court found no fault in the Single Judge's discretion in granting injunction and restored the order, emphasizing that parties entering fresh agreements during suit pendency are bound by injunctions.",
+            "provider": "Indian Kanoon",
+            "source_label": null,
+            "source_url": "https://indiankanoon.org/doc/189509928/",
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "citation": null,
+            "court": null,
+            "ratio": null,
+            "applies_to_matter": null,
+            "provider": null,
+            "source_label": null,
+            "source_url": null,
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "citation": null,
+            "court": null,
+            "ratio": null,
+            "applies_to_matter": null,
+            "provider": null,
+            "source_label": null,
+            "source_url": null,
+            "display_rank": null
+          }
+        ],
+        "supporting_law": "Provider-backed research identifies the Supreme Court of India decision in Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd. (2022-03-07) as highly relevant. This binding national precedent, supported by strong document excerpts, establishes that interlocutory applications involving fresh matters during civil suit pendency—such as new agreements—are governed by existing injunction orders. The court may grant interim injunctions if a prima facie case and balance of convenience favor the applicant. The Supreme Court emphasized that parties entering agreements during suit pendency are bound by injunctions and directed expeditious hearing and disposal of the suit, discouraging unnecessary adjournments. This precedent is source-checkable via Indian Kanoon (document IDs 74038563 and 189509928) and should be verified by counsel before reliance. No other provider-backed authority research was available for this matter.",
+        "checked_material_summary": [
+          "1 court record",
+          "1 lawyer note",
+          "10 sources"
+        ],
+        "sources_checked": [
+          {
+            "label": "matter:status",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:stage",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:current_purpose",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:next_date",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:last_hearing_date",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:court_name",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:cnr_number",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "orders:2026-05-11:0dbe5ecca33a",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Court import snapshot",
+            "type": "court_snapshot",
+            "source_id": "96f8be3e-25ca-48b5-a224-77b0ba0f5340",
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Matter notes",
+            "type": "lawyer_note",
+            "source_id": "matter:ecfd749f-0bfa-445f-8720-9598268f455b:notes",
+            "locator": null,
+            "url": null
+          }
+        ],
+        "change_log": [],
+        "change_summary": {
+          "total_changes": 0,
+          "risk_changes": 0,
+          "attention_changes": 0,
+          "issue_changes": 0,
+          "source_ref_changes": 0,
+          "no_safe_changes": false,
+          "no_safe_changes_message": null,
+          "stable_sections_preserved": []
+        },
+        "warnings": [],
+        "source_count": 12
+      },
+      "status": {
+        "run_status": "completed",
+        "latest_summary_id": "f5f8cb80-c0ca-4591-95a5-be0a0adac1f1",
+        "active_summary_id": "7857b8ea-2d82-439a-b8e5-ead1ee7418c4",
+        "active_run_status": "failed",
+        "failure_reason": null,
+        "refresh_failure_reason": "Delta document evidence was not available for enrichment",
+        "refresh_failed_at": "2026-05-26T23:33:10.376000",
+        "queued_at": "2026-05-26T23:32:33.633000",
+        "started_at": "2026-05-26T23:32:34.957000",
+        "completed_at": "2026-05-26T23:33:10.376000",
+        "updated_at": "2026-05-26T23:33:10.376000"
+      },
+      "refresh": {
+        "latest_summary_id": "f5f8cb80-c0ca-4591-95a5-be0a0adac1f1",
+        "new_source_count": 11,
+        "new_source_types": [
+          "uploaded_document",
+          "court_snapshot",
+          "removed_source"
+        ],
+        "can_refresh": true,
+        "refresh_mode": "enrichment",
+        "summary_delta_status": "has_delta",
+        "court_signal_count": 0,
+        "highest_signal_severity": null,
+        "new_delta_count": 11
+      }
+    }
+  },
+  "refreshResponse": {
+    "status": 200,
+    "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/refresh",
+    "body": "{\"success\":true,\"data\":{\"refresh_status\":\"queued\",\"latest_summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"summary_id\":\"b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2\",\"base_summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"new_source_count\":11,\"new_source_types\":[\"uploaded_document\",\"court_snapshot\",\"removed_source\"],\"can_refresh\":true,\"refresh_mode\":\"enrichment\",\"summary_delta_status\":\"has_delta\",\"court_signal_count\":0,\"highest_signal_severity\":null,\"new_delta_count\":11}}"
+  },
+  "afterLatest": {
+    "status": 200,
+    "body": {
+      "brief": {
+        "summary_id": "b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2",
+        "matter_id": "ecfd749f-0bfa-445f-8720-9598268f455b",
+        "generated_at": "2026-05-27T04:59:52.675000",
+        "generation_mode": "enrichment",
+        "refresh_reason": "summary_enrichment",
+        "one_line_takeaway": null,
+        "current_position": "Current court status: active. Next listing is 2026-09-15 for FRESH MATTERS and IAS.",
+        "client_position": null,
+        "case_overview": "This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.",
+        "key_issues": [
+          {
+            "text": "Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Application and impact of interlocutory orders such as injunctions in relation to fresh matters.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Ensuring expeditious disposal of the suit while managing interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Binding effect of interim orders on parties entering into agreements during the suit pendency.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Avoidance of unnecessary adjournments in interlocutory proceedings.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "risks_to_watch": [
+          {
+            "text": "The Supreme Court has held that parties entering agreements during the pendency of a civil suit are governed by injunction orders granted by the court.",
+            "label": "Potential binding effect of existing injunctions on any new agreements entered during the suit pendency.",
+            "detail": "The Supreme Court has held that parties entering agreements during the pendency of a civil suit are governed by injunction orders granted by the court.",
+            "severity": "cannot_determine",
+            "source_refs": [
+              "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "source_url": null,
+            "provider": null,
+            "display_rank": 1,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "The Supreme Court directed courts to expedite hearing and avoid unnecessary adjournments in interlocutory proceedings.",
+            "label": "Risk of delays due to interlocutory applications and adjournments affecting expeditious suit disposal.",
+            "detail": "The Supreme Court directed courts to expedite hearing and avoid unnecessary adjournments in interlocutory proceedings.",
+            "severity": "cannot_determine",
+            "source_refs": [
+              "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "source_url": null,
+            "provider": null,
+            "display_rank": 2,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "lawyer_attention_points": [
+          {
+            "text": "Verify the latest court order dated 11 May 2026 once available to assess its impact on fresh matters and interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Review the applicability of the Supreme Court precedent in Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd. to the current interlocutory applications and fresh matters in this suit.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Confirm whether any new agreements or claims have arisen during the pendency of the suit that may be subject to existing injunctions.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Prepare arguments emphasizing the need for expeditious disposal and caution against unnecessary adjournments, consistent with Supreme Court guidance.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Monitor upcoming hearing on 15 September 2026 for developments on fresh matters and interlocutory applications.",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "missing_materials": [],
+        "authorities_to_verify": [
+          {
+            "text": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "detail": "2022-03-07 · Supreme Court of India",
+            "severity": null,
+            "source_refs": [
+              "74038563"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "74038563",
+            "source_url": "https://indiankanoon.org/doc/74038563/",
+            "provider": "Indian Kanoon",
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "label": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "detail": "2022-03-07 · Supreme Court of India",
+            "severity": null,
+            "source_refs": [
+              "189509928"
+            ],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": "189509928",
+            "source_url": "https://indiankanoon.org/doc/189509928/",
+            "provider": "Indian Kanoon",
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          },
+          {
+            "text": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "label": null,
+            "detail": null,
+            "severity": null,
+            "source_refs": [],
+            "stable_key": null,
+            "resolution_status": null,
+            "why_it_matters": null,
+            "source_label": null,
+            "source_url": null,
+            "provider": null,
+            "display_rank": null,
+            "below_display_cap": false,
+            "display_reason": null,
+            "change_status": null,
+            "change_reason": null,
+            "changed_at": null,
+            "resolved_at": null,
+            "resolved_reason": null,
+            "resolved_source_refs": []
+          }
+        ],
+        "authority_cards": [
+          {
+            "title": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd.",
+            "citation": "2022-03-07",
+            "court": "Supreme Court of India",
+            "ratio": "Interlocutory applications involving fresh matters during a civil suit pendency, such as new agreements, are governed by existing injunction orders. The court may grant interim injunctions if a prima facie case and balance of convenience favor the applicant. The court directed expeditious hearing of the suit without influence from interim order observations.",
+            "applies_to_matter": "The court held that agreements entered into during the pendency of the civil suit are subject to the injunction order granted by the Single Judge. It allowed the interlocutory appeal, restored the injunction, and emphasized prompt suit disposal and avoidance of unnecessary adjournments.",
+            "provider": "Indian Kanoon",
+            "source_label": null,
+            "source_url": "https://indiankanoon.org/doc/74038563/",
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd",
+            "citation": "2022-03-07",
+            "court": "Supreme Court of India",
+            "ratio": "Interlocutory applications in civil suits involving fresh matters such as new agreements during pendency are subject to existing injunction orders. The court may grant interim relief where a prima facie case and balance of convenience exist, and directs expeditious suit disposal.",
+            "applies_to_matter": "The court found no fault in the Single Judge's discretion in granting injunction and restored the order, emphasizing that parties entering fresh agreements during suit pendency are bound by injunctions.",
+            "provider": "Indian Kanoon",
+            "source_label": null,
+            "source_url": "https://indiankanoon.org/doc/189509928/",
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "citation": null,
+            "court": null,
+            "ratio": null,
+            "applies_to_matter": null,
+            "provider": null,
+            "source_label": null,
+            "source_url": null,
+            "display_rank": null
+          },
+          {
+            "title": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "citation": null,
+            "court": null,
+            "ratio": null,
+            "applies_to_matter": null,
+            "provider": null,
+            "source_label": null,
+            "source_url": null,
+            "display_rank": null
+          }
+        ],
+        "supporting_law": "Provider-backed research identifies the Supreme Court of India decision in Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd. (2022-03-07) as highly relevant. This binding national precedent, supported by strong document excerpts, establishes that interlocutory applications involving fresh matters during civil suit pendency—such as new agreements—are governed by existing injunction orders. The court may grant interim injunctions if a prima facie case and balance of convenience favor the applicant. The Supreme Court emphasized that parties entering agreements during suit pendency are bound by injunctions and directed expeditious hearing and disposal of the suit, discouraging unnecessary adjournments. This precedent is source-checkable via Indian Kanoon (document IDs 74038563 and 189509928) and should be verified by counsel before reliance. No other provider-backed authority research was available for this matter.",
+        "checked_material_summary": [
+          "1 court record",
+          "1 lawyer note",
+          "10 sources",
+          "6 uploaded files"
+        ],
+        "sources_checked": [
+          {
+            "label": "matter:status",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:stage",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:current_purpose",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:next_date",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:last_hearing_date",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:court_name",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "matter:cnr_number",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "orders:2026-05-11:0dbe5ecca33a",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Narendra Hirawat And Co. vs Sholay Media Entertainment Pvt. Ltd., Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/74038563/",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Narendra Hirawat And Co vs Sholay Media Entertainment Pvt. Ltd, Supreme Court of India, 2022-03-07, Indian Kanoon, https://indiankanoon.org/doc/189509928/",
+            "type": null,
+            "source_id": null,
+            "locator": null,
+            "url": null
+          },
+          {
+            "label": "Court refresh snapshot",
+            "type": "court_snapshot",
+            "source_id": "5eb42ea1-4481-40de-af4b-7c9ed292b49c",
+            "locator": null,
+            "url": "/court-snapshots/5eb42ea1-4481-40de-af4b-7c9ed292b49c"
+          },
+          {
+            "label": "2025-03-21_order-1.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_9b38cf0be655",
+            "locator": null,
+            "url": "/documents/doc_9b38cf0be655"
+          },
+          {
+            "label": "2025-05-20_order-2.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_a5409216c11d",
+            "locator": null,
+            "url": "/documents/doc_a5409216c11d"
+          },
+          {
+            "label": "2025-09-03_order-5.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_62d8e7da4dfe",
+            "locator": null,
+            "url": "/documents/doc_62d8e7da4dfe"
+          },
+          {
+            "label": "2026-02-06_order-7.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_7abc217f8e67",
+            "locator": null,
+            "url": "/documents/doc_7abc217f8e67"
+          },
+          {
+            "label": "2026-02-12_order-8.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_ac7a64f02049",
+            "locator": null,
+            "url": "/documents/doc_ac7a64f02049"
+          },
+          {
+            "label": "2026-05-11_order-9.pdf",
+            "type": "uploaded_document",
+            "source_id": "doc_d9b85ecf430b",
+            "locator": null,
+            "url": "/documents/doc_d9b85ecf430b"
+          },
+          {
+            "label": "Matter notes",
+            "type": "lawyer_note",
+            "source_id": "matter:ecfd749f-0bfa-445f-8720-9598268f455b:notes",
+            "locator": null,
+            "url": null
+          }
+        ],
+        "change_log": [
+          {
+            "section": "current_status",
+            "operation": null,
+            "stable_key": null,
+            "reason": "Court refresh changed live procedural state.",
+            "source_refs": [
+              {
+                "type": "court_snapshot",
+                "source_id": "5eb42ea1-4481-40de-af4b-7c9ed292b49c",
+                "label": "Court refresh snapshot",
+                "url": "/court-snapshots/5eb42ea1-4481-40de-af4b-7c9ed292b49c"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "court_refresh_snapshot_2026-05-27",
+            "reason": "Add latest court refresh snapshot confirming matter state change and current stage",
+            "source_refs": [
+              {
+                "type": "court_snapshot",
+                "source_id": "5eb42ea1-4481-40de-af4b-7c9ed292b49c",
+                "label": "Court refresh snapshot",
+                "url": "/court-snapshots/5eb42ea1-4481-40de-af4b-7c9ed292b49c"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2025-03-21_order-1",
+            "reason": "Add order dated 21 March 2025 relevant to procedural history and interlocutory applications",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_9b38cf0be655",
+                "label": "2025-03-21_order-1.pdf",
+                "url": "/documents/doc_9b38cf0be655"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2025-05-20_order-2",
+            "reason": "Add order dated 20 May 2025 relevant to interlocutory applications and service status",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_a5409216c11d",
+                "label": "2025-05-20_order-2.pdf",
+                "url": "/documents/doc_a5409216c11d"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2025-09-03_order-5",
+            "reason": "Add order dated 3 September 2025 relevant to plaint amendment and merger of plaintiffs",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_62d8e7da4dfe",
+                "label": "2025-09-03_order-5.pdf",
+                "url": "/documents/doc_62d8e7da4dfe"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2026-02-06_order-7",
+            "reason": "Add order dated 6 February 2026 relevant to written statement closure and compliance affidavits",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_7abc217f8e67",
+                "label": "2026-02-06_order-7.pdf",
+                "url": "/documents/doc_7abc217f8e67"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2026-02-12_order-8",
+            "reason": "Add order dated 12 February 2026 relevant to next listing and interlocutory application status",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_ac7a64f02049",
+                "label": "2026-02-12_order-8.pdf",
+                "url": "/documents/doc_ac7a64f02049"
+              }
+            ]
+          },
+          {
+            "section": "source_refs",
+            "operation": "add_ref",
+            "stable_key": "order_2026-05-11_order-9",
+            "reason": "Add latest order dated 11 May 2026 confirming continuation of interim order and next hearing date",
+            "source_refs": [
+              {
+                "type": "uploaded_document",
+                "source_id": "doc_d9b85ecf430b",
+                "label": "2026-05-11_order-9.pdf",
+                "url": "/documents/doc_d9b85ecf430b"
+              }
+            ]
+          }
+        ],
+        "change_summary": {
+          "total_changes": 8,
+          "risk_changes": 0,
+          "attention_changes": 0,
+          "issue_changes": 0,
+          "source_ref_changes": 7,
+          "no_safe_changes": false,
+          "no_safe_changes_message": null,
+          "stable_sections_preserved": [
+            "case_overview",
+            "precedent_summary",
+            "research_results"
+          ]
+        },
+        "warnings": [
+          {
+            "code": "LEGAL_SUMMARY_DELTA_DOCUMENT_EVIDENCE_NOT_COVERED",
+            "message": "One or more delta documents were linked but no evidence chunks were returned for them, so they remain pending for a future summary refresh.",
+            "document_ids": [
+              "doc_dc30467e601d",
+              "doc_e8aa891fb199",
+              "doc_f72325cca521"
+            ]
+          }
+        ],
+        "source_count": 18
+      },
+      "status": {
+        "run_status": "completed",
+        "latest_summary_id": "b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2",
+        "active_summary_id": "b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2",
+        "active_run_status": "completed",
+        "failure_reason": null,
+        "refresh_failure_reason": null,
+        "refresh_failed_at": null,
+        "queued_at": "2026-05-27T04:59:20.992000",
+        "started_at": "2026-05-27T04:59:22.329000",
+        "completed_at": "2026-05-27T04:59:52.675000",
+        "updated_at": "2026-05-27T04:59:52.675000"
+      },
+      "refresh": {
+        "latest_summary_id": "b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2",
+        "new_source_count": 4,
+        "new_source_types": [
+          "uploaded_document",
+          "court_snapshot"
+        ],
+        "can_refresh": true,
+        "refresh_mode": "enrichment",
+        "summary_delta_status": "has_delta",
+        "court_signal_count": 0,
+        "highest_signal_severity": null,
+        "new_delta_count": 4
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-26T21:51:30.572000\",\"generation_mode\":\"initial\",\"refresh_reason\":\"initial_import\",\"one_line_takeaway\":null,\"current_position\":\"The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-26T21:51:30.572000\",\"generation_mode\":\"initial\",\"refresh_reason\":\"initial_import\",\"one_line_takeaway\":null,\"current_position\":\"The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/refresh",
+      "body": "{\"success\":true,\"data\":{\"refresh_status\":\"queued\",\"latest_summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"summary_id\":\"b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2\",\"base_summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"new_source_count\":11,\"new_source_types\":[\"uploaded_document\",\"court_snapshot\",\"removed_source\"],\"can_refresh\":true,\"refresh_mode\":\"enrichment\",\"summary_delta_status\":\"has_delta\",\"court_signal_count\":0,\"highest_signal_severity\":null,\"new_delta_count\":11}}"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-26T21:51:30.572000\",\"generation_mode\":\"initial\",\"refresh_reason\":\"initial_import\",\"one_line_takeaway\":null,\"current_position\":\"The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-26T21:51:30.572000\",\"generation_mode\":\"initial\",\"refresh_reason\":\"initial_import\",\"one_line_takeaway\":null,\"current_position\":\"The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"f5f8cb80-c0ca-4591-95a5-be0a0adac1f1\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-26T21:51:30.572000\",\"generation_mode\":\"initial\",\"refresh_reason\":\"initial_import\",\"one_line_takeaway\":null,\"current_position\":\"The case remains active at the Fresh Matters and IAS stage. The latest recorded court order dates to 11 May 2026, though the order text is not yet available for review. The parties are represented by advocates Prithvi Singh for the petitioner and R Maya for the respondent. The court has issued nine orders so far.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display"
+    },
+    {
+      "status": 200,
+      "url": "http://localhost:8005/v1/businesses/me/verticals/legal/matters/ecfd749f-0bfa-445f-8720-9598268f455b/intelligence-brief/latest",
+      "body": "{\"success\":true,\"data\":{\"brief\":{\"summary_id\":\"b8a8c09a-7f8d-4313-bc6c-dc363fdd81d2\",\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"generated_at\":\"2026-05-27T04:59:52.675000\",\"generation_mode\":\"enrichment\",\"refresh_reason\":\"summary_enrichment\",\"one_line_takeaway\":null,\"current_position\":\"Current court status: active. Next listing is 2026-09-15 for FRESH MATTERS and IAS.\",\"client_position\":null,\"case_overview\":\"This civil suit (CS) filed by Sporta Technologies Pvt. Ltd. and ANR against Naveen Singh Dhami Alias Galpa Herry and others is currently pending before the Delhi High Court (DLHC) under the case number 205100002542025. The matter is at the stage of Fresh Matters and Interlocutory Applications (IAS), with the latest hearing held on 15 September 2026 and the next scheduled for the same date. The suit has been ongoing for approximately 544 days since its filing on 20 March 2025.\",\"key_issues\":[{\"text\":\"Consideration of fresh matters arising during the pendency of the civil suit, including any new agreements or claims.\",\"label\":null,\"detail\":null,\"severity\":null,\"source_refs\":[],\"stable_key\":null,\"resolution_status\":null,\"why_it_matters\":null,\"source_label\":null,\"source_url\":null,\"provider\":null,\"display_rank\":null,\"below_display_cap\":false,\"display_reason\":null,\"change_status\":null,\"change_reason\":null,\"changed_at\":null,\"resolved_at\":null,\"resolved_reason\":null,\"resolved_source_refs\":[]},{\"text\":\"Application and impact of interlocutory orders such as injunctions in re"
+    }
+  ],
+  "consoleEvents": [],
+  "screenshots": {
+    "startedScreenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/24-brief-refresh-post-confirmed-before-logout.png",
+    "logoutScreenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/25-brief-refresh-post-confirmed-logout.png",
+    "recoveredScreenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/26-brief-refresh-post-confirmed-recovered.png"
+  }
+}

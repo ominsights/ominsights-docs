@@ -1,0 +1,72 @@
+{
+  "captured_at": "2026-05-27T03:05:00Z",
+  "path_truth": "product_ui_razorpay_checkout_to_bs_confirm",
+  "subscription": {
+    "plan": "chambers",
+    "status": "active",
+    "renews_at": "2027-05-27T02:57:53+00:00"
+  },
+  "active_grant_visible": false,
+  "subscription_record_present": true,
+  "active_matters_usage": {
+    "used": 5,
+    "limit": 100,
+    "remaining": 95,
+    "cycle_key": null,
+    "cycle_scope": "current",
+    "reset_label": "Current workspace total",
+    "is_exceeded": false
+  },
+  "payment": [
+    {
+      "payment_id": "payrec_7e859024896f46e1a476b4bff8efc0c1",
+      "provider_payment_id": "pay_SuEQPuXe4H028f",
+      "provider_order_id": "order_SuEF932sLyifQa",
+      "status": "captured",
+      "amount_inr": 24999,
+      "currency": "INR",
+      "plan_code": "chambers",
+      "billing_cycle": "annual",
+      "is_test": true,
+      "captured_at": "2026-05-27T02:57:53"
+    }
+  ],
+  "invoice": [
+    {
+      "invoice_id": "inv_0e6ffdc90cbd4998a6f1616248ad3d8a",
+      "payment_id": "payrec_7e859024896f46e1a476b4bff8efc0c1",
+      "checkout_intent_id": "checkout_5c4c9d83781c4dcfaa8f9fbdf9ab3c54",
+      "status": "issued",
+      "amount_inr": 24999,
+      "currency": "INR",
+      "plan_code": "chambers",
+      "billing_cycle": "annual",
+      "is_test": true,
+      "issued_at": "2026-05-27T02:58:19.794000"
+    }
+  ],
+  "razorpay_order": {
+    "id": "order_SuEF932sLyifQa",
+    "entity": "order",
+    "amount": 2499900,
+    "amount_paid": 2499900,
+    "amount_due": 0,
+    "currency": "INR",
+    "status": "paid",
+    "attempts": 2,
+    "created_at": 1779850032
+  },
+  "razorpay_payment": {
+    "id": "pay_SuEQPuXe4H028f",
+    "entity": "payment",
+    "amount": 2499900,
+    "currency": "INR",
+    "status": "captured",
+    "order_id": "order_SuEF932sLyifQa",
+    "method": "card",
+    "captured": true,
+    "created_at": 1779850673
+  },
+  "webhook_delivery": "not_proven_no_ngrok_tunnel_and_no_dashboard_webhook_delivery_in_this_run",
+  "webhook_secret_local_configured": false
+}

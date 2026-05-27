@@ -1,0 +1,26 @@
+{
+  "runId": "rzp_live_1779869246119",
+  "email": "qa.rzp_live_1779869246119@ominsights.in",
+  "business_id": "qa_razorpay_live_rzp_pun_001",
+  "checkout_intent_id": "checkout_439f773a1e394fc2987dad69d79d0283",
+  "order_id": "order_SuJhYi9dRbmWnt",
+  "paid": false,
+  "result": null,
+  "frames": [
+    {
+      "frame": 0,
+      "url": "about:blank",
+      "text": "Pay\nTest Mode"
+    },
+    {
+      "frame": 1,
+      "url": "https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&unified_session_id=SuJha3GATWfb9J&session_token=BE08979708213973B0212E2DED526C33CFC5982CAF4EDDD2965C01808D7FC8AA51656BE718AA370C83F0C68760FFDA4C67C8E4FE6CE9ADF1FD0A05E7B43A71C8B253D0C9F888D9E7D397E6B486C1DCCDD1534709D873A4382988DF3E8BFE6741CAC05FE6A7B6DA71",
+      "text": "O\nOmInsights\nPrice Summary\n₹\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n,\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\nUsing as +91 92309 86350\nSecured by\nPayment Options\nCards\nNetbanking\nWallet\nPay Later\nAdd a new card\nSave this card as per RBI guidelines\nContinue"
+    },
+    {
+      "frame": 2,
+      "url": "https://api.sardine.ai/assets/collector.min.d6170a0.html?r=2026-04-23-d6170a0#eyJsb2FkZXJJbml0VGltZSI6MTc3OTg2OTI2NTcxMiwiZW5hYmxlQmlvbWV0cmljcyI6dHJ1ZSwiZW5hYmxlRE5TIjp0cnVlLCJyZXZpc2lvbiI6IjIwMjYtMDQtMjMtZDYxNzBhMCIsIm9yaWdpbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbSIsImNvbGxlY3RvckRvbWFpbiI6ImFwaS5zYXJkaW5lLmFpIiwicGl4ZWxVUkwiOiJodHRwczovL3Auc2FyZGluZS5haS92MS9iLnBuZyIsImRuc0Jhc2VEb21haW4iOiJkLnNhcmRpbmUuYWkiLCJsb2NhdGlvbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbS92MS9jaGVja291dC9wdWJsaWM/dHJhZmZpY19lbnY9cHJvZHVjdGlvbiZidWlsZD1jZWUyMzc4NTBjNDM1NzdmZjJjMWY0ZmU4ZmU5NjI4NTNiZWZlMmVjJmJ1aWxkX3YxPWRhNGVlM2Y0M2EyOGFkODFkYmE4ZWQwNmRhZjg5OWE0NTIwYzY5MWYmY2hlY2tvdXRfdjI9MSZuZXdfc2Vzc2lvbj0xJnVuaWZpZWRfc2Vzc2lvbl9pZD1TdUpoYTNHQVRXZmI5SiZzZXNzaW9uX3Rva2VuPUJFMDg5Nzk3MDgyMTM5NzNCMDIxMkUyREVENTI2QzMzQ0ZDNTk4MkNBRjRFREREMjk2NUMwMTgwOEQ3RkM4QUE1MTY1NkJFNzE4QUEzNzBDODNGMEM2ODc2MEZGREE0QzY3QzhFNEZFNkNFOUFERjFGRDBBMDVFN0I0M0E3MUM4QjI1M0QwQzlGODg4RDlFN0QzOTdFNkI0ODZDMURDQ0REMTUzNDcwOUQ4NzNBNDM4Mjk4OERGM0U4QkZFNjc0MUNBQzA1RkU2QTdCNkRBNzEiLCJyZWZlcnJlciI6IiIsInV1aWQiOiJmNDRhNTA5My0xMzEwLTQ5YzktYThiNy0wNzBlMzZlOTM2NDYiLCJjbGllbnRJZCI6ImQ0N2NlYWM3LTdlMWEtNDNlNi1hNjBhLTQ5MGU2NjVlMWQ2YiIsInNlc3Npb25LZXkiOiJTdUpoa2NtWkdveTRaQSIsImZsb3ciOiJjaGVja291dCIsImVudmlyb25tZW50IjoicHJvZHVjdGlvbiIsImVuYWJsZVBvcnRTY2FubmluZyI6dHJ1ZX0=",
+      "text": ""
+    }
+  ]
+}

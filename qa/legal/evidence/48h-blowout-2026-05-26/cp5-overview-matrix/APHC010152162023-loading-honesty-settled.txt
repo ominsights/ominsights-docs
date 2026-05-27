@@ -1,0 +1,242 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+⚖️
+OmInsights Pune Litigation Demo
+
+Litigation & Disputes
+
+WORKSPACE
+Overview
+Projects
+CASE MANAGEMENT
+Legal Overview
+Matters
+DOCUMENT MANAGEMENT
+Documents
+Knowledge Base
+AI & TOOLS
+AI Tools
+Workflows
+SOON
+AI Agents
+SOON
+Tool Requests
+INSIGHTS
+Plan & Usage
+ACCOUNT
+Settings
+Matters
+Disposed
+High Court
+Dr.talluri Swathi vs Bathini Venkatesh
+
+APHC · CNR APHC010152162023
+
+Ask about this matter
+Sync eCourts
+
+LISTED AFTER DISPOSAL 
+from eCourts
+
+Thu, 20 Jun, 2024 (FOR PRONOUNCEMENT OF JUDGMENT)
+
+Disposed; court record is still listed. Verify pending IA/application.
+
+ Checked today
+
+Case is disposed. Check the order to confirm closure or further remedy. Court still shows a listed date (2024-06-20); verify any pending IA/application and prepare for that listing.
+
+Overview
+Timeline
+18
+Obligations
+20 to review
+Preparation
+
+MATTER INTELLIGENCE BRIEF
+
+Update brief: 20 new materials
+
+Case memo from checked material · Second Appeal · APHC
+
+CURRENT STATUS
+
+The case status is disposed as of June 20, 2024, following the pronouncement of judgment. The last recorded court business included interlocutory orders and short orders with reasons for adjournment noted as 'Others'. The final judgment pronouncement was befor...
+
+Read full status
+
+This matter concerns a second appeal (SA No. 152 of 2023) filed by petitioner Dr. Talluri Swathi against respondent Bathini Venkatesh in the Andhra Pradesh High Court, Guntur distr...
+
+Read full context
+Case turns on
+1
+
+Whether all procedural applications, including any pending amendments to pleadings, were adjudicated before disposal of the second appeal.
+
+2
+
+Ensuring comprehensive adjudication of all issues raised in the second appeal to avoid procedural impropriety.
+
+3
+
+Verification of compliance with procedural requirements under the Code of Civil Procedure for second appeals in the High Court.
+
+4
+
+Assessment of any interlocutory orders impacting the final disposal of the appeal.
+
++ 1 more issues
+Lawyer checks
+
+Verify the final judgment and all interlocutory orders to confirm that all procedural applications, especially any amendments to pleadings, were fully adjudicated prior to disposal.
+
+Review the latest orders dated March 14, 2024, and June 20, 2024, for any indications of unresolved procedural issues or pending applications.
+
+Assess the applicability of the Punjab-Haryana High Court precedents (Mehar Chand and Sat Pal cases) on procedural requirements in second appeals and prepare arguments accordingly.
+
+Ensure that no procedural lapses occurred that could expose the disposal to review or challenge.
+
+Collect and examine all relevant court documents and orders to confirm compliance with procedural mandates under the Code of Civil Procedure.
+
+Authorities that matter
+
+Verify before citing in court.
+
++ 2 more checked
+
+Mehar Chand vs Joginder Singh
+
+Punjab-Haryana High Court
+
+View source
+
+A second appeal under the CPC must not be disposed of without deciding pending applications such as amendments to the written statement. The Court held that disposing the main appeal while an amendment application was pending was procedurally improper, as vital pleas could be omitted from consideration, affecting the cause of action and decree validity.
+
+APPLIES HERE
+
+In second appeals, the High Court must ensure all procedural applications, including amendments to pleadings, are adjudicated before pronouncement of final judgment and disposal of the appeal to avoid miscarriage of justice.
+
+indian_kanoon
+
+Sat Pal vs Joginder Singh
+
+Punjab-Haryana High Court
+
+View source
+
+The High Court reiterated that disposal of a second appeal without deciding pending amendment applications to the written statement is improper. The Court emphasized the necessity to consider all procedural applications to ensure just adjudication in second appeals under the CPC.
+
+APPLIES HERE
+
+High Courts must adjudicate all pending procedural applications, including amendments, before pronouncing judgment and disposing of second appeals to prevent procedural lapses and ensure substantive justice.
+
+indian_kanoon
+
+Mehar Chand vs Joginder Singh, Punjab-Haryana High Court, 2012-01-09, indian_kanoon, https://indiankanoon.org/doc/60638450/
+
+Risk flags
+REVIEW
+
+Potential procedural impropriety if any pending procedural applications, such as amendments to pleadings, were not ad...
+
+The Punjab-Haryana High Court rulings caution against disposing second appeals without deciding pending amendment applications, which could render the disposal vulnerable to challenge.
+
+matter:status
+
+CHECKED MATERIAL
+
+13 sources
+
+Source
+matter:status
+Source
+matter:current_purpose
+Source
+matter:next_date
+Source
+matter:last_hearing_date
+Source
+matter:last_business_text
++ 8 more sources
+Generated 26 May, 05:53 pm
+
+CASE AT A GLANCE
+
+Dr.talluri Swathi vs Bathini Venkatesh
+
+APHC
+
+CNR APHC010152162023
+COURT
+COURT
+APHC
+High Court · FOR PRONOUNCEMENT OF JUDGMENT
+BEFORE
+U.DURGA PRASAD RAO, KIRANMAYEE MANDAVA
+CASE NO.
+200300001522023
+CNR APHC010152162023
+UNDER
+Second Appeal
+PARTIES
+YOUR SIDE
+Dr.talluri Swathi
+Petitioner
+OPPOSITE SIDE
+Bathini Venkatesh
+YOUR ADVOCATE
+KOTHAPALLI SAI SRI HARSHA
+OPP. ADVOCATE
+NALLAPATI LAKSHMINARAYAN
+KEY DATES
+FILED
+Mon, 27 Mar, 2023
+REGISTERED
+Tue, 4 Apr, 2023
+LAST HEARD
+Thu, 20 Jun, 2024
+NEXT LISTED
+Thu, 20 Jun, 2024
+FOR PRONOUNCEMENT OF JUDGMENT
+PROGRESS
+STAGE
+FOR PRONOUNCEMENT OF JUDGMENT
+HEARINGS
+19 hearings
+ORDERS
+20 orders
+DURATION
+1 year 86 days
+
+LATEST COURT BUSINESS
+
+Thu, 20 Jun, 2024 - IOE CAV, Short Order : 33 Reason for Adjournment : Others
+
+Imported from court data. Review all imported fields before relying on them.
+
+More case details
+Court orders
+
+Orders from court data. Auto-downloaded PDFs are linked for AI analysis.
+
+20 of 20 have PDFs
+Open all available PDFs
+
+Order record order-19.pdf
+
+Review imported order record from 2024-06-20 for possible court directions · order-19.pdf
+
+PDF linked
+
+Order record order-20.pdf
+
+Revie

@@ -1,0 +1,88 @@
+{
+  "started_at": "2026-05-27T06:39:18.809Z",
+  "target_cnr": "APGU1E0015662025",
+  "assertions": {
+    "lawyer_petitioner_values_survived_sync": true,
+    "lawyer_respondent_values_survived_sync": true,
+    "sync_was_real_provider_path": true,
+    "demo_party_fields_restored": true
+  },
+  "steps": [
+    {
+      "step": "login",
+      "at": "2026-05-27T06:39:21.268Z",
+      "status": 200,
+      "token_saved": false,
+      "token_redacted": "<not-written>"
+    },
+    {
+      "step": "captured_original_party_fields",
+      "at": "2026-05-27T06:39:24.676Z",
+      "matter_id": "8561e481-be06-4463-a392-305e9e89fca6",
+      "original": {
+        "petitioners": [
+          "Jyothula Muralikrishna"
+        ],
+        "respondents": [
+          "Shaik Salam"
+        ]
+      }
+    },
+    {
+      "step": "patched_lawyer_owned_party_fields",
+      "at": "2026-05-27T06:39:27.452Z",
+      "status": 200,
+      "edited": {
+        "petitioners": [
+          "jyothula muralikrishna"
+        ],
+        "respondents": [
+          "Shaik Salam",
+          "QA Protected Additional Respondent"
+        ]
+      },
+      "persisted_after_patch": {
+        "petitioners": [
+          "jyothula muralikrishna"
+        ],
+        "respondents": [
+          "Shaik Salam",
+          "QA Protected Additional Respondent"
+        ]
+      }
+    },
+    {
+      "step": "real_ecourts_sync_completed",
+      "at": "2026-05-27T06:39:46.351Z",
+      "status": 200,
+      "sync_status": "no_changes",
+      "sync_duration_ms": 18899,
+      "update_count": null
+    },
+    {
+      "step": "captured_after_sync_party_fields",
+      "at": "2026-05-27T06:39:47.936Z",
+      "after_sync": {
+        "petitioners": [
+          "jyothula muralikrishna"
+        ],
+        "respondents": [
+          "Shaik Salam",
+          "QA Protected Additional Respondent"
+        ]
+      }
+    }
+  ],
+  "restored": {
+    "status": 200,
+    "party_fields": {
+      "petitioners": [
+        "Jyothula Muralikrishna"
+      ],
+      "respondents": [
+        "Shaik Salam"
+      ]
+    }
+  },
+  "completed_at": "2026-05-27T06:39:50.078Z"
+}

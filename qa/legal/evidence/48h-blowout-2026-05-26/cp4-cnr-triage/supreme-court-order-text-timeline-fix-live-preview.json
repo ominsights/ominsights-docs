@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-05-27T01:52:26.848095+00:00",
+  "purpose": "Live BS/eCourts proof that Supreme Court file-only order text dates become timeline events",
+  "endpoint": "/v1/businesses/me/verticals/legal/matters/import-cnr/preview",
+  "login_status": 200,
+  "results": [
+    {
+      "cnr": "SCIN010457632018",
+      "http_status": 200,
+      "preview_status": "ready",
+      "snapshot_id": "a3f69051-336a-462b-8ebe-1b7730722b7c",
+      "matter": {
+        "cnr_number": "SCIN010457632018",
+        "title": "Punjab State Power Corporation LTD vs Sasan Power Limited",
+        "court_name": "Supreme Court of India, New Delhi",
+        "court_type": "other",
+        "case_type": "CA",
+        "case_number": "11927/2018",
+        "status": "PART_HEARD",
+        "stage": "PART_HEARD",
+        "current_purpose": "PART_HEARD",
+        "next_date": "2023-04-06",
+        "decision_date": null,
+        "last_hearing_date": null,
+        "provider_data_modified_at": "2026-03-26T02:01:58.679784Z"
+      },
+      "timeline_count": 24,
+      "orders_count": 29,
+      "first_timeline_events": [
+        {
+          "event_type": "court_order",
+          "event_date": "2019-01-03",
+          "title": "Court order",
+          "source_order_id": "order-1.pdf",
+          "source_order_ids": [
+            "order-1.pdf"
+          ],
+          "description": "order-1.pdf · Provider supplied extracted order text"
+        },
+        {
+          "event_type": "court_order",
+          "event_date": "2019-02-11",
+          "title": "Court order",
+          "source_order_id": "order-2.pdf",
+          "source_order_ids": [
+            "order-2.pdf"
+          ],
+          "description": "order-2.pdf · Provider supplied extracted order text"
+        },
+        {
+          "event_type": "court_order",
+          "event_date": "2019-02-25",
+          "title": "Court order",
+          "source_order_id": "order-3.pdf",
+          "source_order_ids": [
+            "order-3.pdf"
+          ],
+          "description": "order-3.pdf · Provider supplied extracted order text"
+        }
+      ],
+      "first_orders": [
+        {
+          "order_id": "order-1.pdf",
+          "order_date": "2019-01-03",
+          "filename": "order-1.pdf",
+          "text_available": true,
+          "markdown_available": true
+        },
+        {
+          "order_id": "order-10.pdf",
+          "order_date": "2022-03-23",
+          "filename": "order-10.pdf",
+          "text_available": true,
+          "markdown_available": true
+        },
+        {
+          "order_id": "order-11.pdf",
+          "order_date": "2022-05-18",
+          "filename": "order-11.pdf",
+          "text_available": true,
+          "markdown_available": true
+        }
+      ],
+      "warnings": [],
+      "result": "pass"
+    },
+    {
+      "cnr": "SCIN010430722024",
+      "http_status": 200,
+      "preview_status": "ready",
+      "snapshot_id": "b99808dd-a39c-4753-a785-10aba87e7bb6",
+      "matter": {
+        "cnr_number": "SCIN010430722024",
+        "title": "Tej Bhan Gupta vs State (nct of Delhi)",
+        "court_name": "Supreme Court of India, New Delhi",
+        "court_type": "other",
+        "case_type": "UNKNOWN",
+        "case_number": "18095/2024",
+        "status": "DISMISSED",
+        "stage": null,
+        "current_purpose": null,
+        "next_date": "2025-07-25",
+        "decision_date": "2025-07-25",
+        "last_hearing_date": null,
+        "provider_data_modified_at": "2026-03-26T03:04:40.273325Z"
+      },
+      "timeline_count": 6,
+      "orders_count": 6,
+      "first_timeline_events": [
+        {
+          "event_type": "court_order",
+          "event_date": "2024-12-09",
+          "title": "Court order",
+          "source_order_id": "order-1.pdf",
+          "source_order_ids": [
+            "order-1.pdf"
+          ],
+          "description": "order-1.pdf · Provider supplied extracted order text"
+        },
+        {
+          "event_type": "court_order",
+          "event_date": "2024-12-11",
+          "title": "Court order",
+          "source_order_id": "order-2.pdf",
+          "source_order_ids": [
+            "order-2.pdf"
+          ],
+          "description": "order-2.pdf · Provider supplied extracted order text"
+        },
+        {
+          "event_type": "court_order",
+          "event_date": "2024-12-16",
+          "title": "Court order",
+          "source_order_id": "order-3.pdf",
+          "source_order_ids": [
+            "order-3.pdf"
+          ],
+          "description": "order-3.pdf · Provider supplied extracted order text"
+        }
+      ],
+      "first_orders": [
+        {
+          "order_id": "order-1.pdf",
+          "order_date": "2024-12-09",
+          "filename": "order-1.pdf",
+          "text_available": true,
+          "markdown_available": true
+        },
+        {
+          "order_id": "order-2.pdf",
+          "order_date": "2024-12-11",
+          "filename": "order-2.pdf",
+          "text_available": true,
+          "markdown_available": true
+        },
+        {
+          "order_id": "order-3.pdf",
+          "order_date": "2024-12-16",
+          "filename": "order-3.pdf",
+          "text_available": true,
+          "markdown_available": true
+        }
+      ],
+      "warnings": [],
+      "result": "pass"
+    }
+  ]
+}

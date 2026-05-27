@@ -1,0 +1,222 @@
+- navigation:
+  - link "OmInsights - Go to dashboard":
+    - /url: /my/dashboard
+    - generic: OmInsights
+  - link "Dashboard":
+    - /url: /my/dashboard
+    - text: Dashboard
+  - link "Ask AI":
+    - /url: /my/chat
+    - text: Ask AI
+  - link "My Business":
+    - /url: /my/business
+    - text: My Business
+  - link "Settings":
+    - /url: /my/settings
+    - text: Settings
+  - button "User menu":
+    - generic: OD
+    - paragraph: OmInsights Demo Lawyer
+    - paragraph: Business Owner
+- main:
+  - navigation "Workspace navigation":
+    - generic: ⚖️
+    - heading "OmInsights Pune Litigation Demo" [level=2]
+    - paragraph: Litigation & Disputes
+    - button "Collapse sidebar":
+    - navigation:
+      - button "Workspace" [expanded]:
+        - generic: Workspace
+      - link "Overview":
+        - /url: /my/business
+        - generic: Overview
+      - link "Projects":
+        - /url: /my/business/projects
+        - generic: Projects
+      - button "Case Management" [expanded]:
+        - generic: Case Management
+      - link "Legal Overview":
+        - /url: /my/business/vertical/legal
+        - generic: Legal Overview
+      - link "Matters":
+        - /url: /my/business/vertical/legal/matters
+        - generic: Matters
+      - button "Document Management" [expanded]:
+        - generic: Document Management
+      - link "Documents":
+        - /url: /my/business/documents
+        - generic: Documents
+      - link "Knowledge Base":
+        - /url: /my/business/knowledge
+        - generic: Knowledge Base
+      - button "AI & Tools" [expanded]:
+        - generic: AI & Tools
+      - link "AI Tools":
+        - /url: /my/business/tools
+        - generic: AI Tools
+      - link "Workflows Soon":
+        - /url: /my/business/workflows
+        - generic: Workflows
+        - generic: Soon
+      - link "AI Agents Soon":
+        - /url: /my/business/agents
+        - generic: AI Agents
+        - generic: Soon
+      - link "Tool Requests":
+        - /url: /my/business/tool-requests
+        - generic: Tool Requests
+      - button "Insights" [expanded]:
+        - generic: Insights
+      - link "Plan & Usage":
+        - /url: /my/business/subscription
+        - generic: Plan & Usage
+    - generic: Account
+    - link "Settings":
+      - /url: /my/settings
+      - generic: Settings
+  - main:
+    - link "Matters":
+      - /url: /my/business/vertical/legal/matters
+      - text: Matters
+    - generic: Active
+    - generic: High Court
+    - heading "Sonai Mandinga vs Biri Mandingi" [level=1]
+    - paragraph: High Court of Orissa, Cuttack, Odisha · CNR ODHC010104322024
+    - button "Ask about this matter":
+      - text: Ask about this matter
+    - button "Sync eCourts":
+      - text: Sync eCourts
+    - button "Matter actions":
+    - paragraph:
+      - text: Last hearing
+      - text: from eCourts
+    - paragraph: Mon, 1 Sept, 2025 (FOR ADMISSION)
+    - paragraph: Court provider still reports a listed date 268 day(s) ago. Verify the latest listing before preparation.
+    - paragraph:
+      - text: Checked today
+    - paragraph: 14 new court direction(s) found. Review them before your hearing.
+    - tablist "Matter sections":
+      - tab "Overview" [selected]:
+        - text: Overview
+      - tab "Timeline 15":
+        - text: Timeline
+        - generic: "15"
+      - tab "Obligations 14 to review":
+        - text: Obligations
+        - generic: 14 to review
+      - tab "Preparation":
+        - text: Preparation
+    - main:
+      - paragraph: Matter Intelligence Brief
+      - generic: Brief not ready
+      - paragraph: Case memo from checked material · LAND ACQUISITION & REQUISITION MATTERS MATTERS CHALLENGING THE ACQUISITION PROCEEDINGS · High Court of Orissa, Cuttack, Odisha
+      - generic: Could not load matter intelligence brief
+      - paragraph: Case at a glance
+      - heading "Sonai Mandinga vs Biri Mandingi" [level=2]
+      - paragraph: High Court of Orissa, Cuttack, Odisha
+      - generic: CNR ODHC010104322024
+      - heading "Court" [level=3]
+      - generic: Court
+      - strong: High Court of Orissa, Cuttack, Odisha
+      - generic: High Court · FOR ADMISSION
+      - generic: Before
+      - strong: SANJAY KUMAR MISHRA
+      - generic: Case no.
+      - strong: "207700000132024"
+      - generic: CNR ODHC010104322024
+      - generic: Under
+      - strong: LAND ACQUISITION & REQUISITION MATTERS MATTERS CHALLENGING THE ACQUISITION PROCEEDINGS
+      - heading "Parties" [level=3]
+      - generic: Your side
+      - strong: Sonai Mandinga
+      - generic: Petitioner
+      - generic: Opposite side
+      - strong: Biri Mandingi
+      - generic: Your advocate
+      - strong: SAIBRATA RATH
+      - heading "Key dates" [level=3]
+      - generic: Filed
+      - strong: Fri, 9 Feb, 2024
+      - generic: Registered
+      - strong: Thu, 9 May, 2024
+      - generic: Last heard
+      - strong: Fri, 8 Aug, 2025
+      - generic: Next listed
+      - strong: Mon, 1 Sept, 2025
+      - generic: FOR ADMISSION
+      - heading "Progress" [level=3]
+      - generic: Stage
+      - strong: FOR ADMISSION
+      - generic: Hearings
+      - strong: 15 hearings
+      - generic: Orders
+      - strong: 14 orders
+      - generic: Duration
+      - strong: 1 year 181 days
+      - paragraph: Imported from court data. Review all imported fields before relying on them.
+      - generic "More case details":
+        - text: More case details
+      - heading "Court orders" [level=2]
+      - paragraph: Orders from court data. Auto-downloaded PDFs are linked for AI analysis.
+      - text: 14 of 14 have PDFs
+      - button "Open all available PDFs"
+      - article:
+        - paragraph: Order record order-1.pdf
+        - paragraph: Review imported order record from 2024-05-21 for possible court directions · order-1.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-2.pdf
+        - paragraph: Review imported order record from 2024-07-19 for possible court directions · order-2.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-3.pdf
+        - paragraph: Review imported order record from 2024-08-08 for possible court directions · order-3.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-4.pdf
+        - paragraph: Review imported order record from 2024-09-11 for possible court directions · order-4.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-5.pdf
+        - paragraph: Review imported order record from 2024-09-19 for possible court directions · order-5.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-6.pdf
+        - paragraph: Review imported order record from 2024-11-04 for possible court directions · order-6.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-7.pdf
+        - paragraph: Review imported order record from 2024-12-19 for possible court directions · order-7.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-8.pdf
+        - paragraph: Review imported order record from 2025-01-21 for possible court directions · order-8.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-9.pdf
+        - paragraph: Review imported order record from 2025-03-11 for possible court directions · order-9.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-10.pdf
+        - paragraph: Review imported order record from 2025-04-15 for possible court directions · order-10.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-11.pdf
+        - paragraph: Review imported order record from 2025-06-19 for possible court directions · order-11.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-12.pdf
+        - paragraph: Review imported order record from 2025-07-11 for possible court directions · order-12.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-13.pdf
+        - paragraph: Review imported order record from 2025-07-31 for possible court directions · order-13.pdf
+        - generic: PDF linked
+      - article:
+        - paragraph: Order record order-14.pdf
+        - paragraph: Review imported order record from 2025-08-08 for possible court directions · order-14.pdf
+        - generic: PDF linked
+      - heading "Project documents" [level=2]
+      - paragraph: Project files are available to link to this matter or a specific hearing. Readiness and AI use the explicit links you save.
+      - paragraph: No documents found
+      - paragraph: Upload documents to this matter's project from the workspace documents area first.

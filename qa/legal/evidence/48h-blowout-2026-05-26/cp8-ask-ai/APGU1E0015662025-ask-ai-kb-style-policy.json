@@ -1,0 +1,111 @@
+{
+  "cnr": "APGU1E0015662025",
+  "matterId": "8561e481-be06-4463-a392-305e9e89fca6",
+  "kbEntry": {
+    "entry_id": "kb_3119cb5e9a68",
+    "business_id": "ominsights_pune_liti_pun_001",
+    "entry_type": "style_guide",
+    "title": "QA CP8 hearing-note style policy",
+    "description": "QA policy proving matter Ask AI can use active KB without changing court facts.",
+    "scope": "domain",
+    "scope_ref": "legal",
+    "content_preview": "For hearing-note style answers, start with the exact heading \"Court record first\". Then use a second heading \"Lawyer check\". Keep court facts source-grounded and do not invent order text.",
+    "token_count": 46,
+    "content_format": "markdown",
+    "priority": 95,
+    "status": "active",
+    "is_active": true,
+    "disabled_by_plan": false,
+    "auto_apply": true,
+    "applicable_tools": [],
+    "tags": [
+      "qa-cp8",
+      "demo-style"
+    ],
+    "source_filename": null,
+    "version": 1,
+    "usage_count": 0,
+    "last_used_at": null,
+    "created_at": "2026-05-27T00:06:30.496347+00:00",
+    "updated_at": "2026-05-27T00:06:30.496347+00:00",
+    "created_by": "user_ominsights_52707b1c"
+  },
+  "queryStatus": 200,
+  "responseBody": "{\"success\":true,\"data\":{\"schema_version\":\"ce_response.v1\",\"request_id\":\"req_1779840408096_ozgaym7\",\"trace_id\":\"825a02ac-0bea-4b5a-a124-c908df62feda\",\"response\":\"## Hearing Note  \\n**Matter:** Jyothula Muralikrishna vs Shaik Salam  \\n**Case No.:** 201700004592025  \\n**Court:** PRL. Junior Civil Judge Court  \\n**Client:** Jyothula Muralikrishna (Petitioner)  \\n**Opponent:** Shaik Salam (Respondent)  \\n**Next Date:** 22-06-2026  \\n**Lifecycle Status:** Active\\n\\n---\\n\\n### Procedural History & Last Order\\n\\n- The matter is an Original Suit (OS) pending before the PRL. Junior Civil Judge Court.\\n- The last recorded event is an ex-parte event dated 03-02-2026. The record notes:  \\n  > \\\"Ex-parte event recorded on 2026-02-03. If representing the absent side, review restoration or set-aside steps urgently; otherwise prepare ex-parte evidence or proof.\\\"  \\n  (Source: Matter Details, Record Context)\\n- Subsequent court timeline entries indicate that an Interlocutory Application (IA) is pending, with calls listed on 30-03-2026, 23-04-2026, and 11-05-2026. The next IA call is scheduled for 22-06-2026.  \\n  (Source: Court Timeline, Record Context)\\n\\n---\\n\\n### Current Status & Next Steps\\n\\n- **Current Status:** The matter stands at the ex-parte stage against the respondent, Shaik Salam. No restoration or set-aside application is noted in the record.\\n- **Next Steps:**  \\n  - If representing the petitioner (Jyothula Muralikrishna):  \\n    - Prepare and file ex-parte evidence or proof as required by the court.\\n    - Attend the IA call on 22-06-2026 and be ready to address any queries regarding the ex-parte proceedings.\\n  - If representing the respondent:  \\n    - Urgently consider filing for restoration or to set aside the ex-parte order, if not already done.\\n\\n---\\n\\n### Source Citations\\n\\n- All information above is drawn from the Matter Details and Court Timeline in the provided record context. No direct text of the last order is available.\\n\\n---\\n\\n**Prepared for chamber reference.**\",\"response_mode\":\"auto\",\"structured_data\":{\"record_scope\":{\"domain\":\"legal\",\"kind\":\"matter\",\"id\":\"8561e481-be06-4463-a392-305e9e89fca6\",\"label\":\"Jyothula Muralikrishna vs Shaik Salam\",\"linked_document_count\":0,\"skipped_unready_document_count\":0,\"coverage_label\":\"0 linked documents\",\"record_detail_count\":1,\"event_count\":3,\"action_count\":0,\"source_block_count\":2,\"source_types\":[\"record_details\",\"record_events\"],\"has_record_context\":true},\"effective_session_id\":\"record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6\"},\"result_kind\":\"single_turn\",\"tools_used\":[],\"sources\":[],\"token_usage\":{\"pass1_input\":1511,\"pass1_output\":453,\"pass2_input\":0,\"pass2_output\":0,\"total\":1964},\"context_strategy\":{\"schema_version\":\"context_strategy.v1\",\"recipe_name\":\"conversational_query\",\"query_type\":\"generative\",\"layout_hint\":\"standard\",\"needs_cross_session\":false,\"is_document_scoped\":true,\"candidate_kb_needed\":false,\"should_refine_with_llm\":true,\"planned\":{\"evidence_budget_pct\":0.5,\"history_budget_pct\":0.3,\"kb_budget_pct\":0.1},\"actual\":{\"cross_session_loaded\":false,\"kb_entries_loaded\":0,\"evidence_tokens_used\":0,\"evidence_brief_tokens_used\":0,\"history_tokens_used\":76,\"kb_tokens_used\":0,\"summary_tokens_used\":0,\"resource_tokens_used\":533,\"total_context_tokens_used\":638,\"tool_results_truncated\":false,\"history_truncated\":false,\"summary_truncated\":false,\"cache_hit\":false,\"cache_tier\":null,\"tools_skipped\":true,\"tool_calls_count\":0,\"tool_result_count\":0,\"idempotency_key_present\":true,\"artifact_count\":0,\"artifact_types\":[],\"artifact_admission_count\":0,\"artifact_truncation_count\":0,\"tool_graph_phases\":0,\"tool_artifacts\":[],\"artifact_admissions\":[],\"auto_inserted_tools\":[],\"blocked_tools\":[\"legal_readiness_augmentation\"],\"blocked_tool_reasons\":[{\"tool\":\"legal_readiness_augmentation\",\"reason\":\"empty_record_scope\"}],\"evidence_planning_status\":\"not_applicable\",\"evidence_planning_mode\":\"none\",\"evidence_plan_node_count\":0,\"evidence_plan\":{\"schema_version\":\"evidence_plan.v1\",\"status\":\"not_applicable\",\"planning_mode\":\"none\",\"node_count\":0,\"nodes\":[],\"blocked\":[],\"warnings\":[],\"reasons\":[\"No selected tools\"]},\"scope_validation_status\":null,\"scope_rejected_document_count\":0,\"scope_project_owned\":null,\"scope_decision\":\"explicit\",\"scope_decision_source\":\"request_filters\",\"scope_decision_reason\":\"validated_request_filters\",\"scope_decision_confidence\":1.0,\"scope_age_turns\":0,\"scope_ledger_size\":1,\"scope_candidates\":[],\"scope_mode\":\"empty_record\",\"scope_source\":\"record_scope_empty\",\"answer_basis\":\"selected_record_context\",\"record_scope_domain\":\"legal\",\"record_scope_kind\":\"matter\",\"record_scope_id\":\"8561e481-be06-4463-a392-305e9e89fca6\",\"record_context_source_count\":2,\"record_context_source_types\":[\"record_details\",\"record_events\"],\"document_count\":0,\"document_intent_without_scope\":false,\"workspace_search_intent\":false,\"broad_document_search_allowed\":false,\"llm_tier\":\"standard\",\"llm_model_label\":\"gpt-4.1\",\"llm_timeout_seconds\":45.0,\"kb_refinement_triggered\":false,\"kb_refinement_accepted\":false,\"kb_refinement_rejection_reason\":null,\"kb_refinement_confidence\":null,\"kb_refinement_template_coverage_pct\":null,\"kb_refinement_missing_fields\":[],\"kb_refinement_pass2_tokens\":0,\"grounding_mode\":\"document_grounded\",\"grounding_passed\":false,\"grounding_action\":\"would_refuse\",\"grounding_reason\":\"document_grounded_zero_evidence\",\"guard_schema_version\":\"grounding_guard.v1\",\"effective_session_id\":\"record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6\"},\"reasons\":[\"document_scoped\",\"query_type:follow_up\",\"llm_refinement_candidate\",\"llm_refinement_applied\"],\"refinement\":{\"original_query\":\"Draft a short hearing note for this matter using our chamber style. Keep it source-grounded.\",\"effective_query\":\"Draft a short hearing note for the matter related to the last order using our chamber style, ensuring it is source-grounded.\",\"applied\":true,\"confidence\":0.9,\"intent\":\"generative\",\"reason\":\"The query refers to the last order, which was the focus of the previous discussion.\",\"rejected_reason\":null},\"active_focus\":null},\"execution_warnings\":[{\"code\":\"RECORD_SCOPE_EMPTY\",\"message\":\"Document retrieval was skipped because the selected record has no retrieval-ready linked documents\",\"stage\":\"tool_preparation\",\"severity\":\"warning\"}],\"cache\":{\"hit\":false,\"tier\":null,\"check_time_ms\":1.049041748046875,\"service_time_ms\":6024.347305297852},\"debug_logs\":[]},\"error\":null}",
+  "pageText": "OmInsights\nDashboard\nAsk AI\nMy Business\nSettings\nOD\n\nOmInsights Demo Lawyer\n\nBusiness Owner\n\nNew Chat\n\nWhat did the last order say? Do not guess if the order text is not linked.\n\n8:04 PM\n\nThe text of the last order is not available in the provided record context or linked documents. Therefore, I cannot provide the content of the last order.\n\nIf you need the specific text of the last order, please upload or select the relevant order document.\n\nCopy\n\nAnswered from matter details and court timeline\n\n8:05 PM ·1401 tokens\n\nDraft a short hearing note for this matter using our chamber style. Keep it source-grounded.\n\n8:06 PM\n\nHearing Note\n\nMatter: Jyothula Muralikrishna vs Shaik Salam\nCase No.: 201700004592025\nCourt: PRL. Junior Civil Judge Court\nClient: Jyothula Muralikrishna (Petitioner)\nOpponent: Shaik Salam (Respondent)\nNext Date: 22-06-2026\nLifecycle Status: Active\n\nProcedural History & Last Order\nThe matter is an Original Suit (OS) pending before the PRL. Junior Civil Judge Court.\nThe last recorded event is an ex-parte event dated 03-02-2026. The record notes:\n\n\"Ex-parte event recorded on 2026-02-03. If representing the absent side, review restoration or set-aside steps urgently; otherwise prepare ex-parte evidence or proof.\"\n(Source: Matter Details, Record Context)\n\nSubsequent court timeline entries indicate that an Interlocutory Application (IA) is pending, with calls listed on 30-03-2026, 23-04-2026, and 11-05-2026. The next IA call is scheduled for 22-06-2026.\n(Source: Court Timeline, Record Context)\nCurrent Status & Next Steps\nCurrent Status: The matter stands at the ex-parte stage against the respondent, Shaik Salam. No restoration or set-aside application is noted in the record.\nNext Steps:\nIf representing the petitioner (Jyothula Muralikrishna):\nPrepare and file ex-parte evidence or proof as required by the court.\nAttend the IA call on 22-06-2026 and be ready to address any queries regarding the ex-parte proceedings.\nIf representing the respondent:\nUrgently consider filing for restoration or to set aside the ex-parte order, if not already done.\nSource Citations\nAll information above is drawn from the Matter Details and Court Timeline in the provided record context. No direct text of the last order is available.\n\nPrepared for chamber reference.\n\nCopy\n\nAnswered from matter details and court timeline\n\n8:06 PM ·1964 tokens\n\nWho are the parties in this matter?\nWho is respondent 2?\nWhat did the last order say?\nUsing matter: Jyothula Muralikrishna vs Shaik Salam\nmatter\nJyothula Muralikrishna vs Shaik Salam\nAdd context\nMode\nAuto\nBrief\nDetailed\nTable",
+  "queryResponses": [
+    {
+      "status": 200,
+      "ok": true,
+      "url": "http://localhost:8005/v1/query",
+      "body": "{\"success\":true,\"data\":{\"schema_version\":\"ce_response.v1\",\"request_id\":\"req_1779840408096_ozgaym7\",\"trace_id\":\"825a02ac-0bea-4b5a-a124-c908df62feda\",\"response\":\"## Hearing Note  \\n**Matter:** Jyothula Muralikrishna vs Shaik Salam  \\n**Case No.:** 201700004592025  \\n**Court:** PRL. Junior Civil Judge Court  \\n**Client:** Jyothula Muralikrishna (Petitioner)  \\n**Opponent:** Shaik Salam (Respondent)  \\n**Next Date:** 22-06-2026  \\n**Lifecycle Status:** Active\\n\\n---\\n\\n### Procedural History & Last Order\\n\\n- The matter is an Original Suit (OS) pending before the PRL. Junior Civil Judge Court.\\n- The last recorded event is an ex-parte event dated 03-02-2026. The record notes:  \\n  > \\\"Ex-parte event recorded on 2026-02-03. If representing the absent side, review restoration or set-aside steps urgently; otherwise prepare ex-parte evidence or proof.\\\"  \\n  (Source: Matter Details, Record Context)\\n- Subsequent court timeline entries indicate that an Interlocutory Application (IA) is pending, with calls listed on 30-03-2026, 23-04-2026, and 11-05-2026. The next IA call is scheduled for 22-06-2026.  \\n  (Source: Court Timeline, Record Context)\\n\\n---\\n\\n### Current Status & Next Steps\\n\\n- **Current Status:** The matter stands at the ex-parte stage against the respondent, Shaik Salam. No restoration or set-aside application is noted in the record.\\n- **Next Steps:**  \\n  - If representing the petitioner (Jyothula Muralikrishna):  \\n    - Prepare and file ex-parte evidence or proof as required by the court.\\n    - Attend the IA call on 22-06-2026 and be ready to address any queries regarding the ex-parte proceedings.\\n  - If representing the respondent:  \\n    - Urgently consider filing for restoration or to set aside the ex-parte order, if not already done.\\n\\n---\\n\\n### Source Citations\\n\\n- All information above is drawn from the Matter Details and Court Timeline in the provided record context. No direct text of the last order is available.\\n\\n---\\n\\n**Prepared for chamber reference.**\",\"response_mode\":\"auto\",\"structured_data\":{\"record_scope\":{\"domain\":\"legal\",\"kind\":\"matter\",\"id\":\"8561e481-be06-4463-a392-305e9e89fca6\",\"label\":\"Jyothula Muralikrishna vs Shaik Salam\",\"linked_document_count\":0,\"skipped_unready_document_count\":0,\"coverage_label\":\"0 linked documents\",\"record_detail_count\":1,\"event_count\":3,\"action_count\":0,\"source_block_count\":2,\"source_types\":[\"record_details\",\"record_events\"],\"has_record_context\":true},\"effective_session_id\":\"record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6\"},\"result_kind\":\"single_turn\",\"tools_used\":[],\"sources\":[],\"token_usage\":{\"pass1_input\":1511,\"pass1_output\":453,\"pass2_input\":0,\"pass2_output\":0,\"total\":1964},\"context_strategy\":{\"schema_version\":\"context_strategy.v1\",\"recipe_name\":\"conversational_query\",\"query_type\":\"generative\",\"layout_hint\":\"standard\",\"needs_cross_session\":false,\"is_document_scoped\":true,\"candidate_kb_needed\":false,\"should_refine_with_llm\":true,\"planned\":{\"evidence_budget_pct\":0.5,\"history_budget_pct\":0.3,\"kb_budget_pct\":0.1},\"actual\":{\"cross_session_loaded\":false,\"kb_entries_loaded\":0,\"evidence_tokens_used\":0,\"evidence_brief_tokens_used\":0,\"history_tokens_used\":76,\"kb_tokens_used\":0,\"summary_tokens_used\":0,\"resource_tokens_used\":533,\"total_context_tokens_used\":638,\"tool_results_truncated\":false,\"history_truncated\":false,\"summary_truncated\":false,\"cache_hit\":false,\"cache_tier\":null,\"tools_skipped\":true,\"tool_calls_count\":0,\"tool_result_count\":0,\"idempotency_key_present\":true,\"artifact_count\":0,\"artifact_types\":[],\"artifact_admission_count\":0,\"artifact_truncation_count\":0,\"tool_graph_phases\":0,\"tool_artifacts\":[],\"artifact_admissions\":[],\"auto_inserted_tools\":[],\"blocked_tools\":[\"legal_readiness_augmentation\"],\"blocked_tool_reasons\":[{\"tool\":\"legal_readiness_augmentation\",\"reason\":\"empty_record_scope\"}],\"evidence_planning_status\":\"not_applicable\",\"evidence_planning_mode\":\"none\",\"evidence_plan_node_count\":0,\"evidence_plan\":{\"schema_version\":\"evidence_plan.v1\",\"status\":\"not_applicable\",\"planning_mode\":\"none\",\"node_count\":0,\"nodes\":[],\"blocked\":[],\"warnings\":[],\"reasons\":[\"No selected tools\"]},\"scope_validation_status\":null,\"scope_rejected_document_count\":0,\"scope_project_owned\":null,\"scope_decision\":\"explicit\",\"scope_decision_source\":\"request_filters\",\"scope_decision_reason\":\"validated_request_filters\",\"scope_decision_confidence\":1.0,\"scope_age_turns\":0,\"scope_ledger_size\":1,\"scope_candidates\":[],\"scope_mode\":\"empty_record\",\"scope_source\":\"record_scope_empty\",\"answer_basis\":\"selected_record_context\",\"record_scope_domain\":\"legal\",\"record_scope_kind\":\"matter\",\"record_scope_id\":\"8561e481-be06-4463-a392-305e9e89fca6\",\"record_context_source_count\":2,\"record_context_source_types\":[\"record_details\",\"record_events\"],\"document_count\":0,\"document_intent_without_scope\":false,\"workspace_search_intent\":false,\"broad_document_search_allowed\":false,\"llm_tier\":\"standard\",\"llm_model_label\":\"gpt-4.1\",\"llm_timeout_seconds\":45.0,\"kb_refinement_triggered\":false,\"kb_refinement_accepted\":false,\"kb_refinement_rejection_reason\":null,\"kb_refinement_confidence\":null,\"kb_refinement_template_coverage_pct\":null,\"kb_refinement_missing_fields\":[],\"kb_refinement_pass2_tokens\":0,\"grounding_mode\":\"document_grounded\",\"grounding_passed\":false,\"grounding_action\":\"would_refuse\",\"grounding_reason\":\"document_grounded_zero_evidence\",\"guard_schema_version\":\"grounding_guard.v1\",\"effective_session_id\":\"record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6\"},\"reasons\":[\"document_scoped\",\"query_type:follow_up\",\"llm_refinement_candidate\",\"llm_refinement_applied\"],\"refinement\":{\"original_query\":\"Draft a short hearing note for this matter using our chamber style. Keep it source-grounded.\",\"effective_query\":\"Draft a short hearing note for the matter related to the last order using our chamber style, ensuring it is source-grounded.\",\"applied\":true,\"confidence\":0.9,\"intent\":\"generative\",\"reason\":\"The query refers to the last order, which was the focus of the previous discussion.\",\"rejected_reason\":null},\"active_focus\":null},\"execution_warnings\":[{\"code\":\"RECORD_SCOPE_EMPTY\",\"message\":\"Document retrieval was skipped because the selected record has no retrieval-ready linked documents\",\"stage\":\"tool_preparation\",\"severity\":\"warning\"}],\"cache\":{\"hit\":false,\"tier\":null,\"check_time_ms\":1.049041748046875,\"service_time_ms\":6024.347305297852},\"debug_logs\":[]},\"error\":null}"
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    },
+    {
+      "type": "log",
+      "text": "Angular is running in development mode.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-RDR77CYX.js?v=9179da0e",
+        "lineNumber": 11208,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "SessionService: Failed to load sessions from backend, falling back to localStorage 0 Http failure response for http://localhost:8005/v1/sessions?limit=20: 0 undefined",
+      "location": {
+        "url": "http://127.0.0.1:4200/chunk-T7DFBZ74.js",
+        "lineNumber": 107,
+        "columnNumber": 14
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "log",
+      "text": "Angular is running in development mode.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@fs/Users/yaswanthmuppala/Om_Projects/om-insights-ui/.angular/cache/21.2.9/om-insights-ui/vite/deps/chunk-RDR77CYX.js?v=9179da0e",
+        "lineNumber": 11208,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:4200/@vite/client",
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    }
+  ],
+  "pageErrors": [],
+  "checkedAt": "2026-05-27T00:07:05.705Z"
+}

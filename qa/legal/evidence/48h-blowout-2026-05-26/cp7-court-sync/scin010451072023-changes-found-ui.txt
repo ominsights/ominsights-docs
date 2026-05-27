@@ -1,0 +1,259 @@
+⚖️
+OmInsights Pune Litigation Demo
+
+Litigation & Disputes
+
+WORKSPACE
+Overview
+Projects
+CASE MANAGEMENT
+Legal Overview
+Matters
+DOCUMENT MANAGEMENT
+Documents
+Knowledge Base
+AI & TOOLS
+AI Tools
+Workflows
+SOON
+AI Agents
+SOON
+Tool Requests
+INSIGHTS
+Plan & Usage
+ACCOUNT
+Settings
+Matters
+Disposed
+Other
+Monika Kurichh vs The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh
+
+Supreme Court of India, New Delhi · CNR SCIN010451072023
+
+Ask about this matter
+Sync eCourts
+
+LISTED AFTER DISPOSAL 
+from eCourts
+
+Fri, 1 Dec, 2023 (Court Order)
+
+Disposed; court record is still listed. Verify pending IA/application.
+
+ Checked today
+
+Case is disposed. Check the order to confirm closure or further remedy. Court still shows a listed date (2023-12-01); verify any pending IA/application and prepare for that listing.
+
+Overview
+Timeline
+1
+Obligations
+2 to review
+Preparation
+
+MATTER INTELLIGENCE BRIEF
+
+Update brief: 2 new court signals
+
+Case memo from checked material · Unrecognized case type · Supreme Court of India, New Delhi
+
+Court record changed after this brief. Update before relying on this memo.
+
+CURRENT STATUS
+
+The case status is disposed as per the latest procedural posture. The final order dated December 1, 2023, is available but the detailed grounds or merits of disposal are not explicitly provided in the source data.
+
+This matter involves petitioner Monika Kurichh challenging an order of the Debt Recovery Tribunal 2 Chandigarh. The case was filed in the Supreme Court of India, New Delhi, under c...
+
+Read full context
+Case turns on
+1
+
+Challenge to an order of the Debt Recovery Tribunal 2 Chandigarh
+
+2
+
+Procedural and substantive compliance under the SARFAESI Act in debt recovery proceedings
+
+3
+
+Jurisdiction and authority of the DRT to entertain appeals and interlocutory applications
+
+4
+
+Nature and basis of disposal of the petition in the Supreme Court
+
++ 1 more issues
+Lawyer checks
+
+Verify the detailed grounds and reasoning in the final Supreme Court order dated December 1, 2023, to understand the basis of disposal and any substantive rulings.
+
+Review the procedural compliance and statutory requirements under the SARFAESI Act as they pertain to this matter, referencing the Madras and Telangana High Court decisions for procedural framework.
+
+Assess the applicability of High Court precedents to this Supreme Court matter and identify any relevant Supreme Court rulings that may provide binding authority.
+
+Confirm the exact nature of the unrecognized case type and whether additional filings or clarifications are necessary to ascertain procedural posture.
+
+Monitor for any interlocutory applications or related proceedings that may impact the finality or enforcement of the order.
+
+Authorities that matter
+
+Verify before citing in court.
+
++ 1 more checked
+
+The Authorised Officer vs M/S. Tetrahedron Ltd on 20 December, 2012
+
+Madras High Court
+
+View source
+
+The Madras High Court upheld the Debt Recovery Tribunal's authority to grant interim stay of sale and dispose of SARFAESI appeals. It recognized the DRT's jurisdiction to entertain interlocutory applications and challenges filed by borrowers and banks, emphasizing the procedural propriety of such orders under Article 227 of the Constitution.
+
+APPLIES HERE
+
+This case illustrates the procedural framework for challenging DRT orders, including interim relief and additional grounds submissions, and confirms the DRT's jurisdictional competence in SARFAESI-related appeals.
+
+indian_kanoon
+
+M/S. Aiphine Pharmaceuticals Pvt Ltd vs Andhra Bank on 24 January, 2020
+
+Telangana High Court
+
+View source
+
+The Telangana High Court upheld the Debt Recovery Tribunal's dismissal of the suit challenging possession and sale under SARFAESI, confirming the borrower's liability and the bank's compliance with statutory requirements including notice and possession procedures.
+
+APPLIES HERE
+
+This decision confirms that challenges to DRT orders disposing of recovery suits must consider procedural compliance with SARFAESI provisions and that mere objections without statutory basis may not succeed.
+
+indian_kanoon
+
+The Authorised Officer vs M/S. Tetrahedron Ltd on 20 December, 2012, Madras High Court, 2012, Indian Kanoon, https://indiankanoon.org/doc/89871302/
+
+Risk flags
+REVIEW
+
+The case type is unrecognized in provider data, which may obscure the precise legal issues and relief sought.
+
+The case type is unrecognized in provider data, which may obscure the precise legal issues and relief sought.
+
+matter:status
+REVIEW
+
+The disposal status is noted but the basis of disposal (on merits, compromise, dismissal, or otherwise) is not clearl...
+
+The disposal status is noted but the basis of disposal (on merits, compromise, dismissal, or otherwise) is not clearly identified in the source, requiring caution in interpretation.
+
+matter:status
+REVIEW
+
+No Supreme Court precedents directly addressing challenges to DRT orders under SARFAESI were found, limiting authorit...
+
+No Supreme Court precedents directly addressing challenges to DRT orders under SARFAESI were found, limiting authoritative guidance at the national level.
+
+The Authorised Officer vs M/S. Tetrahedron Ltd on 20 December, 2012, Madras High Court, 2012, Indian Kanoon, https://indiankanoon.org/doc/89871302/
+Check before relying
+No Supreme Court decisions directly addressing the query were retrieved, limiting binding national precedent.
+Both key cases are from High Courts, which are binding only within their jurisdictions and persuasive elsewhere.
+
+CHECKED MATERIAL
+
+1 court record · 1 lawyer note · 5 sources
+
+Source
+matter:status
+Source
+matter:next_date
+Source
+matter:cnr_number
+Source
+The Authorised Officer vs M/S. Tetrahedron Ltd on 20 December, 2012, Madras High Court, 2012, Indian Kanoon, https://indiankanoon.org/doc/89871302/
+Source
+M/S. Aiphine Pharmaceuticals Pvt Ltd vs Andhra Bank on 24 January, 2020, Telangana High Court, 2020, Indian Kanoon, https://indiankanoon.org/doc/65715548/
++ 2 more sources
+Generated 26 May, 05:54 pm
+Court updates
+
+Latest court check changed this matter.
+
+Mark reviewed
+New court orders - 1 court order
+New hearing history - 1 hearing row
+
+CASE AT A GLANCE
+
+Monika Kurichh vs The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh
+
+Supreme Court of India, New Delhi
+
+CNR SCIN010451072023
+COURT
+COURT
+Supreme Court of India, New Delhi
+Other
+BEFORE
+SANJAY KISHAN KAUL, SUDHANSHU DHULIA
+CASE NO.
+25419/2023
+CNR SCIN010451072023
+UNDER
+Unrecognized case type
+PARTIES
+YOUR SIDE
+Monika Kurichh
+Petitioner
+OPPOSITE SIDE
+The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh
+YOUR ADVOCATE
+ANILENDRA PANDEY
+KEY DATES
+FILED
+Mon, 30 Oct, 2023
+REGISTERED
+Thu, 9 Nov, 2023
+NEXT LISTED
+Fri, 1 Dec, 2023
+PROGRESS
+HEARINGS
+1 hearing
+ORDERS
+2 orders
+
+Imported from court data. Review all imported fields before relying on them.
+
+More case details
+Court orders
+
+Orders from court data. Auto-downloaded PDFs are linked for AI analysis.
+
+2 of 2 have PDFs
+Open all available PDFs
+
+Order record SCIN010451072023-order-1.pdf
+
+Review imported order record from SCIN010451072023-order-1.pdf for possible court directions · SCIN010451072023-order-1.pdf
+
+PDF linked
+
+Order record order-1.pdf
+
+Review refreshed order record from 2023-12-01 for possible court directions · order-1.pdf
+
+PDF linked
+Project documents
+
+Project files are available to link to this matter or a specific hearing. Readiness and AI use the explicit links you save.
+
+order-1.pdf
+Monika Kurichh vs The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh — SCIN010451072023
+HEARING LINK
+Ready
+Pleading
+Order
+Evidence
+Correspondence
+Note
+Other
+Save document links

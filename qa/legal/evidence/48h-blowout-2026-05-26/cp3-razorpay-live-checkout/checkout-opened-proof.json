@@ -1,0 +1,765 @@
+{
+  "captured_at": "2026-05-27T02:48:07.644Z",
+  "order_id": "order_SuEF932sLyifQa",
+  "frames": [
+    {
+      "name": "",
+      "url": "about:blank"
+    },
+    {
+      "name": "",
+      "url": "https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8"
+    },
+    {
+      "name": "",
+      "url": "https://api.sardine.ai/assets/collector.min.d6170a0.html?r=2026-04-23-d6170a0#eyJsb2FkZXJJbml0VGltZSI6MTc3OTg1MDA4NTQyNSwiZW5hYmxlQmlvbWV0cmljcyI6dHJ1ZSwiZW5hYmxlRE5TIjp0cnVlLCJyZXZpc2lvbiI6IjIwMjYtMDQtMjMtZDYxNzBhMCIsIm9yaWdpbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbSIsImNvbGxlY3RvckRvbWFpbiI6ImFwaS5zYXJkaW5lLmFpIiwicGl4ZWxVUkwiOiJodHRwczovL3Auc2FyZGluZS5haS92MS9iLnBuZyIsImRuc0Jhc2VEb21haW4iOiJkLnNhcmRpbmUuYWkiLCJsb2NhdGlvbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbS92MS9jaGVja291dC9wdWJsaWM/dHJhZmZpY19lbnY9cHJvZHVjdGlvbiZidWlsZD1jZWUyMzc4NTBjNDM1NzdmZjJjMWY0ZmU4ZmU5NjI4NTNiZWZlMmVjJmJ1aWxkX3YxPWRhNGVlM2Y0M2EyOGFkODFkYmE4ZWQwNmRhZjg5OWE0NTIwYzY5MWYmY2hlY2tvdXRfdjI9MSZuZXdfc2Vzc2lvbj0xJnJ6cF9kZXZpY2VfaWQ9MS5lNzlmMjc5OTAwMmE2ODIwMjU3M2FjNjExODRhYjA0NjI1NTljNDQ1LjE3Nzk4NTAwODI1MTkuMDcyNTAzMDImdW5pZmllZF9zZXNzaW9uX2lkPVN1RUcyNFJaUTB1VWRWJnNlc3Npb25fdG9rZW49NzczNkRGNzc4NEFENDgwMDk4RDFGM0I2Q0YzQTAxNzQ4REYzNzhGNzEyMkJBQjQ3NjIzMjY5NTQ4RDk2MEY5RUY3NjBDOUU0Nzc3MkZGREU5MTI3QzczQUMyQTMwQzEzOUU3MjlENzM3OUM0N0FFOTc0NjIyMDlGRkMwQzM5NERCQTRBRUE2OTIyMENFMDM4NEMzQTMzRThEM0ZGRDM0QjlFRTNEMThCQkVFQTdGRjIzMTc4NzI4RDg0MjNDQjEyNzQ1MUEwMjg1NjcyNjJGOCIsInJlZmVycmVyIjoiIiwidXVpZCI6IjFlZGE2M2VmLTBiODYtNGVlYi1hMDM4LWQwZDM5MDMxZDQ5MSIsImNsaWVudElkIjoiZDQ3Y2VhYzctN2UxYS00M2U2LWE2MGEtNDkwZTY2NWUxZDZiIiwic2Vzc2lvbktleSI6IlN1RUcyN3RKaEl4YmFwIiwiZmxvdyI6ImNoZWNrb3V0IiwiZW52aXJvbm1lbnQiOiJwcm9kdWN0aW9uIiwiZW5hYmxlUG9ydFNjYW5uaW5nIjp0cnVlfQ=="
+    }
+  ],
+  "bodyText": "Razorpay Checkout QA\nopening\nTest Mode",
+  "logs": [
+    {
+      "type": "warning",
+      "text": "A parser-blocking, cross site (i.e. different eTLD+1) script, https://checkout.razorpay.com/v1/checkout.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this page load, it will be confirmed in a subsequent console message. See https://www.chromestatus.com/feature/5718547946799104 for more details."
+    },
+    {
+      "type": "warning",
+      "text": "A parser-blocking, cross site (i.e. different eTLD+1) script, https://checkout.razorpay.com/v1/checkout.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this page load, it will be confirmed in a subsequent console message. See https://www.chromestatus.com/feature/5718547946799104 for more details."
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"x-rtb-fingerprint-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"request-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"x-rtb-fingerprint-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"request-id\""
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/8347041.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0778791.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/3643897.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/8224955.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0378156.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/7114681.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0681181.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/5958770.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/4526290.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0509424.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/2160131.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/6303037.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/8183260.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0692141.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/3842965.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/4546868.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0021238.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/2842222.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/6586739.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0529897.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0139065.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/5590052.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/3943455.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/4033751.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/1294731.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0631572.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/7484977.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/5601254.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/2065710.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/6345951.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/9629707.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/6702337.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/1776774.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/2473750.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/7569961.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0848460.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/2305948.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/4015813.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/1227414.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/6560753.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/4590731.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/2910751.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/9051538.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0677108.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/4091795.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/5053216.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0457426.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/3539166.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/6883674.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0703477.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/0071633.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/7194204.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/9026078.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/0460140.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/6204928.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/1156957.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/5883041.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/2563843.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:37857/1372775.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7070/9171620.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/0644567.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9709728.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9254636.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/5841841.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/2874295.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/2905497.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/3480092.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/5540760.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/3010810.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9517752.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9946069.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/8126839.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/1891259.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/1933690.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/8648566.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/2288814.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/2757640.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/7548496.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/6401002.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/7443247.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/8348366.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/5696199.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9198477.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/2355594.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9028264.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/5242831.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/0827508.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/9263706.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/5883242.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850082519.07250302&unified_session_id=SuEG24RZQ0uUdV&session_token=7736DF7784AD480098D1F3B6CF3A01748DF378F7122BAB47623269548D960F9EF760C9E47772FFDE9127C73AC2A30C139E729D7379C47AE97462209FFC0C394DBA4AEA69220CE0384C3A33E8D3FFD34B9EE3D18BBEEA7FF23178728D8423CB127451A028567262F8' was loaded over HTTPS, but requested an insecure element 'http://localhost:7071/8407644.png'. This request was not upgraded to HTTPS because it is a local network request."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    }
+  ]
+}

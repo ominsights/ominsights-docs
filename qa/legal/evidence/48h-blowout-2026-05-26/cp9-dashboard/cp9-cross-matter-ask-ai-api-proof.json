@@ -1,0 +1,40 @@
+{
+  "scenario": "CP9 unscoped cross-matter Ask AI live API smoke",
+  "results": [
+    {
+      "prompt": "What are my hearings this week?",
+      "http_ok": true,
+      "duration_seconds": 6.01,
+      "answer_preview": "I could not find any information about your hearings for this week in the provided materials. There are no documents or records available that list scheduled hearings.\n\n**Next Steps:**\n- Please upload or select the relevant calendar, docket, or hearing schedule documents.\n- Alternatively, specify the source or system where your hearing information is stored, so I can assist you in retrieving it.\n\nLet me know how you\u2019d like to proceed!",
+      "source_types": null,
+      "coverage_label": null,
+      "record_scope": null,
+      "contains_invention_red_flags": false
+    },
+    {
+      "prompt": "Which matters need attention today?",
+      "http_ok": true,
+      "duration_seconds": 4.96,
+      "answer_preview": "I cannot determine which matters need attention today because no specific records, calendars, or task lists have been provided or selected for review. To answer your question, please upload or select the relevant documents (such as a docket, action item list, or project tracker) that outline current matters or deadlines.\n\n**Next Steps:**\n- Please upload or select the document(s) that list your current matters, deadlines, or tasks.\n- Once provided, I can review and identify which items require attention today, citing the relevant sources.",
+      "source_types": null,
+      "coverage_label": null,
+      "record_scope": null,
+      "contains_invention_red_flags": false
+    },
+    {
+      "prompt": "Compare my two pending matters.",
+      "http_ok": true,
+      "duration_seconds": 6.3,
+      "answer_preview": "I cannot complete your request because no specific documents or records related to your \"two pending matters\" have been provided or selected for review. To compare your pending matters, please upload or select the relevant documents or provide more details about which matters you are referring to.\n\n**Next Steps:**\n- Upload or select the documents related to your two pending matters.\n- Specify the names or identifiers of the matters you want compared.\n\nOnce you provide the necessary materials, I can analyze and compare them as requested.",
+      "source_types": null,
+      "coverage_label": null,
+      "record_scope": null,
+      "contains_invention_red_flags": false
+    }
+  ],
+  "assertions": {
+    "all_queries_returned_http_ok": true,
+    "no_record_scope_accidentally_attached": true,
+    "no_obvious_outcome_or_party_hallucination_red_flags": true
+  }
+}

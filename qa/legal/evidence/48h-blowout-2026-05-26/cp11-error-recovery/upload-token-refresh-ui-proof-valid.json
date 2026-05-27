@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-05-27T05:26:54.153Z",
+  "marker": "qa-cp11-upload-token-refresh-valid-1779859590297",
+  "rejected_prior_attempt": "upload-token-refresh-ui-proof.json is invalid because localStorage-only token poison did not update AuthService memory token.",
+  "validation": {
+    "selected_file_visible_before_token_expiry": true,
+    "auth_refresh_called_after_upload_401": true,
+    "upload_response_success_after_refresh_retry": true,
+    "uploaded_document_id_captured": true,
+    "cleanup_attempted": true,
+    "cleanup_status_ok": true,
+    "no_unexpected_console_errors": true
+  },
+  "uploadedDocumentId": "doc_dfc338165e57",
+  "cleanup": {
+    "attempted": true,
+    "status": 200,
+    "ok": true,
+    "body": "{\"success\":true,\"message\":\"Document deleted\"}"
+  },
+  "consoleEvents": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "responses": [
+    {
+      "status": 401,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/businesses/me/documents",
+      "body": "{\"success\":false,\"data\":null,\"message\":\"Invalid or expired token\",\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"},\"trace_id\":\"trace_ff40f9f984b2488f8ee763303de41c91\"}"
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/auth/refresh",
+      "body": "<auth-response-redacted>"
+    },
+    {
+      "status": 201,
+      "method": "POST",
+      "url": "http://localhost:8005/v1/businesses/me/documents",
+      "body": "{\"success\":true,\"message\":\"Document uploaded successfully. Processing started.\",\"data\":{\"document_id\":\"doc_dfc338165e57\",\"filename\":\"qa-cp11-upload-token-refresh-valid-1779859590297.txt\",\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_dfc338165e57.txt\",\"size_bytes\":268,\"storage_key\":\"documents/ominsights_pune_liti_pun_001/doc_dfc338165e57.txt\",\"content_sha256\":\"78b25c121041c6e1c232e605441d3ee59db9fc488d98b795b5a5ae9f8c9d6196\",\"status\":\"processing\",\"idempotent_replay\":false}}"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "http://localhost:8005/v1/businesses/me/documents/doc_dfc338165e57",
+      "body": "{\"success\":true,\"data\":{\"document_id\":\"doc_dfc338165e57\",\"filename\":\"qa-cp11-upload-token-refresh-valid-1779859590297.txt\",\"mime_type\":\"text/plain\",\"size_bytes\":268,\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_dfc338165e57.txt\",\"status\":\"processing\",\"created_at\":\"2026-05-27T05:26:43.269000\",\"updated_at\":\"2026-05-27T05:26:45.234000\",\"processed_at\":null,\"chunks_count\":null,\"processing_error\":null}}"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "http://localhost:8005/v1/businesses/me/documents/doc_dfc338165e57",
+      "body": "{\"success\":true,\"data\":{\"document_id\":\"doc_dfc338165e57\",\"filename\":\"qa-cp11-upload-token-refresh-valid-1779859590297.txt\",\"mime_type\":\"text/plain\",\"size_bytes\":268,\"url\":\"/uploads/documents/ominsights_pune_liti_pun_001/doc_dfc338165e57.txt\",\"status\":\"processing\",\"created_at\":\"2026-05-27T05:26:43.269000\",\"updated_at\":\"2026-05-27T05:26:45.234000\",\"processed_at\":null,\"chunks_count\":null,\"processing_error\":null}}"
+    }
+  ],
+  "uiTextSample": "OmInsights\nDashboard\nAsk AI\nMy Business\nSettings\nOD\n\nOmInsights Demo Lawyer\n\nBusiness Owner\n\n⚖️\nOmInsights Pune Litigation Demo\n\nLitigation & Disputes\n\nWORKSPACE\nOverview\nProjects\nCASE MANAGEMENT\nLegal Overview\nMatters\nDOCUMENT MANAGEMENT\nDocuments\nKnowledge Base\nAI & TOOLS\nAI Tools\nWorkflows\nSOON\nAI Agents\nSOON\nTool Requests\nINSIGHTS\nPlan & Usage\nACCOUNT\nSettings\nDocuments\n\n43 total documents across all projects\n\nUpload Document\n📄\n\n2024-12-11_order-1.pdf\n\nThyro Laboratories vs Thyrocare Technologies LTD — HCMA011752952024· 210.7 KB · 27 May 2026 ·Ready\n\n📄\n\n2026-03-13_order-1.pdf\n\nYashwanth Kumar N vs Karnataka Power Corporation Limited — KAHC030011922025· 141.2 KB · 26 May 2026 ·Ready\n\n📝\n\nqa-cp6-invalid.docx\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 108 B · 26 May 2026 ·Needs attention\n\nThis DOCX could not be read. Export it again as a valid .docx and retry.\n\n📝\n\nqa-cp6-valid-submission.docx\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 3.5 KB · 26 May 2026 ·Ready\n\n📄\n\nqa-cp6-blank-scan.pdf\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 576 B · 26 May 2026 ·Needs attention\n\nNo readable text was found. Upload a clear text-based PDF, DOCX, or TXT file.\n\n📄\n\nqa-cp6-large-brief.pdf\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 12.3 KB · 26 May 2026 ·Ready\n\n📄\n\nqa-cp6-small-order.pdf\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 702 B · 26 May 2026 ·Ready\n\n📎\n\nqa-cp6-hcbm-order-note.txt\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 162 B · 26 May 2026 ·Ready\n\n📄\n\n2022-07-27_order-1.pdf\n\nKisanrao Dhavaji Rathod vs The State of Maharashtra — HCBM010305452021· 89.3 KB · 26 May 2026 ·Ready\n\n📄\n\n2025-01-15_order-3.pdf\n\nTbea Energy India Private Limited vs Bharat Heavy Electricals Limited — DLHC010277802022· 252.0 KB · 26 May 2026 ·Ready\n\n📄\n\n2025-01-15_order-2.pdf\n\nTbea Energy India Private Limited vs Bharat Heavy Electricals Limited — DLHC010277802022· 252.0 KB · 26 May 2026 ·Ready\n\n📄\n\n2024-01-29_order-1.pdf\n\nTbea Energy India Private Limited vs Bharat Heavy Electricals Limited — DLHC010277802022· 1005.0 KB · 26 May 2026 ·Ready\n\n📄\n\norder-1.pdf\n\nMonika Kurichh vs The Presiding Officer the Debt Recovery Tribunal 2 Chandigarh — SCIN010451072023· 40.3 KB · 26 May 2026 ·Ready\n\n📄\n\n2024-03-14_order-18.pdf\n\nDr.talluri Swathi vs Bathini Venkatesh — APHC010152162023· 1.5 MB · 26 May 2026 ·Ready\n\n📄\n\n2024-0",
+  "screenshots": {
+    "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp11-error-recovery/31-upload-token-refresh-valid-real-ui.png"
+  }
+}

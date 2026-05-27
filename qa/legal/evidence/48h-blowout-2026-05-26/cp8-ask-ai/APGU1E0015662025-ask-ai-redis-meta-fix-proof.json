@@ -1,0 +1,226 @@
+{
+  "status": 200,
+  "request": {
+    "request_id": "qa_redis_meta_fix_1779843280473",
+    "session_id": "qa_redis_meta_fix_1779843280473",
+    "query": "Draft a concise QA persistence check note for this matter using our chamber style exactly. Keep it source-grounded.",
+    "record_scope": {
+      "domain": "legal",
+      "kind": "matter",
+      "id": "8561e481-be06-4463-a392-305e9e89fca6"
+    },
+    "active_tools": [],
+    "response_mode": "summary",
+    "metadata": {
+      "skip_cache": true
+    },
+    "debug": true
+  },
+  "body": {
+    "success": true,
+    "data": {
+      "schema_version": "ce_response.v1",
+      "request_id": "qa_redis_meta_fix_1779843280473",
+      "trace_id": "2db26fe8-4811-4b22-b075-6723a1a9fecf",
+      "response": "## Court record first\n\n**Matter:** Jyothula Muralikrishna vs Shaik Salam  \n**Case No.:** 201700004592025  \n**Court:** PRL. Junior Civil Judge Court  \n**Client:** Jyothula Muralikrishna (Petitioner)  \n**Opponent:** Shaik Salam (Respondent)  \n**Lifecycle Status:** Active\n\n### Persistence Check\n\n- The matter remains active as per the record context.\n- Ex-parte event recorded on 03-02-2026; no restoration or set-aside application noted.\n- Next IA call is scheduled for 22-06-2026.\n- No new developments or changes in party status are recorded.\n\n(Source: Matter Details, Court Timeline, Record Context)\n\n---\n\n## Lawyer check\n\n- All information is strictly based on the current Matter Details and Court Timeline in the record context.\n- No additional documentary evidence was available or retrieved for this persistence check.\n\n**Prepared in chamber style for internal use.**",
+      "response_mode": "summary",
+      "structured_data": {
+        "record_scope": {
+          "domain": "legal",
+          "kind": "matter",
+          "id": "8561e481-be06-4463-a392-305e9e89fca6",
+          "label": "Jyothula Muralikrishna vs Shaik Salam",
+          "linked_document_count": 0,
+          "skipped_unready_document_count": 0,
+          "coverage_label": "0 linked documents",
+          "record_detail_count": 1,
+          "event_count": 3,
+          "action_count": 0,
+          "source_block_count": 2,
+          "source_types": [
+            "record_details",
+            "record_events"
+          ],
+          "has_record_context": true
+        },
+        "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6"
+      },
+      "result_kind": "single_turn",
+      "tools_used": [],
+      "sources": [],
+      "token_usage": {
+        "pass1_input": 3554,
+        "pass1_output": 200,
+        "pass2_input": 0,
+        "pass2_output": 0,
+        "total": 3754
+      },
+      "context_strategy": {
+        "schema_version": "context_strategy.v1",
+        "recipe_name": "conversational_query",
+        "query_type": "generative",
+        "layout_hint": "brief_plus_evidence",
+        "needs_cross_session": false,
+        "is_document_scoped": false,
+        "candidate_kb_needed": true,
+        "should_refine_with_llm": true,
+        "planned": {
+          "evidence_budget_pct": 0.45,
+          "history_budget_pct": 0.2,
+          "kb_budget_pct": 0.25
+        },
+        "actual": {
+          "cross_session_loaded": false,
+          "kb_entries_loaded": 1,
+          "evidence_tokens_used": 56,
+          "evidence_brief_tokens_used": 66,
+          "history_tokens_used": 1778,
+          "kb_tokens_used": 46,
+          "summary_tokens_used": 0,
+          "resource_tokens_used": 477,
+          "total_context_tokens_used": 2449,
+          "tool_results_truncated": false,
+          "history_truncated": true,
+          "summary_truncated": false,
+          "cache_hit": false,
+          "cache_tier": null,
+          "tools_skipped": false,
+          "tool_calls_count": 1,
+          "tool_result_count": 1,
+          "idempotency_key_present": false,
+          "artifact_count": 0,
+          "artifact_types": [],
+          "artifact_admission_count": 0,
+          "artifact_truncation_count": 0,
+          "tool_graph_phases": 0,
+          "tool_artifacts": [],
+          "artifact_admissions": [],
+          "auto_inserted_tools": [],
+          "blocked_tools": [
+            "document_analyzer"
+          ],
+          "blocked_tool_reasons": [
+            {
+              "tool": "document_analyzer",
+              "reason": "missing_required_artifact"
+            }
+          ],
+          "evidence_planning_status": "evidence_unavailable",
+          "evidence_planning_mode": "deterministic_contract",
+          "evidence_plan_node_count": 0,
+          "evidence_plan": {
+            "schema_version": "evidence_plan.v1",
+            "status": "evidence_unavailable",
+            "planning_mode": "deterministic_contract",
+            "node_count": 0,
+            "nodes": [],
+            "blocked": [
+              {
+                "artifact_type": "evidence_chunks",
+                "target_tool": "document_analyzer",
+                "reason": "empty_evidence_scope"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "EVIDENCE_SCOPE_EMPTY",
+                "message": "Required evidence could not be planned from the available trusted scope and providers",
+                "stage": "evidence_planning",
+                "severity": "warning"
+              }
+            ],
+            "reasons": [
+              "Required evidence contract was unsatisfied"
+            ]
+          },
+          "scope_validation_status": null,
+          "scope_rejected_document_count": 0,
+          "scope_project_owned": null,
+          "scope_decision": "explicit",
+          "scope_decision_source": "request_filters",
+          "scope_decision_reason": "validated_request_filters",
+          "scope_decision_confidence": 1,
+          "scope_age_turns": 0,
+          "scope_ledger_size": 1,
+          "scope_candidates": [],
+          "scope_mode": "empty_record",
+          "scope_source": "record_scope_empty",
+          "answer_basis": "selected_record_context",
+          "record_scope_domain": "legal",
+          "record_scope_kind": "matter",
+          "record_scope_id": "8561e481-be06-4463-a392-305e9e89fca6",
+          "record_context_source_count": 2,
+          "record_context_source_types": [
+            "record_details",
+            "record_events"
+          ],
+          "document_count": 0,
+          "document_intent_without_scope": false,
+          "workspace_search_intent": false,
+          "broad_document_search_allowed": false,
+          "llm_tier": "standard",
+          "llm_model_label": "gpt-4.1",
+          "llm_timeout_seconds": 45,
+          "kb_refinement_triggered": false,
+          "kb_refinement_accepted": false,
+          "kb_refinement_rejection_reason": null,
+          "kb_refinement_confidence": null,
+          "kb_refinement_template_coverage_pct": null,
+          "kb_refinement_missing_fields": [],
+          "kb_refinement_pass2_tokens": 0,
+          "grounding_mode": "document_grounded",
+          "grounding_passed": false,
+          "grounding_action": "would_qualify",
+          "grounding_reason": "response_constraints_not_in_evidence",
+          "guard_schema_version": "grounding_guard.v1",
+          "effective_session_id": "record_chat_legal_matter_8561e481-be06-4463-a392-305e9e89fca6"
+        },
+        "reasons": [
+          "kb_candidate_reference",
+          "query_type:generative",
+          "llm_refinement_candidate"
+        ],
+        "refinement": {
+          "original_query": null,
+          "effective_query": null,
+          "applied": false,
+          "confidence": null,
+          "intent": null,
+          "reason": null,
+          "rejected_reason": null
+        },
+        "active_focus": null
+      },
+      "execution_warnings": [
+        {
+          "code": "CACHE_BYPASSED",
+          "message": "Cache bypassed via execution policy",
+          "stage": "cache_intercept",
+          "severity": "info"
+        },
+        {
+          "code": "EVIDENCE_SCOPE_EMPTY",
+          "message": "Required evidence could not be planned from the available trusted scope and providers",
+          "stage": "evidence_planning",
+          "severity": "warning"
+        },
+        {
+          "code": "EVIDENCE_UNAVAILABLE",
+          "message": "Tool 'document_analyzer' was blocked because required evidence was unavailable",
+          "stage": "tool_execution",
+          "severity": "warning"
+        }
+      ],
+      "cache": {
+        "hit": false,
+        "tier": null,
+        "check_time_ms": 0,
+        "service_time_ms": 6713.161945343018
+      },
+      "debug_logs": [
+        "Context needs: kb_candidate_reference, query_type:generative, llm_refinement_candidate"
+      ]
+    },
+    "error": null
+  }
+}

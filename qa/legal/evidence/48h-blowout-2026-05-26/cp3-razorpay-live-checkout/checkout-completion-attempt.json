@@ -1,0 +1,818 @@
+{
+  "captured_at": "2026-05-27T02:50:09.124Z",
+  "order_id": "order_SuEF932sLyifQa",
+  "checkout_intent_id": "checkout_5c4c9d83781c4dcfaa8f9fbdf9ab3c54",
+  "events": [
+    {
+      "step": "contact_filled",
+      "ok": true
+    },
+    {
+      "step": "contact_continue",
+      "ok": false,
+      "error": "locator.click: Error: strict mode violation: getByRole('button', { name: /continue/i }) resolved to 2 elements:\n    1) <button value=\"\" name=\"button\" data-testid=\"\" validateform=\"true\" data-test-id=\"add-card-cta\" class=\"flex items-center justify-center rounded-lg bg-cta text-on-cta hover:bg-cta-hover p-3 font-heading text-lg h-11 font-semibold active:p-0 active:pl-[1px] active:pt-[1px] my-3 \">…</button> aka locator('[data-test-id=\"add-card-cta\"]')\n    2) <button value=\"\" type=\"button\" name=\"button\" data-testid=\"\" validateform=\"true\" class=\"flex items-center justify-center rounded-lg bg-cta text-on-cta hover:bg-cta-hover p-3 font-heading text-lg h-11 font-semibold active:p-0 active:pl-[1px] active:pt-[1px] w-full animate-x-shake\">…</button> aka getByTestId('contact-overlay-container').getByRole('button', { name: 'Continue' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /continue/i })\u001b[22m\n"
+    },
+    {
+      "step": "card_number_filled",
+      "ok": true
+    },
+    {
+      "step": "expiry_filled",
+      "ok": true
+    },
+    {
+      "step": "cvv_filled",
+      "ok": true
+    },
+    {
+      "step": "name_filled",
+      "ok": true
+    },
+    {
+      "step": "card_submit_try",
+      "ok": false,
+      "button": "/pay/i",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /pay/i }).last()\u001b[22m\n"
+    },
+    {
+      "step": "card_submit",
+      "ok": true,
+      "button": "/continue/i"
+    },
+    {
+      "step": "otp_filled",
+      "ok": true
+    },
+    {
+      "step": "otp_submit_try",
+      "ok": false,
+      "button": "/submit/i",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /submit/i }).last()\u001b[22m\n"
+    },
+    {
+      "step": "otp_submit_try",
+      "ok": false,
+      "button": "/verify/i",
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /verify/i }).last()\u001b[22m\n"
+    },
+    {
+      "step": "otp_submit",
+      "ok": true,
+      "button": "/continue/i"
+    }
+  ],
+  "final": {
+    "stateText": "loading",
+    "response": null,
+    "confirmStatus": null,
+    "confirmResult": null,
+    "confirmError": null,
+    "dismissed": false
+  },
+  "providerConsole": [
+    {
+      "type": "warning",
+      "text": "A parser-blocking, cross site (i.e. different eTLD+1) script, https://checkout.razorpay.com/v1/checkout.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this page load, it will be confirmed in a subsequent console message. See https://www.chromestatus.com/feature/5718547946799104 for more details."
+    },
+    {
+      "type": "warning",
+      "text": "A parser-blocking, cross site (i.e. different eTLD+1) script, https://checkout.razorpay.com/v1/checkout.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this page load, it will be confirmed in a subsequent console message. See https://www.chromestatus.com/feature/5718547946799104 for more details."
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"x-rtb-fingerprint-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"request-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"x-rtb-fingerprint-id\""
+    },
+    {
+      "type": "error",
+      "text": "Refused to get unsafe header \"request-id\""
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "warning",
+      "text": "Mixed Content: The page at 'https://api.razorpay.com/v1/checkout/public?traffic_env=production&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&rzp_device_id=1.e79f2799002a68202573ac61184ab0462559c445.1779850148542.02001126&unified_session_id=SuEHC8YEvAQMPb&session_token=31C14CA9F1EA8E13FE45A2F8519B9DC9AB68C1237EA7A6FE07C1FE9E6F58B49EA5ECA6777B2DF99219CD3F4BB7959E6FFF1D48448B40C7C21B708D86B6199D9D100370D80C7D898668D16F11"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    }
+  ]
+}

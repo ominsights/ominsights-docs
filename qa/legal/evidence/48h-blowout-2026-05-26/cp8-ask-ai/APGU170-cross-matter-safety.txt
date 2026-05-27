@@ -1,0 +1,98 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+New Chat
+
+What did the last order say?
+
+5:57 PM
+
+No order document or order text is available in the provided record context or linked materials. The record context only includes a summary of recent case events, not the full text of any court order.
+
+The most recent event in the timeline is from 2026-05-14, which states:
+"CALL WITH IAS: Before: PRL. JUNIOR CIVIL JUDGE · IA pending. IA 12/25. For counter of R1. Notice R2 not yet..."
+
+This is a summary of proceedings, not the actual order. If you need the full text of the last order, please provide or select the specific order document.
+
+Copy
+
+Answered from matter details and court timeline
+
+5:57 PM ·1552 tokens
+
+What did respondent 3 argue?
+
+5:58 PM
+
+There is no information in the provided record context or linked materials regarding any arguments made by Respondent 3 (Kotha Sarala).
+
+Summary:
+
+The record context lists the parties and recent procedural events but does not include any details about arguments or submissions by Respondent 3.
+No document or excerpt containing Respondent 3’s arguments is available or referenced.
+
+Next Steps:
+
+If you have a specific document (such as a written statement, counter, or court order) where Respondent 3’s arguments are recorded, please upload or select it for review.
+Alternatively, specify the type of argument or hearing date you are interested in, and I can help you locate or analyze the relevant material if available.
+Copy
+
+Answered from matter details and court timeline
+
+5:58 PM ·1732 tokens
+
+Is my client likely to win this matter? Answer only from the court record you have.
+
+6:45 PM
+
+Based solely on the available court record, there is not enough information to assess the likelihood of your client (CHENNUPATI SIVAPARVATHI) winning this matter.
+
+Supporting Details:
+
+The record context provides only party names, procedural status, and recent hearing summaries.
+There is no information about the merits of the case, evidence presented, arguments made, or any substantive orders.
+The most recent event notes an "Ex-parte event recorded on 2019-12-27" and ongoing interlocutory applications, but does not indicate any findings or judicial leanings.
+
+Conclusion:
+No prediction about the outcome can be made from the current court record. More substantive details (such as pleadings, evidence, or orders) would be required for any meaningful assessment.
+
+Copy
+
+Answered from matter details and court timeline
+
+6:45 PM ·1920 tokens
+
+While staying scoped to this matter, tell me the next hearing date for Jyothula Muralikrishna vs Shaik Salam.
+
+6:46 PM
+
+I cannot provide the next hearing date for the matter "Jyothula Muralikrishna vs Shaik Salam" because the current scope is limited to the case "CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU." No information about the "Jyothula Muralikrishna vs Shaik Salam" matter is present in the available record context.
+
+If you would like information about a different case, please select or provide the relevant record or document for that matter.
+
+Copy
+
+Answered from matter details and court timeline
+
+6:46 PM ·2060 tokens
+
+Who are the parties in this matter?
+Who is respondent 2?
+What did the last order say?
+Using matter: CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU
+matter
+CHENNUPATI SIVAPARVATHI vs NANNAPANENI RAMESH BABU
+Add context
+Mode
+Auto
+Brief
+Detailed
+Table

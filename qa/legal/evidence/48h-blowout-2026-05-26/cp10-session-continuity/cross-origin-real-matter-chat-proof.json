@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-05-27T03:42:39.626Z",
+  "matterId": "8561e481-be06-4463-a392-305e9e89fca6",
+  "matterTitle": "Jyothula Muralikrishna vs Shaik Salam",
+  "query": "From the court record, who are the petitioner and respondent in this matter?",
+  "flows": [
+    {
+      "name": "localhost real matter scoped Ask AI answer",
+      "status": "passed",
+      "contains_petitioner": true,
+      "contains_respondent": true,
+      "url": "http://localhost:4200/my/chat?matter_id=8561e481-be06-4463-a392-305e9e89fca6&matter_title=Jyothula%20Muralikrishna%20vs%20Shaik%20Salam&linked_documents=0"
+    },
+    {
+      "name": "127.0.0.1 real matter scoped session hydration",
+      "status": "passed",
+      "contains_question": true,
+      "contains_petitioner": true,
+      "contains_respondent": true,
+      "url": "http://127.0.0.1:4200/my/chat?matter_id=8561e481-be06-4463-a392-305e9e89fca6&matter_title=Jyothula%20Muralikrishna%20vs%20Shaik%20Salam&linked_documents=0"
+    }
+  ],
+  "console": [],
+  "page_errors": [],
+  "network_4xx": [],
+  "ended_at": "2026-05-27T03:45:19.777Z",
+  "verdict": "PASS"
+}

@@ -1,0 +1,22 @@
+{
+  "intent": {
+    "checkout_intent_id": "checkout_1aaf6c80b89d4b09ab8a7a0d93e5ebbe",
+    "provider_order_id": "order_SuCkjwjpM9Eh42",
+    "amount_inr": 24999,
+    "status": "created",
+    "is_test": true
+  },
+  "checkout_options": {
+    "key": "rzp_test...",
+    "amount": 2499900,
+    "currency": "INR",
+    "order_id": "order_SuCkjwjpM9Eh42",
+    "name": "OmInsights",
+    "description": "Chambers annual plan",
+    "prefill": {},
+    "theme": {
+      "color": "#1f6f8b"
+    },
+    "test_mode": true
+  }
+}

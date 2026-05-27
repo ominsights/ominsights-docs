@@ -1,0 +1,172 @@
+[
+  {
+    "frame": 0,
+    "url": "about:blank",
+    "inputs": [
+      {
+        "idx": 0,
+        "tag": "BUTTON",
+        "type": null,
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": "Pay"
+      }
+    ]
+  },
+  {
+    "frame": 1,
+    "url": "https://api.razorpay.com/v1/checkout/public?traffic_env=canary&build=cee237850c43577ff2c1f4fe8fe962853befe2ec&build_v1=da4ee3f43a28ad81dba8ed06daf899a4520c691f&checkout_v2=1&new_session=1&unified_session_id=SuJdzroSnI4J2e&session_token=BC86DDE62CC10304BBC523C70E10EDE07C615AA9A970D03D62E4B4B0D4A28E7D087414606DC9D02D424D2B88282F7EB1B426217D0107B3D70B75DBE70223DB50941663B07E889EF22D19054557E023CCAFDFAE838B7BA7340BD68367393875E9FFF868F620C4A659",
+    "inputs": [
+      {
+        "idx": 0,
+        "tag": "BUTTON",
+        "type": "button",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": ""
+      },
+      {
+        "idx": 1,
+        "tag": "BUTTON",
+        "type": "button",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": "\n\n\n\n"
+      },
+      {
+        "idx": 2,
+        "tag": "BUTTON",
+        "type": null,
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": "Using as +91 95644 88677"
+      },
+      {
+        "idx": 3,
+        "tag": "BUTTON",
+        "type": "button",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": ""
+      },
+      {
+        "idx": 4,
+        "tag": "BUTTON",
+        "type": "button",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": ""
+      },
+      {
+        "idx": 5,
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "radio-0",
+        "placeholder": null,
+        "aria": null,
+        "text": "on"
+      },
+      {
+        "idx": 6,
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "radio-0",
+        "placeholder": null,
+        "aria": null,
+        "text": "on"
+      },
+      {
+        "idx": 7,
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "radio-0",
+        "placeholder": null,
+        "aria": null,
+        "text": "on"
+      },
+      {
+        "idx": 8,
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "radio-0",
+        "placeholder": null,
+        "aria": null,
+        "text": "on"
+      },
+      {
+        "idx": 9,
+        "tag": "BUTTON",
+        "type": "button",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": "\n\n\n\n"
+      },
+      {
+        "idx": 10,
+        "tag": "INPUT",
+        "type": "tel",
+        "name": "card.number",
+        "placeholder": "Card Number",
+        "aria": "Card Number",
+        "text": "4718 6091 0820 4366"
+      },
+      {
+        "idx": 11,
+        "tag": "INPUT",
+        "type": "tel",
+        "name": "card.expiry",
+        "placeholder": "MM / YY",
+        "aria": "MM / YY",
+        "text": "12 / 30"
+      },
+      {
+        "idx": 12,
+        "tag": "INPUT",
+        "type": "tel",
+        "name": "card.cvv",
+        "placeholder": "CVV",
+        "aria": "CVV",
+        "text": "123"
+      },
+      {
+        "idx": 13,
+        "tag": "INPUT",
+        "type": "checkbox",
+        "name": "save",
+        "placeholder": null,
+        "aria": null,
+        "text": "on"
+      },
+      {
+        "idx": 14,
+        "tag": "BUTTON",
+        "type": null,
+        "name": "button",
+        "placeholder": null,
+        "aria": null,
+        "text": "Continue"
+      },
+      {
+        "idx": 15,
+        "tag": "BUTTON",
+        "type": "submit",
+        "name": null,
+        "placeholder": null,
+        "aria": null,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "frame": 2,
+    "url": "https://api.sardine.ai/assets/collector.min.d6170a0.html?r=2026-04-23-d6170a0#eyJsb2FkZXJJbml0VGltZSI6MTc3OTg2OTA2MjEzNywiZW5hYmxlQmlvbWV0cmljcyI6dHJ1ZSwiZW5hYmxlRE5TIjp0cnVlLCJyZXZpc2lvbiI6IjIwMjYtMDQtMjMtZDYxNzBhMCIsIm9yaWdpbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbSIsImNvbGxlY3RvckRvbWFpbiI6ImFwaS5zYXJkaW5lLmFpIiwicGl4ZWxVUkwiOiJodHRwczovL3Auc2FyZGluZS5haS92MS9iLnBuZyIsImRuc0Jhc2VEb21haW4iOiJkLnNhcmRpbmUuYWkiLCJsb2NhdGlvbiI6Imh0dHBzOi8vYXBpLnJhem9ycGF5LmNvbS92MS9jaGVja291dC9wdWJsaWM/dHJhZmZpY19lbnY9Y2FuYXJ5JmJ1aWxkPWNlZTIzNzg1MGM0MzU3N2ZmMmMxZjRmZThmZTk2Mjg1M2JlZmUyZWMmYnVpbGRfdjE9ZGE0ZWUzZjQzYTI4YWQ4MWRiYThlZDA2ZGFmODk5YTQ1MjBjNjkxZiZjaGVja291dF92Mj0xJm5ld19zZXNzaW9uPTEmdW5pZmllZF9zZXNzaW9uX2lkPVN1SmR6cm9Tbkk0SjJlJnNlc3Npb25fdG9rZW49QkM4NkRERTYyQ0MxMDMwNEJCQzUyM0M3MEUxMEVERTA3QzYxNUFBOUE5NzBEMDNENjJFNEI0QjBENEEyOEU3RDA4NzQxNDYwNkRDOUQwMkQ0MjREMkI4ODI4MkY3RUIxQjQyNjIxN0QwMTA3QjNENzBCNzVEQkU3MDIyM0RCNTA5NDE2NjNCMDdFODg5RUYyMkQxOTA1NDU1N0UwMjNDQ0FGREZBRTgzOEI3QkE3MzQwQkQ2ODM2NzM5Mzg3NUU5RkZGODY4RjYyMEM0QTY1OSIsInJlZmVycmVyIjoiIiwidXVpZCI6ImIyNTJhNzBhLWMyNmUtNDVkYi04YWEzLWRiYzhhNGY0Mzg2ZiIsImNsaWVudElkIjoiZDQ3Y2VhYzctN2UxYS00M2U2LWE2MGEtNDkwZTY2NWUxZDZiIiwic2Vzc2lvbktleSI6IlN1SmVBVWJxTVlva2Y3IiwiZmxvdyI6ImNoZWNrb3V0IiwiZW52aXJvbm1lbnQiOiJwcm9kdWN0aW9uIiwiZW5hYmxlUG9ydFNjYW5uaW5nIjp0cnVlfQ==",
+    "inputs": []
+  }
+]

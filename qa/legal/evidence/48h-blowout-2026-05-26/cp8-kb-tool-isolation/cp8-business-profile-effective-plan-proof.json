@@ -1,0 +1,11 @@
+{
+  "scenario": "owner profile plan must match authoritative subscription after paid Razorpay activation",
+  "business_id": "ominsights_pune_liti_pun_001",
+  "profile_plan": "chambers",
+  "subscription_effective_plan": "chambers",
+  "subscription_record_plan_code": "chambers",
+  "subscription_status": "active",
+  "subscription_provider_order_id": "order_SuEF932sLyifQa",
+  "subscription_provider_payment_id": "pay_SuEQPuXe4H028f",
+  "plans_match": true
+}

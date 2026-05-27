@@ -1,0 +1,39 @@
+OmInsights
+Dashboard
+Ask AI
+My Business
+Settings
+OD
+
+OmInsights Demo Lawyer
+
+Business Owner
+
+New Chat
+
+What did the last order say? Do not guess if the order text is not linked.
+
+8:04 PM
+
+The text of the last order is not available in the provided record context or linked documents. Therefore, I cannot provide the content of the last order.
+
+If you need the specific text of the last order, please upload or select the relevant order document.
+
+Copy
+
+Answered from matter details and court timeline
+
+8:05 PM ·1401 tokens
+
+Who are the parties in this matter?
+Who is respondent 2?
+What did the last order say?
+Using matter: Jyothula Muralikrishna vs Shaik Salam
+matter
+Jyothula Muralikrishna vs Shaik Salam
+Add context
+Mode
+Auto
+Brief
+Detailed
+Table

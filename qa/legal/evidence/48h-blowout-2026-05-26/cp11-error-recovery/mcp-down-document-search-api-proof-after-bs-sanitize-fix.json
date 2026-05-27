@@ -1,0 +1,35 @@
+{
+  "marker": "QA_MCP_DOWN_SAFE_1779856017417",
+  "killed_listen_pids": [
+    "31290"
+  ],
+  "health_after_stop": "down",
+  "request_body": {
+    "query": "QA_MCP_DOWN_SAFE_1779856017417: use document search on qa-cp6-small-order.pdf and tell me what the document says about compliance. If tools are unavailable, say that clearly.",
+    "session_id": "qa_mcp_down_safe_1779856017",
+    "active_tools": [
+      "document_search"
+    ],
+    "filters": {
+      "document_id": "doc_8b1dde79992d"
+    },
+    "document_filenames": [
+      "qa-cp6-small-order.pdf"
+    ],
+    "response_mode": "summary",
+    "debug": true
+  },
+  "http_status": 502,
+  "raw_body_excerpt": "{\"success\":false,\"data\":null,\"message\":\"AI processing failed\",\"error\":{\"code\":\"CE_ERROR\",\"message\":\"AI processing failed\"},\"trace_id\":\"trace_a35dc6b649eb4fa5b48e21998aca764e\"}",
+  "parsed_error": {
+    "success": false,
+    "data": null,
+    "message": "AI processing failed",
+    "error": {
+      "code": "CE_ERROR",
+      "message": "AI processing failed"
+    },
+    "trace_id": "trace_a35dc6b649eb4fa5b48e21998aca764e"
+  },
+  "contains_internal_path_or_stack": false
+}

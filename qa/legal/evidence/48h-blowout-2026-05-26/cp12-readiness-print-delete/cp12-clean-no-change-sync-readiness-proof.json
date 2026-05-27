@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-05-27T05:41:11.254Z",
+  "matter": {
+    "cnr": "DLHC010147692025",
+    "matter_id": "ecfd749f-0bfa-445f-8720-9598268f455b"
+  },
+  "validation": {
+    "preparation_response_captured": true,
+    "readiness_packet_visible_before_sync": true,
+    "check_updates_response_captured": true,
+    "no_change_response": true,
+    "no_change_sync_did_not_false_stale_packet": true
+  },
+  "prepResponse": {
+    "status": 200
+  },
+  "syncResponse": {
+    "status": 200,
+    "body": "{\"success\":true,\"data\":{\"status\":\"no_changes\",\"message\":\"No new court activity found.\",\"checked_at\":\"2026-05-27T05:41:05.637467Z\",\"matter\":{\"matter_id\":\"ecfd749f-0bfa-445f-8720-9598268f455b\",\"business_id\":\"ominsights_pune_liti_pun_001\",\"title\":\"Sporta Technologies Pvt. Ltd. vs Naveen Singh Dhami Alias Galpa Herry\",\"matter_type\":\"litigation\",\"status\":\"active\",\"court_type\":\"high_court\",\"court_name\":\"High Court of Delhi, Delhi\",\"case_type\":\"CS\",\"case_type_full\":\"Civil Suit\",\"case_number\":\"205100002542025\",\"cnr_number\":\"DLHC010147692025\",\"filing_number\":\"1942806/2025\",\"registration_number\":\"254/2025\",\"court_stage\":\"FRESH MATTERS and IAS\",\"current_purpose\":\"FRESH MATTERS and IAS\",\"client_name\":\"Sporta Technologies Pvt. Ltd.\",\"client_role\":\"petitioner\",\"opponent_name\":\"Naveen Singh Dhami Alias Galpa Herry\",\"petitioners\":[\"Sporta Technologies Pvt. Ltd.\",\"ANR\"],\"respondents\":[\"Naveen Singh Dhami Alias Galpa Herry\",\"ORS\"],\"advocates\":[\"PRITHVI SINGH\"],\"respondent_advocates\":[\"R MAYA\"],\"acts_sections\":[],\"next_date\":\"2026-09-15\",\"limitation_date\":null,\"filing_date\":\"2025-03-20\",\"registration_date\":\"2025-03-20\",\"decision_date\":null,\"first_hearing_date\":\"2025-03-21\",\"last_hearing_date\":\"2026-09-15\",\"last_business_text\":null,\"provider_data_modified_at\":\"2026-05-27T05:40:59.453000\",\"linked_project_id\":\"proj_86fa83ce0a35\",\"linked_document_ids\":[\"doc_9b38cf0be655\",\"doc_a5409216c11d\",\"doc_dc30467e601d\",\"doc_f72325cca521\",\"doc_62d8e7da4dfe\",\"doc_e8aa891fb199\",\"doc_7abc217f8e67\",\"doc_ac7a64f02049\",\"doc_d9b85ecf430b\"],\"linked_document_links\":[{\"document_id\":\"doc_9b38cf0be655\",\"role\":\"order\"},{\"document_id\":\"doc_a5409216c11d\",\"role\":\"order\"},{\"document_id\":\"doc_dc30467e601d\",\"role\":\"order\"},{\"document_id\":\"doc_f72325cca521\",\"role\":\"order\"},{\"document_id\":\"doc_62d8e7da4dfe\",\"role\":\"order\"},{\"document_id\":\"doc_e8aa891fb199\",\"role\":\"order\"},{\"document_id\":\"doc_7abc217f8e67\",\"role\":\"order\"},{\"document_id\":\"doc_ac7a64f02049\",\"role\":\"order\"},{\"document_id\":\"doc_d9b85ecf430b\",\"role\":\"order\"}],\"practice_area\":\"CS\",\"notes\":\"Imported from court data. Review all imported fields before relying on them.\",\"tags\":[\"imported\",\"ecourts\"],\"next_date_source\":\"ecourts_india\",\"last_verified_at\":null,\"import_snapshot_id\":\"96f8be3e-25ca-48b5-a224-77b0ba0f5340\",\"import_provider\":\"ecourts_india\",\"provider\":\"ecourts_india\",\"imported_at\":\"2026-05-26T21:48:48.923000\",\"last_synced_at\":\"2026-05-27T05:41:05.368000\",\"last_sync_failed_at\":null,\"sync_status\":\"no_changes\",\"pending_summary_delta_count\":0,\"last_summary_enrichment_at\":\"2026-05-27T05:09:23.735000\",\"summary_delta_status\":\"clean\",\"last_refresh_snapshot_id\":\"a3d72271-3b69-4632-98e4-da053da2805f\",\"trust_state\":\"ai_extracted_needs_review\",\"unreviewed_change_signal_count\":0,\"latest_change_signal_at\":null,\"case_lifecycle\":{\"state\":\"active\",\"disposition_kind\":null,\"event_date\":null,\"deadline_date\":null,\"deadline_status\":null,\"next_action\":\"Prepare for the next listed hearing.\",\"urgency\":\"normal\",\"confidence\":\"medium\",\"source_refs\":[\"Provider status from ecourts_india\"]},\"case_duration_days\":544,\"hearing_count\":null,\"order_count\":9,\"district\":null,\"state\":\"DL\",\"judges\":[\"JYOTI SINGH\"],\"is_active\":true,\"created_at\":\"2026-05-26T21:48:48.923000\",\"updated_at\":\"2026-05-27T05:41:05.368000\"},\"snapshot_id\":\"a3d72271-3b69-4632-98e4-da053da2805f\",\"created_timeline_count\":0,\"created_obligation_count\":0,\"created_change_signal_count\":0,\"changed\":false,\"warnings\":[]}}"
+  },
+  "consoleEvents": [],
+  "screenshot": "/Users/yaswanthmuppala/Om_Projects/ominsights-docs/qa/legal/evidence/48h-blowout-2026-05-26/cp12-readiness-print-delete/09-dlhc-clean-no-change-sync-readiness-not-stale.png"
+}

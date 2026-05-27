@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-05-27T06:37:44.354Z",
+  "target_cnr": "APGU1E0015662025",
+  "assertions": {},
+  "steps": [],
+  "error": {
+    "message": "POST /v1/auth/login failed 500",
+    "status": 500,
+    "body": {
+      "success": false,
+      "data": null,
+      "message": "[Errno 5] Input/output error",
+      "error": {
+        "code": "OM-GEN-001",
+        "message": "[Errno 5] Input/output error"
+      },
+      "trace_id": "unknown"
+    }
+  },
+  "completed_at": "2026-05-27T06:37:44.801Z"
+}

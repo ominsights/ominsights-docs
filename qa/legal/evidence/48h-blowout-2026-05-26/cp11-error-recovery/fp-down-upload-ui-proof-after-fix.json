@@ -1,0 +1,35 @@
+{
+  "runAt": "2026-05-27T04:14:23.868Z",
+  "action": "FP down after BS reachability fix, marker-scoped real Documents UI upload proof",
+  "marker": "qa-cp11-fp-down-marker-1779855245135",
+  "createdDocumentId": null,
+  "markerFound": true,
+  "pass": true,
+  "tailAfterMarker": "qa-cp11-fp-down-marker-1779855245135.txt 103 B Needs attention. Document uploaded but processing could not be started 0 ready · 0 processing · 1 failed Cancel Upload 0 file",
+  "documentApiResponses": [
+    {
+      "url": "http://localhost:8005/v1/businesses/me/documents",
+      "status": 500,
+      "body": {
+        "success": false,
+        "data": null,
+        "message": "Document uploaded but processing could not be started",
+        "error": {
+          "code": "PROCESSING_TRIGGER_FAILED",
+          "message": "Document uploaded but processing could not be started"
+        },
+        "trace_id": "trace_c7fa35d9af234444a9189d759d134e0a"
+      }
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "location": {
+        "url": "http://localhost:8005/v1/businesses/me/documents",
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ]
+}
