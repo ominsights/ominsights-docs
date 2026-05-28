@@ -216,6 +216,12 @@ When new court payload shapes appear, the rule is:
 3. add a narrow fact only with source-index and tests,
 4. keep Angular unchanged unless the fact joins `court_record_facts`.
 
+Production-scale pattern review for Problems 1, 2, and 3 is documented in
+`LEGAL_ECOURTS_PRODUCTION_PATTERN_REINFORCEMENT_PLAYBOOK_2026_05_28.md`. Use
+that playbook before promoting new import freshness rules, `court_record_facts`
+fields, source-view families, or lawyer-visible change signals from real-user
+payloads.
+
 ## Provider-Docs Follow-Ups
 
 These are not part of Problems 1 and 2. They are provider-doc-backed next items so future agents do not rediscover the same gaps or mix them into the normalizer by accident.
