@@ -48,6 +48,14 @@ Tier 2 is raw retained provider payload plus evidence families. It remains avail
 
 Fields not in this table do not belong in the UI source of truth.
 
+Workflow metadata may travel beside the facts object for import/snapshot operations:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `source_warnings` | `list[LegalProviderWarning]` | Backend-owned warnings for preview/QA display. Not a court-reported fact. |
+| `raw_snapshot_id` | `str | null` | Link back to the retained raw snapshot. Not a court-reported fact. |
+| `trust_state` | `LegalProviderTrustState` | Matter-level workflow state for the normalized provider result. Not per-field provenance and not a UI assertion about legal correctness. |
+
 ## API Contracts
 
 Ready import preview:
@@ -96,6 +104,10 @@ Confirm accepts only snapshots where:
 - `normalized_payload.court_record_facts` exists
 
 The persisted matter record is populated from `court_record_facts` only. Stage, purpose, counts, district/state, acts/sections, respondent advocates, and last business text are not imported from weak provider aliases.
+
+Matter schema note: `case_type_full` is the legacy matter-field name for `court_record_facts.case_type_label`. They are the same semantic value and should not be treated as two different provider facts.
+
+`court_type` is currently set to `other` on import and not updated by sync because the current provider corpus does not prove a reliable court hierarchy/source rule. Do not make it meaningful until a source-backed derivation rule exists.
 
 Existing test data does not require migration. In pre-prod, stale test matters can be re-imported or naturally refreshed.
 
@@ -175,6 +187,8 @@ The eCourts normalizer was becoming a god file. The split is:
 
 Future split by service can follow these boundaries: provider transport, raw payload retention, fact normalization, evidence extraction, and workflow sync.
 
+`cnr-import-panel` extraction is deferred intentionally. The trust fix was completed in-place and the list page shrank enough that the extraction is no longer required for this problem. If the list page grows again or import state starts crowding list concerns, extract a focused panel that owns CNR input, candidate state, ready preview, client-side selection, and save.
+
 ## Dead Code
 
 Remove or do not reintroduce:
@@ -188,6 +202,8 @@ Remove or do not reintroduce:
 - cached Case Detail import preview paths
 
 Legacy tests that asserted the old broad `matter` draft was importable or that weak aliases became UI facts were deleted/replaced with `court_record_facts` tests. Do not reintroduce skipped compatibility tests for the old contract.
+
+Clarification: hearing history may be used as negative evidence to reject an unsafe `next_date`. It must not be used to derive/display `last_hearing_date` or to fabricate a replacement next listing.
 
 ## Open Truths
 
