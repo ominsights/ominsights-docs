@@ -83,7 +83,7 @@ These fields are present in all 283 snapshots and should be eligible for the UI 
 
 | Normalized Field | Primary Raw Source | Mongo Evidence | UI Trust Decision |
 | --- | --- | ---: | --- |
-| `cnr_number` | `courtCaseData.cnr` | 283/283 snapshots, 87/87 CNRs | P0. Display as the durable court identifier. Validate 16-character CNR format. |
+| `cnr_number` | `courtCaseData.cnr` | 283/283 snapshots, 87/87 CNRs | P0. Display as the durable court identifier. Validate as 16 characters with a 6-character court establishment code and 10-digit case/year suffix. |
 | `case_status` | `courtCaseData.caseStatus` | 283/283 | P0. Display code or provider enum label. Do not infer from stage/purpose text. |
 | `petitioners` | `courtCaseData.petitioners` | 283/283 arrays | P0. Preserve provider spelling exactly. |
 | `respondents` | `courtCaseData.respondents` | 283/283 arrays | P0. Preserve provider spelling exactly. |

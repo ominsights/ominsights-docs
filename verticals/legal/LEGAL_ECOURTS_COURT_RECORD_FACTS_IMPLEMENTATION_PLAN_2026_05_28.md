@@ -215,3 +215,54 @@ When new court payload shapes appear, the rule is:
 2. observe patterns across a corpus,
 3. add a narrow fact only with source-index and tests,
 4. keep Angular unchanged unless the fact joins `court_record_facts`.
+
+## Provider-Docs Follow-Ups
+
+These are not part of Problems 1 and 2. They are provider-doc-backed next items so future agents do not rediscover the same gaps or mix them into the normalizer by accident.
+
+### CNR Validation: Locked Now
+
+Provider docs identify CNR as the unique case identifier and show the format as `{CourtEstablishmentCode}{CaseNo}{Year}` with examples such as `DLHC010001232024`: <https://ecourtsindia.com/api/docs#gotchas>.
+
+The docs also show a simplified regex of `[A-Z]{4}\d{12}`, but that conflicts with provider examples and our corpus where establishment codes can include non-digit suffixes such as `APGU1E` and tribunal-style `NCLTKC`. The implemented validation is therefore:
+
+```text
+^[A-Z]{4}[A-Z0-9]{2}\d{10}$
+```
+
+Problem solved: the old Angular input accepted any 16 uppercase alphanumeric characters, while Business Service only stripped/uppercased. This allowed impossible CNRs to reach the provider path. The new contract rejects malformed CNRs at both UI and BS boundaries while preserving observed valid eCourts establishment codes.
+
+### Bulk Refresh Orchestration: Future Production Item
+
+Provider docs expose bulk refresh, refresh status, rate limits, idempotent refresh windows, and best-practice guidance to use refresh sparingly:
+
+- Bulk refresh: <https://ecourtsindia.com/api/docs#bulk-refresh>
+- Refresh status: <https://ecourtsindia.com/api/docs#refresh-status>
+- Rate limits: <https://ecourtsindia.com/api/docs#rate-limits>
+- Gotchas: <https://ecourtsindia.com/api/docs#gotchas>
+
+Problem it solves: after launch, many lawyers will expect matters to stay current without manually opening each matter. Reusing the single-CNR import polling path for portfolio refresh would waste provider credits, fight rate limits, and make freshness unreliable at scale.
+
+Future design direction: add a Legal-owned refresh scheduler/worker under `services/verticals/legal/sync/`, backed by provider adapter methods for bulk refresh and status polling. It should group CNRs by tenant and provider budget, respect 429 backoff, reuse provider job/status IDs, and update matter state only through `court_record_facts` plus change signals. Do not let bulk refresh bypass the Problem 1 invariant: stale cached Case Detail should never become a trusted import or matter update.
+
+### Enum Reference Cache: Future Normalization Hardening
+
+Provider docs expose a live enum reference and warn that wrong enum codes can silently return empty search results:
+
+- Enum reference: <https://ecourtsindia.com/api/docs#enum-reference>
+- Wrong enum code gotcha: <https://ecourtsindia.com/api/docs#gotchas>
+
+Problem it solves: today normalization uses payload-local `descriptions.enumLookup` when present. That is good for refreshed Case Detail snapshots, but it does not help when payload-local descriptions are missing, search filters need validated codes, or court labels should be resolved before Case Detail arrives.
+
+Future design direction: add a small backend-owned enum reference cache for eCourts labels and search codes. Use it to validate outbound search/cause-list filters, fill label gaps only as provider reference data, and source-index those labels as provider enum references. Angular should still receive plain backend-owned labels through `court_record_facts`, not call the enum endpoint.
+
+### Cause List As Listing Evidence: Future Hearing Freshness Item
+
+Provider docs expose cause-list search and available-date workflows for daily court dockets:
+
+- Cause list search: <https://ecourtsindia.com/api/docs#causelist>
+- Available dates: <https://ecourtsindia.com/api/docs#causelist>
+
+Problem it solves: Case Detail can still have no safe `next_date` after refresh, while the cause list may show that a matter is listed today or soon. This matters for dashboard surfaces such as today's hearings and lawyer readiness.
+
+Future design direction: model cause list as a separate listing-evidence source, not as replacement Case Detail truth. It can raise "listed today" or "listing conflict" signals when identity matching is strong. It must not overwrite `court_record_facts.next_date` unless a later design creates an explicit, source-backed `listing_evidence` contract with conflict handling and UI copy.
