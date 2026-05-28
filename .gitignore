@@ -2,3 +2,6 @@
 .DS_Store
 __pycache__/
 .venv/
+
+# QA evidence artifacts (screenshots, API traces, Mongo snapshots, run logs)
+qa/legal/evidence/
