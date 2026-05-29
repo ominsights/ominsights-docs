@@ -1,7 +1,7 @@
 # OmInsights GitHub Organization Security Runbook
 
 Status: Bootstrap hardening executed; exact organization migration later
-Last updated: 2026-05-06
+Last updated: 2026-05-29
 Scope: Browser/home setup for OmInsights source control ownership
 
 This runbook records the GitHub ownership and public website setup executed for
@@ -112,6 +112,58 @@ Processing. GitHub's Dependabot API now reports zero open alerts for the OmInsig
 versions, but GitHub may continue to show stale alerts briefly while dependency
 graph processing catches up. Post-merge recheck on 2026-05-06 returned UI 0
 open alerts, but still returned the old CE 25 / FP 5 counts.
+
+## 2026-05-29 Team Readiness Update
+
+The next guardrail layer is repo-local, because the current setup is still a
+private-repo bootstrap account on GitHub Free.
+
+Implemented or planned in active PRs:
+
+- Repo-local `.github/pull_request_template.md` in every private repo.
+- Repo-local `.github/CODEOWNERS` in every private repo with the current
+  bootstrap default `* @ominsights`.
+- Practical CI workflows for Business Service, Context Engine, MCP Server, UI,
+  and Infra.
+- File Processing keeps its existing CI workflow, with package-install and owner
+  placeholder cleanup.
+- CodeArtifact package installs in CI use the read-only OIDC role
+  `arn:aws:iam::119623945317:role/ominsights-codeartifact-read-prod`, not
+  long-lived GitHub secrets.
+
+Branch protection remains intentionally documented instead of enforced. The
+GitHub API currently returns the private-repo plan-limit error:
+`Upgrade to GitHub Pro or make this repository public to enable this feature.`
+Do not make private code public to get branch protection.
+
+Private `.github` default community files are not relied on. GitHub requires the
+special `.github` repository to be public for default community-health files to
+apply across repositories. Because OmInsights source repos are private during
+beta, every repo carries its own PR template.
+
+Upgrade trigger for paid GitHub branch protection or real-org enforcement:
+
+- Second developer joins.
+- External contractor gets write access.
+- Production CI/CD deployment becomes merge-gated.
+- Customer or compliance expectation requires enforced private-branch controls.
+
+Future branch rules when enforcement is available:
+
+- Require PR before merge.
+- Require at least 1 approval.
+- Require relevant CI status checks to pass.
+- Require conversation resolution.
+- Block force pushes.
+- Block direct deletion of protected branches.
+- Keep admin bypass rare and founder-audited.
+
+Security triage cadence:
+
+- High and critical Dependabot PRs are reviewed within 7 days.
+- Medium and low Dependabot PRs are batched monthly.
+- No stale security PR should remain silent; merge it, close it, or comment with
+  the deferral reason and next review trigger.
 
 ## Dependency Security Remediation Executed
 
@@ -299,15 +351,19 @@ record was removed for that reason.
 
 For each production repo:
 
-- [ ] Default branch: `main`.
-- [ ] Branch protection on `main`.
-- [ ] Require pull request before merge.
-- [ ] Require status checks before merge once CI is stable.
-- [ ] Require conversation resolution.
-- [ ] Prevent force pushes.
-- [ ] Prevent branch deletion.
+- [ ] Default branch: `main`, except `om-insights-file-processing` which still
+  uses `master`.
+- [ ] Branch protection on the default branch when GitHub plan/features allow it.
+- [ ] Require pull request before merge when enforcement is available.
+- [ ] Require status checks before merge once CI is stable and enforcement is
+  available.
+- [ ] Require conversation resolution when enforcement is available.
+- [ ] Prevent force pushes when enforcement is available.
+- [ ] Prevent branch deletion when enforcement is available.
 - [ ] Require signed commits later if it does not slow beta work.
-- [ ] Add CODEOWNERS later when team grows.
+- [x] Add repo-local CODEOWNERS with bootstrap owner `@ominsights`.
+- [x] Add repo-local pull request templates; do not rely on private `.github`
+  default community files.
 - [ ] Keep repo visibility private unless intentionally open sourced.
 
 ## Initial Repo Mapping
@@ -404,3 +460,5 @@ Enterprise controls.
   <https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages>
 - GitHub Pages HTTPS:
   <https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https>
+- GitHub default community-health files:
+  <https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file>
