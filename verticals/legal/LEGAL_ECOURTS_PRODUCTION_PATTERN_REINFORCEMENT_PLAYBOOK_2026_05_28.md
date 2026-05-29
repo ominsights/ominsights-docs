@@ -365,6 +365,14 @@ Fingerprint tuning rule:
 | Brief refresh copy is anxious or legally assertive | Update `headline.py` and Angular copy, not source materiality. |
 | Source refs are hard to understand | Update `source_ref_resolver.py`. |
 
+File Processing completion event expectation:
+
+- Today, Legal source reconciliation is lazy. Matter detail, brief status, and brief refresh paths can notice that a linked document moved from processing to searchable.
+- Future FP work should add an authenticated completion/failure callback or event to BS after FP updates the document record.
+- The event payload should be document-state only: `business_id`, `document_id`, `status`, `processing_mode`, `chunks_count`, `processed_at`, and safe failure classification.
+- BS should map the document to linked Legal matters and call the existing Legal source-ledger reconciliation path. That is where `evidence_pending`, `processing_enriched`, and `refresh_available` are decided.
+- FP must not decide Legal brief materiality, import Legal modules, or mutate `vertical_legal_*` collections.
+
 What not to do:
 
 - Do not track obligation completion, tags, practice area, or client workspace metadata as source evidence.
@@ -478,6 +486,7 @@ Use this table before editing. Most future bugs will be caused by changing the w
 | Refresh summary is confusing | `refresh_summary.py` and maybe Angular toast copy | Raw diff response shape |
 | Intelligence brief refresh is noisy | `source_context/fingerprint.py`, `delta_classifier.py`, `headline.py` | Angular stale-brief inference |
 | Intelligence brief misses source changes | `source_context/collector.py`, `fingerprint.py`, `source_ref_resolver.py` | CE prompt-only fixes |
+| Linked document becomes searchable but matter remains `evidence_pending` | BS document-processing callback/handler plus Legal source reconciliation; FP emits completion/failure state only | FP mutating Legal source-ledger rows or Angular polling source deltas |
 | Bulk refresh is needed | Legal sync worker/orchestration and provider adapter port | Import preview route |
 | Enums are stale or missing | Backend enum reference cache and source-indexed labels | Angular enum endpoint calls |
 | Cause-list evidence is needed | New listing-evidence contract | `court_record_facts.next_date` shortcut |
@@ -511,6 +520,7 @@ After 10,000 matter brief refreshes:
 
 - Review ignored-refresh and accepted-patch ratios by source change class.
 - Decide whether File Processing should persist a document content fingerprint that replaces the current status-plus-chunk-count proxy.
+- Decide whether FP completion/failure callbacks have reduced stale `evidence_pending` time enough, or whether BS needs an outbox-backed reconciliation retry queue.
 - Decide whether source ledger needs durable event history or whether active-source state remains enough.
 - Promote repeated source-ledger rules into `.ai-playbooks/bs-vertical-depth-lld.md` only after they prevent repeated implementation mistakes.
 
