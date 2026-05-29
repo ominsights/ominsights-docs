@@ -2,7 +2,7 @@
 
 Date: 2026-05-28
 
-Status: current reference for Problems 1, 2, 3, and 4. This is not `.ai-playbooks` law unless promoted with explicit approval.
+Status: current reference for Problems 1 through 6. This is not `.ai-playbooks` law unless promoted with explicit approval.
 
 Audience: Legal product, Business Service engineers, UI engineers, QA, and future agents.
 
@@ -14,13 +14,15 @@ Primary repos:
 
 ## Why This Exists
 
-Problems 1, 2, 3, and 4 created the first real trust spine for Legal court data and Legal matter brief sources:
+Problems 1 through 6 created the first real trust spine for Legal court data, Legal matter brief sources, and post-summary QA:
 
 ```text
 Problem 1: import preview must refresh before anything can be saved.
 Problem 2: UI and persisted matter fields read only lean trusted court facts.
 Problem 3: refresh change detection compares canonical raw-source views, not lossy normalized matter rows.
 Problem 4: intelligence brief refresh detection tracks meaningful source changes, not every hash churn.
+Problem 5: AI intelligence briefs refresh only when the lawyer asks, using source deltas and curated packets.
+Problem 6: Legal intelligence QA observes deterministic and LLM-judge findings without blocking lawyer access.
 ```
 
 That is solid architecture, but it is not the end of the work. The current corpus is hundreds of snapshots, not a national corpus across every Indian court, tribunal, registry practice, and provider edge case.
@@ -118,6 +120,57 @@ What not to do:
 
 - Do not re-add `refresh_if_missing`.
 - Do not fall back to cached Case Detail after refresh fails.
+
+## Problem 6 Review: Observe-First Intelligence QA
+
+The locked invariant:
+
+```text
+Legal intelligence observations improve product quality, but they do not block summaries or mutate trusted facts automatically.
+```
+
+Current shape:
+
+- Business Service runs a deterministic rule interpreter after CE returns a summary.
+- Business Service optionally calls the MCP `legal_case_intelligence_faithfulness_judge` tool.
+- Both deterministic and judge findings are stored in `vertical_legal_intelligence_observations`.
+- Rule definitions live in Mongo `vertical_legal_intelligence_rules`; YAML is bootstrap only.
+- The judge never rewrites the brief, never decides persistence, and never becomes a source of court truth.
+
+Where to inspect or change:
+
+| Concern | Code location |
+| --- | --- |
+| Intelligence facade | `om-insights-business-service/services/verticals/legal/intelligence/service.py` |
+| Rule registry and interpreter | `om-insights-business-service/services/verticals/legal/intelligence/rules/` |
+| Observation writer and candidates | `om-insights-business-service/services/verticals/legal/intelligence/observations/` |
+| Faithfulness judge CE payload/parser | `om-insights-business-service/services/verticals/legal/intelligence/judges/` |
+| Summary worker hook | `om-insights-business-service/services/verticals/legal/matters/summary/worker/legal_specificity.py` |
+| MCP judge tool seed | `om-insights-mcp-servers/scripts/tool_catalog/tools/10_legal_case_intelligence_faithfulness_judge.json` |
+
+Production intelligence-QA review for 1,000 briefs:
+
+| Metric | Why it matters | Action if bad |
+| --- | --- | --- |
+| High-severity observation rate | Shows unsafe brief wording or source overstatement. | Inspect findings by rule/judge type before prompt changes. |
+| Judge unavailable/invalid rate | QA layer may be unreliable or too slow. | Tune CE timeout/tool schema; do not fail summaries. |
+| Repeated unsupported IA/statute/disposal findings | CE or packet lacks a stable guardrail. | Add curated source evidence or a narrow deterministic template. |
+| Repeated false-positive findings | Rule/judge prompt is noisy. | Disable/demote Mongo rule or tighten judge prompt/schema. |
+| Observations never reviewed | Learning loop is becoming dead telemetry. | Add a 30-day review cadence before adding more rules. |
+
+Promotion rule:
+
+1. Confirm repeated examples from real matters or one strong court-family cluster.
+2. Decide whether the fix belongs in trusted facts, source view, source ledger, intelligence packet, prompt, or rule template.
+3. Add fixtures for the positive pattern and at least one counterexample.
+4. Promote the Mongo rule to observe/warn only after review. Enforcement remains out of scope unless explicitly redesigned.
+
+What not to do:
+
+- Do not put observations into KB.
+- Do not feed judge findings back into prompts automatically.
+- Do not promote a judge finding directly into `court_record_facts`.
+- Do not make Angular decide faithfulness or source support.
 - Do not normalize search results into `court_record_facts`.
 - Do not make Angular decide if data is fresh.
 

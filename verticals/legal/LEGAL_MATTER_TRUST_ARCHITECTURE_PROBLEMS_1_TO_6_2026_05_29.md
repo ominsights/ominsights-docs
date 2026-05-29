@@ -1,10 +1,10 @@
-# Legal Matter Trust Architecture: Problems 1-5
+# Legal Matter Trust Architecture: Problems 1-6
 
 Status: current design reference, not implementation law  
 Date: 2026-05-29  
 Owners: Business Service Legal vertical, Context Engine structured extraction path, MCP Legal tool seed
 
-This document explains the trust architecture built across Problems 1 to 5, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
+This document explains the trust architecture built across Problems 1 to 6, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
 
 ## Product Thesis
 
@@ -17,6 +17,7 @@ The Legal product therefore uses a layered trust model:
 3. Raw-source canonical diffing for provider changes.
 4. Meaningful source-ledger deltas for AI brief refresh status.
 5. User-triggered, delta-aware intelligence brief refreshes.
+6. Observe-first Legal intelligence QA with deterministic rules and an LLM faithfulness judge.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -31,6 +32,7 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 3 | `services/verticals/legal/sync/__init__.py` and `services/verticals/legal/providers/ecourts_india/__init__.py` | Raw-source diffing is split between canonical provider views and sync materiality. |
 | Problem 4 | `services/verticals/legal/matters/source_context/__init__.py` | Brief-source status belongs to source fingerprints and classifiers, not Angular. |
 | Problem 5 | `services/verticals/legal/matters/summary/__init__.py` and `services/verticals/legal/matters/summary/intelligence_packet/__init__.py` | AI brief refresh is user-triggered, delta-aware, and based on curated source packets. |
+| Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, and `services/verticals/legal/intelligence/judges/__init__.py` | Post-summary QA is observe-first; findings improve future rules/packets but do not block summaries. |
 
 ## End-To-End Flow
 
@@ -254,6 +256,54 @@ Where future changes go:
 - Worker validation and persistence: `services/verticals/legal/matters/summary/worker/`
 - MCP tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/09_legal_case_intelligence_brief.json`
 - CE structured extraction path only if active-tool execution or artifact admission is broken
+
+## Problem 6: Observe-First Intelligence QA
+
+What changed:
+
+- Deterministic Legal intelligence evaluation no longer blocks summary persistence.
+- Rule definitions are runtime policy in Mongo, with conservative YAML bootstrap defaults.
+- The interpreter supports fixed templates only; Mongo cannot execute arbitrary logic.
+- A new MCP `legal_case_intelligence_faithfulness_judge` tool reviews completed briefs against the same curated packet.
+- Deterministic findings, judge findings, source coverage, and candidate rules are stored in `vertical_legal_intelligence_observations`.
+- High-severity product-safety findings can add warnings, but summaries still persist unless CE/schema/transport failed.
+
+Value:
+
+- Lawyers are not blocked by brittle keyword checks.
+- BS still gets structured QA evidence about unsupported specificity, unsafe date/status language, invented authority strength, missing source refs, and manual-verification assurance phrases.
+- Production learning is reviewable and data-driven instead of silently changing prompts or trusted facts.
+
+Remaining risks:
+
+- The judge can produce false positives or miss drift.
+- Observations can become dead telemetry if nobody reviews them.
+- Deterministic rules can become fake law if promoted too broadly.
+- Extra judge calls add cost/latency, so the feature flag and unavailable handling must stay fail-open.
+
+What corpus and observations can improve:
+
+- Repeated unsupported IA/statute/disposal claim patterns.
+- Better source packet coverage where CE lacks evidence.
+- Better deterministic templates for narrow, source-checkable drift.
+- Prompt/schema tuning for the judge tool.
+- Rule demotion when repeated false positives appear.
+
+What corpus cannot solve alone:
+
+- True legal merits.
+- Whether an authority is binding in a nuanced jurisdictional sense.
+- Whether the lawyer's strategy should treat a source as material.
+- Whether an external research provider returned complete legal authority.
+
+Where future changes go:
+
+- Intelligence facade: `services/verticals/legal/intelligence/service.py`
+- Rule interpreter and registry: `services/verticals/legal/intelligence/rules/`
+- Observation writer and candidate generator: `services/verticals/legal/intelligence/observations/`
+- Judge CE payload/parser: `services/verticals/legal/intelligence/judges/`
+- Summary worker hook: `services/verticals/legal/matters/summary/worker/legal_specificity.py`
+- MCP judge tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/10_legal_case_intelligence_faithfulness_judge.json`
 
 ## Corpus Reinforcement Framework
 
