@@ -2,265 +2,311 @@
 
 Status: implementation reference
 Owner: Business Service Legal vertical
-Last updated: 2026-05-23
+Last updated: 2026-05-29
 
-## How To Use This Document
+## Current Runtime Truth
 
-Use this as the feature contract for the Legal court intelligence layer. The
-binding implementation laws are the compact rows promoted into `.ai-playbooks/`.
-This document explains the design, the safety model, and the QA gates.
+The Legal intelligence layer is observe-first. It no longer blocks AI
+intelligence brief persistence because a deterministic keyword rule thinks a
+claim is unsupported.
 
-## Intent
-
-The Legal matter summary pipeline already works:
+Current flow:
 
 ```text
-CNR import -> matter_brief -> CE/MCP summary chain -> BS stores summary
-Summary enrichment -> matter_source_packet -> CE/MCP patch tool -> BS patch applier -> BS stores version
+trusted court facts + curated evidence packet
+  -> CE/MCP legal_case_intelligence_brief
+  -> BS parses and applies temporal/current-status safeguards
+  -> BS deterministic rule interpreter records known-pattern findings
+  -> BS optionally calls CE/MCP legal_case_intelligence_faithfulness_judge
+  -> BS records one observation bundle
+  -> BS persists the completed brief unless CE/schema/transport failed
 ```
 
-The intelligence layer wraps this pipeline without changing CE or MCP:
+The old enrichment patch path and old blocking-validation path are not current
+runtime truth.
 
-```text
-PRE  classify CNR-native source coverage and legal specificity risk
-POST validate generated summary sections or enrichment patches
-LEARN write observations and candidate rules for review
-```
+## Product Intent
 
-Unspoken truth: a deterministic rule is only safer than an LLM when it knows
-which sources were examined. If a source was not examined, the correct state is
-`unknown`, not `absent`.
+Lawyers should receive the brief they requested. QA should still learn where the
+brief may be source-unsupported.
 
-## Service Ownership
+The invariant:
+
+- Deterministic rules are for known, narrow, source-checkable patterns.
+- LLM judge findings are for semantic drift discovery.
+- Observations are internal QA data, not KB, not prompts, not court facts.
+- Mongo rules are runtime policy.
+- YAML seed rules are conservative bootstrap defaults only.
+- No observation is promoted automatically.
+
+Unspoken truth: a judge can catch semantic drift better than regex, but it is
+not a court-data source. A repeated judge finding should usually lead to one of
+these deliberate fixes: improve `court_record_facts`, improve source-view
+families, improve source-ledger fingerprinting, enrich the intelligence packet,
+or add a narrow deterministic rule template.
+
+## Ownership
 
 | Concern | Owner | Rule |
 |---|---|---|
-| CNR payload classification | BS Legal | Legal-specific product truth belongs in the vertical. |
-| Specificity validation | BS Legal | BS decides what can be persisted as matter state. |
-| Rule registry and overrides | BS Legal | Rules are data-defined and operationally disableable. |
-| Observations and candidates | BS Legal | Learning loop is review-owned, not self-promoting. |
-| Prompt/tool orchestration | CE/MCP | No Legal CNR hard guards in CE or MCP Python code. |
+| Source coverage classification | BS Legal | Legal vertical owns source-checkable product truth. |
+| Deterministic rule interpreter | BS Legal | Mongo selects fixed templates; Mongo cannot execute code. |
+| Observation persistence | BS Legal | Learning loop is product QA state. |
+| Faithfulness judge tool | MCP/CE execution, BS observation | Tool returns findings only; BS stores observations. |
+| Prompt/tool orchestration | CE/MCP | No Legal matter-state writes in CE/MCP. |
+| Trusted court facts | BS Legal normalizer/source view | Observations never become trusted facts directly. |
 
-## Runtime Attachment Points
+## Package Shape
 
-### PRE Classification
-
-Runs before `_build_matter_ai_summary_brief(...)` completes.
-
-Input:
+Business Service:
 
 ```text
-normalized eCourts payload
-persisted matter fields
-provider quality warnings
+services/verticals/legal/intelligence/
+├── service.py
+├── classification.py
+├── reference_clarity.py
+├── rules/
+│   ├── registry.py
+│   ├── interpreter.py
+│   ├── bootstrap.py
+│   └── seed_rules.yaml
+├── observations/
+│   ├── writer.py
+│   ├── candidate_generator.py
+│   └── models.py
+└── judges/
+    ├── ce_request.py
+    ├── ce_response.py
+    └── faithfulness.py
 ```
 
-Output is injected into:
+MCP seed tools:
 
 ```text
-matter_brief.provider_evidence.legal_intelligence
+legal_case_intelligence_brief
+legal_case_intelligence_faithfulness_judge
 ```
 
-Core output fields:
+## Pre-Summary Classification
+
+The pre-classifier runs while building the Legal matter intelligence packet. It
+adds source-coverage context under `provider_evidence.legal_intelligence`.
+
+It may reason over curated Legal-owned sources:
 
 ```text
-data_quality: thin | standard | rich
-matter_category: civil_os | ni_138 | criminal | execution | family | unknown
-stage_specificity: vague | clear
-order_text_available: true | false
-authority_search_useful: true | false
-allowed_legal_markers: []
-forbidden_inferences: []
-summary_mode: standard | cautious | minimal
-source_coverage: LegalSourceCoverageSnapshot
+court_record_facts
+timeline events
+orders and order text excerpts
+applications/IAs
+notices/process/registry/source-view families when present
+reference clarity context
+source quality warnings
 ```
 
-### Examined Source Definition
+It must not treat raw provider ambiguity as fact. Missing order text means
+unknown, not absent. Generic court shorthand such as `CALL WITH IAS` means the
+IA exists or is listed, not that the IA is for injunction/stay/amendment.
 
-PRE classification may reason only over CNR-native fields:
+## Deterministic Rule Registry
 
-```text
-matter.acts_sections
-matter.case_type and matter.case_type_full
-matter.court_stage and matter.current_purpose
-matter.last_business_text
-timeline titles, descriptions, business_text, next_purpose
-order title, filename, text_excerpt, order text, markdown when available
-IA/application business text, particulars, status, remarks
-legal_provisions and procedural_signals
-provider source_quality warnings
-```
-
-PRE classification does not examine:
-
-```text
-uploaded documents not searched yet
-Indian Kanoon authorities not fetched yet
-lawyer notes added after import
-future obligation or readiness packets
-```
-
-### POST Validation
-
-Runs after CE response parsing and before persistence.
-
-| Workflow | POST input | Behavior |
-|---|---|---|
-| Initial generation | full `summary_sections` | Reject unsupported Legal-specific claims before `mark_completed`. |
-| Court refresh | full regenerated `summary_sections` | Same as initial generation. |
-| Enrichment | each `patch_operation.value` | Reject only offending patch operations before the patch applier. |
-
-For enrichment, a bad patch does not poison the entire run. If one patch claims
-`Order XXXIX` without source support, that patch is rejected and valid patches
-still apply. If all patches are rejected only by the specificity guard, BS
-creates a safe no-change enrichment version with warnings.
-
-## Rule Model
-
-Rule types:
-
-```text
-hard_guard      source-truth constraints, enforceable after QA proof
-classifier      labels matter/data quality, never blocks by itself
-advisory_hint   improves warnings or prompts, never blocks
-```
-
-Rule statuses:
-
-```text
-candidate -> observe -> warn -> enforce -> disabled
-```
-
-Day 1 enforcement is intentionally narrow:
-
-```text
-Vague IA guard:
-  "CALL WITH IAS" or generic IA listing cannot become temporary injunction or
-  Order XXXIX unless examined source or cited evidence says so.
-
-Stage-only guard:
-  stage/purpose text alone cannot create a specific relief type.
-
-Statute guard:
-  if examined CNR-native source fields do not mention a statute, the summary
-  cannot assert that statute as source fact.
-
-Authority absence guard:
-  if research_results contains zero usable authorities, precedent_summary must
-  honestly say no provider-backed authorities were found.
-
-Source-ref guard:
-  risk flags and enrichment patches must carry resolvable source refs.
-
-Coverage-aware guard:
-  missing order text means unknown. It is not proof of legal absence.
-```
-
-## Kill Switch And Overrides
-
-Environment settings:
-
-```text
-LEGAL_INTELLIGENCE_KILL_ALL=false
-LEGAL_INTELLIGENCE_PRE_CLASSIFICATION_ENABLED=true
-LEGAL_INTELLIGENCE_POST_VALIDATION_ENABLED=true
-LEGAL_INTELLIGENCE_POST_VALIDATION_MODE=enforce
-LEGAL_INTELLIGENCE_RULE_CACHE_TTL_SECONDS=300
-```
-
-Operational behavior:
-
-```text
-LEGAL_INTELLIGENCE_KILL_ALL=true disables PRE and POST immediately.
-Mongo overrides in vertical_legal_intelligence_rules win over YAML seed rules.
-Per-rule disabled=true skips the rule on the next registry load.
-Rule cache defaults to 300 seconds.
-New production-learned rules start in observe unless explicitly promoted.
-```
-
-Incident flow:
-
-```text
-1. Disable the bad rule in Mongo or set the global kill switch.
-2. Retry affected failed summary or enrichment runs.
-3. Add negative fixtures from the incident.
-4. Fix the rule or demote it to observe.
-```
-
-## Persistence
-
-Collections:
+Collection:
 
 ```text
 vertical_legal_intelligence_rules
+```
+
+Rule documents describe behavior, not Python code:
+
+```text
+rule_id
+rule_type: claim_pattern | source_support | reference_clarity | research_support | safety_phrase | judge_candidate
+status: candidate | observe | warn | enforce | disabled
+scope.workflows
+scope.sections
+match.template
+match.claim_markers
+match.source_markers
+match.negative_markers
+source_requirements
+severity: info | warning | high
+message
+metadata
+disabled
+```
+
+Allowed templates in v1:
+
+```text
+claim_requires_source_marker
+authority_claim_requires_usable_research
+ia_relief_requires_application_or_order_support
+disposal_basis_requires_final_order_text
+party_ordinal_requires_serial
+risk_flag_requires_source_ref
+trusted_date_language_requires_court_record_fact
+manual_verification_assurance_phrase
+```
+
+Unknown templates are ignored and logged. This is intentional. Mongo config
+must not become remote code execution.
+
+Seed rules are conservative only:
+
+- generic IA cannot become specific relief without source support;
+- disposal cannot become merits/final-relief basis without order/judgment text;
+- authority-strength language requires usable research;
+- statute/section claims require provider evidence or research support;
+- party ordinal-name mapping requires serial-backed party data;
+- risk flags require source refs;
+- upcoming-hearing language requires trusted `court_record_facts.next_date`;
+- manual-verification-assurance language creates a high-severity observation and
+  warning but does not fail persistence.
+
+## Faithfulness Judge
+
+Tool:
+
+```text
+legal_case_intelligence_faithfulness_judge
+```
+
+BS sends:
+
+```text
+summary_id
+matter_id
+generation_mode
+research_policy
+summary_sections
+brief_change_summary
+court_record_facts
+provider_evidence
+source_context
+previous_summary
+current_research
+previous_research
+source_ref_guide
+source_quality
+```
+
+The judge returns:
+
+```text
+faithfulness_verdict: supported | minor_concerns | material_concerns | insufficient_source_context
+findings[]
+judge_metadata
+```
+
+The judge must not rewrite the brief, provide legal advice, mark a summary
+invalid, mutate facts, mutate source ledgers, or promote rules. If the judge is
+unavailable or returns invalid schema, BS persists the summary and records an
+unavailable/invalid observation.
+
+## Observation Persistence
+
+Collection:
+
+```text
 vertical_legal_intelligence_observations
 ```
 
-Observation shape:
+Observation rows include:
 
 ```text
 observation_id
 business_id
 matter_id
 summary_id
-workflow: initial | enrichment | court_refresh
+workflow
+source_packet_hash
+generation_mode
+research_policy
 classification
-validation_result
+deterministic_findings
+judge_findings
+judge_verdict
 rule_hits
 source_coverage
 candidate_rules
+review_status: unreviewed | reviewed | promoted | dismissed
 created_at
+reviewed_at
+reviewed_by
 ```
 
-Summary metadata stores only compact trace data:
+Indexes:
+
+```text
+(business_id, matter_id, created_at)
+(summary_id, workflow)
+(review_status, created_at)
+(judge_verdict, created_at)
+(rule_hits.rule_id, created_at)
+```
+
+Summary metadata stores compact trace only:
 
 ```text
 model_metadata.legal_intelligence.classification_id
-model_metadata.legal_intelligence.validation_mode
-model_metadata.legal_intelligence.validation_status
-model_metadata.legal_intelligence.rule_hit_count
-model_metadata.legal_intelligence.rejected_patch_count
+model_metadata.legal_intelligence.rule_finding_count
+model_metadata.legal_intelligence.judge_verdict
+model_metadata.legal_intelligence.judge_finding_count
+model_metadata.legal_intelligence.high_severity_count
+model_metadata.legal_intelligence.observation_id
 model_metadata.legal_intelligence.source_coverage_level
 ```
 
-Do not put intelligence observations into KB. Do not feed observations back into
-prompts automatically.
+## UX Policy
+
+No v1 lawyer-facing judge modal. No blocking state. No raw finding list.
+
+The lawyer sees:
+
+- the completed brief;
+- existing warnings only for high-severity safety/product issues;
+- the normal source-ledger refresh status from Problem 4.
+
+Internal QA sees:
+
+- observations;
+- rule hits;
+- judge verdicts;
+- candidate rules.
 
 ## Learning Loop
 
+Every 30 days or after 1000 new real CNR imports:
+
+1. Aggregate observations by finding type, rule id, court type, case type, and
+   judge verdict.
+2. Identify noisy false positives. Disable or demote Mongo rules.
+3. Identify repeated unsupported-claim patterns. Add deterministic templates
+   only when the pattern is source-checkable and low false-positive.
+4. If the issue is missing evidence, improve the curated packet or normalizer.
+5. If provider shape changed, update source-view/normalizer evidence docs first.
+6. Never promote LLM judge output directly into court facts.
+
+Corpus growth can improve shorthand patterns, IA/application support rules,
+source packet enrichment, and deterministic templates.
+
+Corpus growth cannot solve true legal merits, nuanced binding-authority strength,
+lawyer-specific risk tolerance, or whether an external legal research provider
+returned complete law.
+
+## Verification Gates
+
+Required backend checks:
+
 ```text
-Production or corpus run
-  -> PRE classification records source coverage
-  -> POST validation records rule hits and misses
-  -> candidate rule generator emits review candidates
-  -> human review promotes candidate to observe, warn, or enforce
+pytest tests/verticals/legal/test_legal_intelligence.py tests/verticals/legal/test_import_service.py tests/verticals/legal/test_matter_ai_summary_workflow.py -q
+python3 -m py_compile app.py
+ruff check .
 ```
 
-No self-promotion. A rule becomes enforceable only after reviewed fixtures show
-zero known false positives for the intended scope.
-
-## QA Checkpoints
-
-| Checkpoint | Gate |
-|---|---|
-| CP1 | PRE classifier marks examined and unexamined fields correctly. |
-| CP2 | Missing order text produces unknown coverage, not absent coverage. |
-| CP3 | Unsupported `Order XXXIX` claims fail POST validation. |
-| CP4 | Explicit source text mentioning `Order XXXIX` allows the marker. |
-| CP5 | Enrichment POST validation rejects offending patches only. |
-| CP6 | Evidence chunks can override PRE-forbidden markers when cited text supports them. |
-| CP7 | Authority absence guard blocks false precedent support. |
-| CP8 | Kill switch bypasses classification and validation. |
-| CP9 | Mongo partial override can disable a YAML seed rule. |
-| CP10 | Initial summary and enrichment regression tests stay green. |
-
-## Non-Scope
+Required MCP checks:
 
 ```text
-No Legal-specific CE route or recipe.
-No MCP native handler for CNR rules.
-No obligation creation from summary prose.
-No readiness decisions from generated summary prose.
-No automatic promotion of learned rules.
-No broad Indian-law rule engine that pretends to know unexamined facts.
+pytest tests/scripts tests/tool_catalog -q
+pytest tests/models/test_legal_order_tool_contract.py -q
 ```

@@ -1,6 +1,18 @@
 # Legal Matter Summary Enrichment Plan
 
-Status: implementation plan
+> NOT CURRENT RUNTIME TRUTH as of 2026-05-29.
+>
+> Problem 5 replaced this patch-enrichment design with user-triggered,
+> delta-aware complete brief refreshes through `legal_case_intelligence_brief`.
+> Problem 6 added observe-first Legal intelligence QA and the
+> `legal_case_intelligence_faithfulness_judge` tool. Do not implement new work
+> from this document unless you are explicitly researching historical context.
+> Current guidance lives in:
+>
+> - `platform/features/legal-court-intelligence/LEGAL_COURT_INTELLIGENCE_LAYER_PLAN.md`
+> - `verticals/legal/LEGAL_MATTER_TRUST_ARCHITECTURE_PROBLEMS_1_TO_6_2026_05_29.md`
+
+Status: historical design, superseded
 Owner: Business Service Legal vertical, with MCP tool metadata support
 
 ## Mental Model
