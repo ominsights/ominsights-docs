@@ -2,7 +2,7 @@
 
 Date: 2026-05-28
 
-Status: current reference for Problems 1, 2, and 3. This is not `.ai-playbooks` law unless promoted with explicit approval.
+Status: current reference for Problems 1, 2, 3, and 4. This is not `.ai-playbooks` law unless promoted with explicit approval.
 
 Audience: Legal product, Business Service engineers, UI engineers, QA, and future agents.
 
@@ -14,12 +14,13 @@ Primary repos:
 
 ## Why This Exists
 
-Problems 1, 2, and 3 created the first real trust spine for Legal court data:
+Problems 1, 2, 3, and 4 created the first real trust spine for Legal court data and Legal matter brief sources:
 
 ```text
 Problem 1: import preview must refresh before anything can be saved.
 Problem 2: UI and persisted matter fields read only lean trusted court facts.
 Problem 3: refresh change detection compares canonical raw-source views, not lossy normalized matter rows.
+Problem 4: intelligence brief refresh detection tracks meaningful source changes, not every hash churn.
 ```
 
 That is solid architecture, but it is not the end of the work. The current corpus is hundreds of snapshots, not a national corpus across every Indian court, tribunal, registry practice, and provider edge case.
@@ -60,6 +61,9 @@ flowchart TD
     G --> I["Raw-vs-raw source diff on refresh"]
     I --> J["Review signals and deterministic refresh summary"]
     I --> K["QA pattern candidates for unknown shapes"]
+    H --> L["Matter source ledger"]
+    L --> M["Brief source fingerprints"]
+    M --> N["Meaningful AI brief refresh status"]
 ```
 
 The UI never calls the provider, never decides freshness, never reads raw payloads, and never infers materiality. Business Service owns the trust decisions.
@@ -293,6 +297,83 @@ What not to do:
 - Do not create user signals for records that disappeared from provider payloads, except trusted top-line clears.
 - Do not update the diff baseline based on lawyer review state. Baseline is last successful source diff.
 
+## Problem 4 Review: Meaningful Brief Source Ledger
+
+The locked invariant:
+
+```text
+The matter intelligence brief refreshes when the brief may now tell a stale or incomplete story, not when any stored field changes.
+```
+
+Current shape:
+
+- Source ledger source types are intentionally narrow: `court_snapshot`, `uploaded_document`, `lawyer_note`, and `hearing_outcome`.
+- `source_hash` records full known source state.
+- `change_relevant_hash` excludes display-only noise such as document title churn.
+- Document processing enrichment is based on processing state plus chunk count in v1. Chunk-content hashing is future work.
+- Matter note hashing ignores whitespace-only and casing-only edits, but treats every other edit as potentially meaningful.
+- Lawyer-logged post-hearing outcomes are first-class source events.
+- Linking a document to a matter, timeline event, or obligation proof changes document context and can refresh the brief.
+- Reviewing a change signal is not a source event. The source changed when the court/provider record changed, not when the lawyer read it.
+- `brief_source_status` is backend-owned. Angular renders the status and headline without deciding materiality.
+
+Where to inspect or change:
+
+| Concern | Code location |
+| --- | --- |
+| Source fingerprint rules | `om-insights-business-service/services/verticals/legal/matters/source_context/fingerprint.py` |
+| Active source collection | `om-insights-business-service/services/verticals/legal/matters/source_context/collector.py` |
+| Source delta classification | `om-insights-business-service/services/verticals/legal/matters/source_context/delta_classifier.py` |
+| Brief-source headline | `om-insights-business-service/services/verticals/legal/matters/source_context/headline.py` |
+| Source packet orchestration | `om-insights-business-service/services/verticals/legal/matters/source_context/packet_builder.py` |
+| Source-ref resolution | `om-insights-business-service/services/verticals/legal/matters/source_context/source_ref_resolver.py` |
+| User-action ledger writes | `om-insights-business-service/services/verticals/legal/matters/lifecycle/source_recording.py` |
+| Ledger persistence | `om-insights-business-service/repositories/verticals/legal/matters/source_ledger/matter_source_ledger_repository.py` |
+| Brief refresh/status API | `om-insights-business-service/services/verticals/legal/matters/summary/enrichment/request_workflow.py` |
+| Angular brief/list/status display | `om-insights-ui/src/app/verticals/legal/components/matter-intelligence-brief/` and `om-insights-ui/src/app/verticals/legal/pages/` |
+
+Production source-ledger review for 1,000 matters:
+
+| Metric | Why it matters | Action if bad |
+| --- | --- | --- |
+| `refresh_available` but lawyer never refreshes | Likely false positives or low-value signals. | Sample by `primary_change_type` and tighten `delta_classifier.py` or `fingerprint.py`. |
+| Brief refreshed but output had no meaningful accepted change | Confirmed false positive. | Add deterministic normalization for the repeated noise pattern. |
+| Support says brief was stale while `brief_source_status = clean` | Missed refresh. | Add a source type, context edge, or fingerprint field. |
+| `evidence_pending` never clears | Document processing status or chunk-count reconciliation is incomplete. | Fix source reconciliation or File Processing completion metadata. |
+| Title-only document changes create refreshes | Display noise leaked into `change_relevant_hash`. | Move that field to `display_hash` only. |
+| Same source change queues repeated pending summaries | Delta hash includes volatile values. | Update `delta_classifier.py` stable delta hash projection. |
+| Removed-source deltas are frequent | Users may be relinking before a brief covers material or documents are being hidden. | Confirm whether covered-source removal policy is too broad. |
+
+Promotion rule for adding a new source type:
+
+1. Prove the source can change what the intelligence brief should say.
+2. Define identity, content, context, processing, and display fingerprint pieces.
+3. Decide which fields are refresh-relevant and which are quiet metadata.
+4. Add collector support only where the source is active for that matter.
+5. Add resolver support so source refs are user-facing.
+6. Add tests for added, changed, removed, quiet, and policy-reclassified cases.
+7. Keep Angular unchanged unless Business Service exposes a new status or headline.
+
+Fingerprint tuning rule:
+
+| Production evidence says... | Change here |
+| --- | --- |
+| Same evidence keeps creating refreshes | Normalize the repeated noise in `fingerprint.py` or stable delta hashing in `delta_classifier.py`. |
+| Meaningful document text became available but status stayed clean | Improve document processing metadata, then `fingerprint.py` processing hash. |
+| Hearing outcome edits are missed | Add fields to `hearing_outcome_fingerprint`. |
+| Document role/link context is missed | Update `collector.py` document contexts and document `context_hash`. |
+| Brief refresh copy is anxious or legally assertive | Update `headline.py` and Angular copy, not source materiality. |
+| Source refs are hard to understand | Update `source_ref_resolver.py`. |
+
+What not to do:
+
+- Do not track obligation completion, tags, practice area, or client workspace metadata as source evidence.
+- Do not treat every note typo as quiet. In legal work, one digit or one word can matter.
+- Do not query chunk contents during v1 reconciliation. Use status plus chunk count until File Processing has a durable content fingerprint.
+- Do not let Angular inspect source deltas or decide whether a brief is stale.
+- Do not label policy reclassification as a court change or new material.
+- Do not add an append-only event ledger unless audit requirements prove the active-source ledger is insufficient.
+
 ## Production Corpus Audit Jobs
 
 These jobs do not need to exist as permanent product workflows on day one. They are the analysis shape future agents should run against Mongo exports or read-only analytics.
@@ -357,6 +438,30 @@ Output:
 - Materiality fixes go to `source_diff.py`.
 - Lawyer-copy fixes go to `refresh_summary.py`, `change_signal_evaluator.py`, or Angular display code.
 
+### Brief Source Ledger Audit
+
+Input:
+
+- `vertical_legal_matter_source_ledger`
+- `vertical_legal_matter_ai_summaries`
+- `vertical_legal_matters.brief_source_status`
+- Summary refresh requests, accepted patches, failed/ignored refreshes, and support reports.
+
+Questions:
+
+- Which change classes most often produce ignored refresh recommendations?
+- Which change classes most often produce refreshed briefs with no meaningful accepted difference?
+- Which stale-brief complaints happened while `brief_source_status` was `clean`?
+- Which documents stay in `evidence_pending` after File Processing says they are complete or failed?
+- Which source types produce repeated identical pending rows?
+
+Output:
+
+- False-positive fixes go to `fingerprint.py`, `delta_classifier.py`, or `headline.py`.
+- Missed-source fixes go to `collector.py`, `fingerprint.py`, and `source_ref_resolver.py`.
+- File Processing readiness gaps should be documented in the File Processing playbook before adding Business Service workarounds.
+- Keep the loop QA/manual in v1. Automate later using refresh-rate, ignored-refresh, accepted-patch, and support-report ratios by change class.
+
 ## Exact Change Routing
 
 Use this table before editing. Most future bugs will be caused by changing the wrong layer.
@@ -371,6 +476,8 @@ Use this table before editing. Most future bugs will be caused by changing the w
 | Source hash changes on provider noise | `source_view.py` canonicalization or `source_view_rules.py` transport ignores | Signal severity |
 | Too many lawyer-visible signals | `source_diff.py` materiality, identity keys, dedupe | Hide signals in Angular |
 | Refresh summary is confusing | `refresh_summary.py` and maybe Angular toast copy | Raw diff response shape |
+| Intelligence brief refresh is noisy | `source_context/fingerprint.py`, `delta_classifier.py`, `headline.py` | Angular stale-brief inference |
+| Intelligence brief misses source changes | `source_context/collector.py`, `fingerprint.py`, `source_ref_resolver.py` | CE prompt-only fixes |
 | Bulk refresh is needed | Legal sync worker/orchestration and provider adapter port | Import preview route |
 | Enums are stale or missing | Backend enum reference cache and source-indexed labels | Angular enum endpoint calls |
 | Cause-list evidence is needed | New listing-evidence contract | `court_record_facts.next_date` shortcut |
@@ -400,9 +507,16 @@ After 10,000 imports:
 - Split `source_view.py` if it is no longer reviewable as one file.
 - Revisit whether stage/purpose can return with source-backed, non-assertive UI copy.
 
+After 10,000 matter brief refreshes:
+
+- Review ignored-refresh and accepted-patch ratios by source change class.
+- Decide whether File Processing should persist a document content fingerprint that replaces the current status-plus-chunk-count proxy.
+- Decide whether source ledger needs durable event history or whether active-source state remains enough.
+- Promote repeated source-ledger rules into `.ai-playbooks/bs-vertical-depth-lld.md` only after they prevent repeated implementation mistakes.
+
 ## Signoff Lens
 
-Current comfort level after Problems 1, 2, and 3:
+Current comfort level after Problems 1, 2, 3, and 4:
 
 | Lens | Assessment |
 | --- | --- |
@@ -413,7 +527,7 @@ Current comfort level after Problems 1, 2, and 3:
 | Maintainability | Acceptable now. Watch `source_view.py` size and split once evidence justifies it. |
 | UI thinness | Good. Angular renders backend-owned facts and summaries. |
 | Storage | Bounded by latest active snapshots plus compaction. Needs monitoring once refresh volume grows. |
-| Biggest remaining product risk | "Empty looks broken" for sparse courts. This is a UX/product explanation problem, not a normalization trust failure. |
+| Brief source ledger | Much better. Still empirically unfinished until real users reveal false-positive and missed-refresh patterns. |
+| Biggest remaining product risk | "Empty looks broken" for sparse courts, and "brief refresh available" becoming noisy if document processing metadata is weak. These are product-quality risks, not reasons to weaken source truth. |
 
-Recommendation: move to Problem 4 after this review unless Problem 4 depends directly on bulk refresh, cause-list listing evidence, or enum reference caching.
-
+Recommendation: continue to the next problem after this review unless the next problem depends directly on bulk refresh, cause-list listing evidence, enum reference caching, or File Processing content fingerprints.
