@@ -1,0 +1,354 @@
+# Legal Matter Trust Architecture: Problems 1-5
+
+Status: current design reference, not implementation law  
+Date: 2026-05-29  
+Owners: Business Service Legal vertical, Context Engine structured extraction path, MCP Legal tool seed
+
+This document explains the trust architecture built across Problems 1 to 5, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
+
+## Product Thesis
+
+For Indian legal matters, wrong confident data is worse than missing data.
+
+The Legal product therefore uses a layered trust model:
+
+1. Fresh provider check before import truth.
+2. Lean trusted court facts for UI and persisted matter fields.
+3. Raw-source canonical diffing for provider changes.
+4. Meaningful source-ledger deltas for AI brief refresh status.
+5. User-triggered, delta-aware intelligence brief refreshes.
+
+Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
+
+## Code Breadcrumbs
+
+Short risk maps are also documented in package `__init__.py` files so future agents see the boundary before editing the code:
+
+| Problem | Inline breadcrumb | Why it exists |
+|---|---|---|
+| Problem 1 | `services/verticals/legal/matters/court_import/__init__.py` | Import freshness and provider refresh orchestration belong here. |
+| Problem 2 | `services/verticals/legal/providers/ecourts_india/__init__.py` | Trusted UI facts must be promoted deliberately from real provider patterns. |
+| Problem 3 | `services/verticals/legal/sync/__init__.py` and `services/verticals/legal/providers/ecourts_india/__init__.py` | Raw-source diffing is split between canonical provider views and sync materiality. |
+| Problem 4 | `services/verticals/legal/matters/source_context/__init__.py` | Brief-source status belongs to source fingerprints and classifiers, not Angular. |
+| Problem 5 | `services/verticals/legal/matters/summary/__init__.py` and `services/verticals/legal/matters/summary/intelligence_packet/__init__.py` | AI brief refresh is user-triggered, delta-aware, and based on curated source packets. |
+
+## End-To-End Flow
+
+### Problem 1: Progressive Fresh CNR Import
+
+What changed:
+
+- Import preview starts a provider refresh.
+- Search data can show a non-saveable candidate while refresh runs.
+- Only refreshed Case Detail can create a saveable import preview.
+- Confirm import rejects snapshots that are not refreshed Case Detail.
+
+Value:
+
+- Lawyers do not import from stale cached Case Detail.
+- The first matter impression is based on a fresh provider check.
+- UI stays responsive without weakening import trust.
+
+Remaining risks:
+
+- Provider refresh can still return stale provider-side data if the provider scrape itself is lagging.
+- Refresh can timeout, rate-limit, run out of credits, or return partial data.
+- Provider payload block shape can change.
+
+What corpus can improve:
+
+- Detect repeated stale-looking refresh patterns by court, status, and payload timestamp.
+- Detect new main payload blocks or missing `courtCaseData` sidecars.
+- Measure timeout, 429, and partial-refresh rates.
+
+What corpus cannot solve alone:
+
+- Provider rate limits.
+- Provider scrape lag.
+- Refresh job orchestration.
+- Court record freshness beyond what the provider exposes.
+
+Where future changes go:
+
+- Import workflow: `services/verticals/legal/matters/court_import/`
+- Provider adapter or refresh/status orchestration: Legal provider adapter and Legal-owned refresh queue/status workflow
+- Do not reintroduce cache-first import.
+
+## Problem 2: Trusted Normalization
+
+What changed:
+
+- UI and matter persistence use a lean `court_record_facts` contract.
+- Raw payload is retained, but raw fields are not broadly guessed into UI facts.
+- Unproven provider fields stay null or become source-linked AI evidence.
+- Dates, especially `next_date`, are gated by lifecycle and date semantics.
+
+Value:
+
+- UI shows fewer wrong facts.
+- Missing data is treated as honest absence, not a product failure.
+- Raw evidence remains available for future learning and AI-supporting context.
+
+Remaining risks:
+
+- Current confidence is based on provider docs, code review, and the existing roughly 280-snapshot corpus.
+- Unseen court families, rare tribunals, criminal-specific payloads, consumer/forum-like payloads, and unusual High Court sidecars may produce sparse facts.
+- Lawyers may perceive sparse UI as "the product does not understand my court."
+
+What corpus can improve:
+
+- Promote stable explicit raw paths into `court_record_facts`.
+- Add tribunal or court-family sidecar fallbacks when repeated and safe.
+- Improve court/date/status label handling from repeated enum and payload patterns.
+- Identify high-null fields by court code, case type, status, and provider block shape.
+
+What corpus cannot solve alone:
+
+- Provider missing data.
+- Ambiguous legal shorthand where court staff entries are inconsistent.
+- Legal meaning of a field without enough source context.
+
+Where future changes go:
+
+- Trusted facts: `services/verticals/legal/providers/ecourts_india/court_record_facts.py`
+- Date gates: `services/verticals/legal/providers/ecourts_india/date_policy.py`
+- Raw block access and targeted fallbacks: `services/verticals/legal/providers/ecourts_india/payload_view.py`
+- AI-only evidence families: `services/verticals/legal/providers/ecourts_india/evidence.py`
+- Source provenance: `services/verticals/legal/providers/ecourts_india/source_index.py`
+- Tests: `tests/verticals/legal/test_ecourts_court_record_facts.py` and provider-normalization tests
+
+## Problem 3: Raw-Source Diffing
+
+What changed:
+
+- Check-for-updates diffs canonical raw-source views instead of normalized payload vs stored matter.
+- Source views use stable identity keys for court facts, hearings, orders, applications, process-like records, registry records, connected matters, and other modeled families.
+- Unknown complex raw shapes become QA pattern candidates instead of user-facing court-change signals.
+- Matter fields still update only from trusted fresh `court_record_facts`.
+
+Value:
+
+- Change detection is based on source-level provider changes, not normalization artifacts.
+- Normalizer changes do not produce false court-change signals by themselves.
+- Lawyers get fewer noisy deltas.
+
+Remaining risks:
+
+- An unmapped raw family can hide a meaningful court change until pattern review promotes it.
+- Weak identity keys can over-signal new records or under-signal changed records.
+- Removal policy intentionally treats disappearing records conservatively, because provider omissions are common. That can hide rare real corrections.
+- Materiality rules may classify a subtle legal change as quiet.
+
+What corpus can improve:
+
+- Discover unmapped repeated raw families from QA candidate deltas.
+- Improve stable identity keys.
+- Measure false positives from duplicate or reordered provider records.
+- Refine materiality classification by change family.
+
+What corpus cannot solve alone:
+
+- Whether every source change is legally material to a specific strategy.
+- Provider omissions that cannot be distinguished from real removals without a stronger provider event model.
+
+Where future changes go:
+
+- Canonical source view: `services/verticals/legal/providers/ecourts_india/source_view.py`
+- Source-view constants: `services/verticals/legal/providers/ecourts_india/source_view_rules.py`
+- Source diff policy: `services/verticals/legal/sync/source_diff.py`
+- Refresh summary: `services/verticals/legal/sync/refresh_summary.py`
+- Sync matter update policy: Legal sync/diffing modules
+- Tests: `tests/verticals/legal/test_ecourts_source_diff.py`
+
+## Problem 4: Meaningful Source Ledger
+
+What changed:
+
+- The AI brief source ledger now tracks meaningful evidence changes, not every metadata hash change.
+- Supported v1 source types are court snapshots, uploaded documents, lawyer notes, and hearing outcomes.
+- Document title-only churn is quiet.
+- Document processing completion can mark evidence as newly useful.
+- Hearing outcomes are source events.
+- Change-signal review is not a source event.
+
+Value:
+
+- The brief refresh status is closer to "the brief may now tell a stale or incomplete story."
+- Lawyers are less likely to see refresh anxiety from minor metadata churn.
+- The source ledger is deterministic and Business Service owned.
+
+Remaining risks:
+
+- Future workflows may create brief-relevant sources that are not modeled yet, such as emails, client instructions, WhatsApp evidence, scanned-order OCR upgrades, manual issue packs, or external research packs.
+- Note materiality is intentionally simple: whitespace and case-only edits are quiet, other edits are refresh-relevant.
+- Reconciliation recollects active sources on source actions. This is fine for v1, but heavy matters may need optimization later.
+
+What corpus and usage data can improve:
+
+- Identify false-positive source refreshes lawyers ignore.
+- Identify refreshes that produced no meaningful brief change.
+- Identify support complaints where brief status stayed clean but the brief was stale.
+- Add deterministic fingerprint normalization for repeated false-positive patterns.
+
+What corpus cannot solve alone:
+
+- New product workflows need explicit source-type design.
+- Strategic importance of a source may depend on lawyer judgment.
+
+Where future changes go:
+
+- Fingerprints: `services/verticals/legal/matters/source_context/fingerprint.py`
+- Collection: `services/verticals/legal/matters/source_context/collector.py`
+- Classification: `services/verticals/legal/matters/source_context/delta_classifier.py`
+- Headline copy: `services/verticals/legal/matters/source_context/headline.py`
+- Source refs: `services/verticals/legal/matters/source_context/source_ref_resolver.py`
+- User-action source recording: `services/verticals/legal/matters/lifecycle/source_recording.py`
+
+## Problem 5: User-Triggered Delta-Aware AI Brief
+
+What changed:
+
+- Initial import can generate the first intelligence brief.
+- Later brief refreshes are user-triggered.
+- Court refresh does not automatically spend LLM tokens.
+- Refresh sends previous summary, source delta, current curated packet, and research policy.
+- Normal refresh reuses existing research.
+- Refresh with research is explicit or strongly recommended and confirmed.
+- The MCP tool returns a complete updated brief, not fragile patch operations.
+
+Value:
+
+- Lawyers control when AI spend and analysis refresh happen.
+- Stable brief sections should remain stable.
+- The source ledger tells the lawyer when a refresh is available, instead of silently rewriting the brief.
+
+Remaining risks:
+
+- LLM may still rewrite stable sections for style.
+- LLM may overreact to a small source delta or underreact to a major source delta.
+- `brief_change_summary` may be incomplete or weak.
+- Production quality depends on the MCP tool seed being deployed to the live tool catalog, not only merged in git.
+
+What corpus and evals can improve:
+
+- Build golden evals from real matters:
+  - previous summary
+  - source delta
+  - current curated packet
+  - expected changed sections
+  - expected preserved sections
+- Tune the MCP prompt, output schema, and packet evidence selection against drift cases.
+- Track update-scope mismatch: source delta was small but changed_sections is large, or source delta was major but update_scope is none.
+
+What corpus cannot solve alone:
+
+- LLM judgment risk.
+- Model regressions after provider/model changes.
+- Bad prompts that ignore mode or research policy.
+
+Where future changes go:
+
+- BS handoff query and metadata: `services/verticals/legal/matters/summary/ce/request.py`
+- Packet shaping: `services/verticals/legal/matters/summary/intelligence_packet/`
+- Summary request and idempotency: `services/verticals/legal/matters/summary/request/`
+- Worker validation and persistence: `services/verticals/legal/matters/summary/worker/`
+- MCP tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/09_legal_case_intelligence_brief.json`
+- CE structured extraction path only if active-tool execution or artifact admission is broken
+
+## Corpus Reinforcement Framework
+
+Run this loop once the product has enough real CNRs, starting at 1,000 matters and repeating at 5,000 and 10,000.
+
+### 1. Collect Signals
+
+Collect:
+
+- Raw snapshot payload hashes and provider timestamps.
+- `court_record_facts` null rates by field.
+- QA pattern candidate source deltas.
+- Refresh timeout, rate-limit, not-found, and partial-refresh rates.
+- User-visible change signal counts and dismissed/ignored rates.
+- Brief refresh status transitions.
+- Brief refresh requests with no meaningful output change.
+- Support complaints where UI or brief looked stale or sparse.
+
+Group by:
+
+- provider
+- court code
+- court name
+- case type
+- status
+- tribunal/high-court/district family
+- payload block shape
+- source family
+
+### 2. Classify Each Pattern
+
+Use this decision table:
+
+| Pattern | Product risk | Owner |
+|---|---|---|
+| Repeated null UI fact but stable raw field exists | Sparse UI | `court_record_facts.py` |
+| Date-like field is present but misleading | Wrong UI/listing risk | `date_policy.py` |
+| New repeated sidecar block | Missing facts/evidence | `payload_view.py`, `evidence.py`, `source_view.py` |
+| Repeated QA candidate delta | Missed change signal | `source_view.py`, `source_diff.py` |
+| Reordered duplicate records create false deltas | Anxiety/noise | source-view identity key |
+| Title/status metadata causes source refresh | Anxiety/noise | source-context fingerprint |
+| Lawyer refreshes brief but output does not change | False-positive brief status | source ledger classifier or prompt eval |
+| Brief changes stable sections without source reason | AI drift | MCP prompt and golden eval |
+| Provider refresh often pending/rate-limited | Freshness gap | provider refresh orchestration |
+
+### 3. Promote Only Proven Rules
+
+Before changing code, require:
+
+- Positive examples across multiple matters or one strong court-family cluster.
+- At least one counterexample showing why broad aliasing would be unsafe.
+- A clear failure mode if the rule is wrong.
+- A test that proves both the promotion and the counterexample.
+
+### 4. Do Not Use AI As A Substitute For Source Rules
+
+Do not solve unknown payload shape by passing raw JSON to CE.
+
+Preferred order:
+
+1. Add deterministic source-view family or identity rule.
+2. Add curated AI evidence family with source refs.
+3. Promote to `court_record_facts` only if it is safe for UI/matter truth.
+4. Add prompt guidance only after the data contract is explicit.
+
+### 5. What Future Corpus Can And Cannot Solve
+
+Corpus can solve or reduce:
+
+- New field discovery.
+- Stable sidecar detection.
+- Date gate tuning.
+- Court-family fallbacks.
+- Source-view identity stability.
+- Source diff materiality tuning.
+- Source-ledger false positives.
+- AI brief drift evals and prompt tuning.
+
+Corpus cannot solve by itself:
+
+- Provider outages.
+- Provider scrape lag.
+- Court data missing at source.
+- Provider credits/rate limits.
+- Whether a legally ambiguous fact matters to one lawyer's strategy.
+- LLM model regressions without an eval harness.
+
+## Current Comfort Level
+
+The architecture is solid for v1 because each layer fails conservatively:
+
+- Import waits for refreshed Case Detail.
+- UI shows trusted facts or nothing.
+- Source diff detects known source changes and quarantines unknown families for QA.
+- Source ledger marks meaningful brief-refresh status rather than every hash change.
+- AI refresh is user-triggered and anchored to previous summary plus source delta.
+
+The product is not "done forever." The deliberate next improvement loop is production corpus analysis plus golden AI brief evals.
