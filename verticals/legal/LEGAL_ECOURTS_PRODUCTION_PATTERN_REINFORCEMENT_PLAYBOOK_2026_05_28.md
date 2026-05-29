@@ -132,10 +132,12 @@ Legal intelligence observations improve product quality, but they do not block s
 Current shape:
 
 - Business Service runs a deterministic rule interpreter after CE returns a summary.
-- Business Service optionally calls the MCP `legal_case_intelligence_faithfulness_judge` tool.
+- Business Service repairs recoverable summary schema shape before persistence when useful matter-specific content already exists.
+- Business Service queues the MCP `legal_case_intelligence_faithfulness_judge` tool after summary completion.
 - Both deterministic and judge findings are stored in `vertical_legal_intelligence_observations`.
+- Judge job workflow state is stored in `vertical_legal_intelligence_judge_jobs`.
 - Rule definitions live in Mongo `vertical_legal_intelligence_rules`; YAML is bootstrap only.
-- The judge never rewrites the brief, never decides persistence, and never becomes a source of court truth.
+- The judge never delays completion, rewrites the brief, decides persistence, or becomes a source of court truth.
 
 Where to inspect or change:
 
@@ -144,15 +146,20 @@ Where to inspect or change:
 | Intelligence facade | `om-insights-business-service/services/verticals/legal/intelligence/service.py` |
 | Rule registry and interpreter | `om-insights-business-service/services/verticals/legal/intelligence/rules/` |
 | Observation writer and candidates | `om-insights-business-service/services/verticals/legal/intelligence/observations/` |
-| Faithfulness judge CE payload/parser | `om-insights-business-service/services/verticals/legal/intelligence/judges/` |
-| Summary worker hook | `om-insights-business-service/services/verticals/legal/matters/summary/worker/legal_specificity.py` |
+| Faithfulness judge CE payload/parser/jobs | `om-insights-business-service/services/verticals/legal/intelligence/judges/` |
+| Schema recovery ladder | `om-insights-business-service/services/verticals/legal/matters/summary/schema_recovery/` |
+| Summary worker observer hook | `om-insights-business-service/services/verticals/legal/matters/summary/worker/legal_intelligence_observer.py` |
+| Async judge dispatch | `om-insights-business-service/services/verticals/legal/matters/summary/worker/judge_dispatch.py` |
 | MCP judge tool seed | `om-insights-mcp-servers/scripts/tool_catalog/tools/10_legal_case_intelligence_faithfulness_judge.json` |
+| MCP schema repair tool seed | `om-insights-mcp-servers/scripts/tool_catalog/tools/11_legal_case_intelligence_schema_repair.json` |
 
 Production intelligence-QA review for 1,000 briefs:
 
 | Metric | Why it matters | Action if bad |
 | --- | --- | --- |
+| Summary schema retry/recovered/unrecoverable rate | Shows prompt or tool schema fragility. | Fix MCP prompt/schema or BS parser fixtures; do not raise retry counts casually. |
 | High-severity observation rate | Shows unsafe brief wording or source overstatement. | Inspect findings by rule/judge type before prompt changes. |
+| Judge job created/deduped/skipped-stale count | Shows whether async judge work is useful or wasting tokens. | Tune dedupe/staleness or disable judge until the queue is healthy. |
 | Judge unavailable/invalid rate | QA layer may be unreliable or too slow. | Tune CE timeout/tool schema; do not fail summaries. |
 | Repeated unsupported IA/statute/disposal findings | CE or packet lacks a stable guardrail. | Add curated source evidence or a narrow deterministic template. |
 | Repeated false-positive findings | Rule/judge prompt is noisy. | Disable/demote Mongo rule or tighten judge prompt/schema. |
@@ -167,6 +174,8 @@ Promotion rule:
 
 What not to do:
 
+- Do not send raw court payloads, source context, previous summaries, or research into the schema repair tool.
+- Do not let schema repair add legal analysis. It can fix shape only.
 - Do not put observations into KB.
 - Do not feed judge findings back into prompts automatically.
 - Do not promote a judge finding directly into `court_record_facts`.

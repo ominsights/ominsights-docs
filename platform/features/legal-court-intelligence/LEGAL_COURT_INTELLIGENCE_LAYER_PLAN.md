@@ -15,11 +15,11 @@ Current flow:
 ```text
 trusted court facts + curated evidence packet
   -> CE/MCP legal_case_intelligence_brief
-  -> BS parses and applies temporal/current-status safeguards
+  -> BS parses, repairs recoverable schema shape, and applies temporal/current-status safeguards
   -> BS deterministic rule interpreter records known-pattern findings
-  -> BS optionally calls CE/MCP legal_case_intelligence_faithfulness_judge
-  -> BS records one observation bundle
   -> BS persists the completed brief unless CE/schema/transport failed
+  -> BS queues CE/MCP legal_case_intelligence_faithfulness_judge as observe-only async QA
+  -> BS patches the observation and compact summary metadata when judge completes
 ```
 
 The old enrichment patch path and old blocking-validation path are not current
@@ -77,7 +77,23 @@ services/verticals/legal/intelligence/
 └── judges/
     ├── ce_request.py
     ├── ce_response.py
-    └── faithfulness.py
+    ├── job_service.py
+    └── worker.py
+```
+
+Summary resilience packages:
+
+```text
+services/verticals/legal/matters/summary/schema_recovery/
+├── diagnostics.py
+├── deterministic.py
+├── ce_request.py
+├── ce_response.py
+└── workflow.py
+
+repositories/verticals/legal/intelligence/
+├── legal_intelligence_repository.py
+└── legal_intelligence_judge_job_repository.py
 ```
 
 MCP seed tools:
@@ -85,6 +101,44 @@ MCP seed tools:
 ```text
 legal_case_intelligence_brief
 legal_case_intelligence_faithfulness_judge
+legal_case_intelligence_schema_repair
+```
+
+## Schema Resilience
+
+The Legal summary worker uses a bounded recovery ladder:
+
+```text
+1 normal summary call
+1 full summary retry for retryable malformed schema
+1 repair-only call when useful matter-specific content exists in the malformed response
+```
+
+The deterministic repair path may only wrap/move existing fields into
+`matter_ai_summary`. The MCP repair tool receives only `schema_error_code`,
+`raw_failed_response`, `required_contract`, `generation_mode`, and `matter_id`.
+It does not receive `court_record_facts`, `source_context`,
+`previous_summary`, raw provider payloads, documents, notes, or research
+context.
+
+This is a safety boundary. Repair improves product smoothness when the LLM
+returned useful content in the wrong envelope. It does not improve legal truth.
+If repeated recovery is needed, fix the MCP prompt/schema or packet, not the
+retry count.
+
+Recovery metadata is stored under:
+
+```text
+model_metadata.schema_recovery
+```
+
+Monthly metrics:
+
+```text
+summary_schema_retry_count
+summary_schema_recovered_count
+summary_schema_unrecoverable_count
+summary_true_failure_count
 ```
 
 ## Pre-Summary Classification
@@ -199,9 +253,31 @@ judge_metadata
 ```
 
 The judge must not rewrite the brief, provide legal advice, mark a summary
-invalid, mutate facts, mutate source ledgers, or promote rules. If the judge is
-unavailable or returns invalid schema, BS persists the summary and records an
-unavailable/invalid observation.
+invalid, mutate facts, mutate source ledgers, or promote rules. It runs
+asynchronously after summary completion. If the judge is unavailable, stale,
+deduped, skipped, or returns invalid schema, the completed brief remains
+completed.
+
+Judge job state lives in:
+
+```text
+vertical_legal_intelligence_judge_jobs
+```
+
+Before creating a job, BS checks for an existing non-terminal job for the same
+`summary_id`. At worker start, BS skips the job if the summary is no longer
+completed or if a newer completed summary exists for the matter.
+
+Monthly metrics:
+
+```text
+judge_job_created_count
+judge_job_deduped_count
+judge_job_skipped_stale_count
+judge_completed_count
+judge_unavailable_count
+judge_invalid_count
+```
 
 ## Observation Persistence
 

@@ -32,7 +32,7 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 3 | `services/verticals/legal/sync/__init__.py` and `services/verticals/legal/providers/ecourts_india/__init__.py` | Raw-source diffing is split between canonical provider views and sync materiality. |
 | Problem 4 | `services/verticals/legal/matters/source_context/__init__.py` | Brief-source status belongs to source fingerprints and classifiers, not Angular. |
 | Problem 5 | `services/verticals/legal/matters/summary/__init__.py` and `services/verticals/legal/matters/summary/intelligence_packet/__init__.py` | AI brief refresh is user-triggered, delta-aware, and based on curated source packets. |
-| Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, and `services/verticals/legal/intelligence/judges/__init__.py` | Post-summary QA is observe-first; findings improve future rules/packets but do not block summaries. |
+| Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, `services/verticals/legal/intelligence/judges/__init__.py`, and `services/verticals/legal/matters/summary/schema_recovery/__init__.py` | Post-summary QA is observe-first; recoverable schema shape is repaired without turning repair into legal analysis. |
 
 ## End-To-End Flow
 
@@ -264,13 +264,17 @@ What changed:
 - Deterministic Legal intelligence evaluation no longer blocks summary persistence.
 - Rule definitions are runtime policy in Mongo, with conservative YAML bootstrap defaults.
 - The interpreter supports fixed templates only; Mongo cannot execute arbitrary logic.
-- A new MCP `legal_case_intelligence_faithfulness_judge` tool reviews completed briefs against the same curated packet.
+- Recoverable malformed CE summary shape can be repaired through a fixed ladder: one retry, deterministic envelope repair, then one minimal-context schema repair call when useful content exists.
+- MCP `legal_case_intelligence_faithfulness_judge` reviews completed briefs against the same curated packet asynchronously after persistence.
+- MCP `legal_case_intelligence_schema_repair` reshapes malformed JSON only; it receives no court facts, source context, previous summary, or raw provider data.
 - Deterministic findings, judge findings, source coverage, and candidate rules are stored in `vertical_legal_intelligence_observations`.
-- High-severity product-safety findings can add warnings, but summaries still persist unless CE/schema/transport failed.
+- Judge job state is stored in `vertical_legal_intelligence_judge_jobs`.
+- High-severity deterministic product-safety findings can add warnings, but summaries still persist unless CE/transport failed or schema remains unrecoverable.
 
 Value:
 
 - Lawyers are not blocked by brittle keyword checks.
+- Useful malformed AI output is recovered instead of producing a failed brief when the legal content is already present.
 - BS still gets structured QA evidence about unsupported specificity, unsafe date/status language, invented authority strength, missing source refs, and manual-verification assurance phrases.
 - Production learning is reviewable and data-driven instead of silently changing prompts or trusted facts.
 
@@ -279,7 +283,8 @@ Remaining risks:
 - The judge can produce false positives or miss drift.
 - Observations can become dead telemetry if nobody reviews them.
 - Deterministic rules can become fake law if promoted too broadly.
-- Extra judge calls add cost/latency, so the feature flag and unavailable handling must stay fail-open.
+- Schema recovery can hide repeated prompt/schema weakness if metrics are ignored.
+- Extra judge calls add cost, so async dedupe and stale-job skipping must stay working.
 
 What corpus and observations can improve:
 
@@ -287,6 +292,7 @@ What corpus and observations can improve:
 - Better source packet coverage where CE lacks evidence.
 - Better deterministic templates for narrow, source-checkable drift.
 - Prompt/schema tuning for the judge tool.
+- Prompt/schema tuning for the brief and schema repair tools when recovery rates rise.
 - Rule demotion when repeated false positives appear.
 
 What corpus cannot solve alone:
@@ -302,8 +308,12 @@ Where future changes go:
 - Rule interpreter and registry: `services/verticals/legal/intelligence/rules/`
 - Observation writer and candidate generator: `services/verticals/legal/intelligence/observations/`
 - Judge CE payload/parser: `services/verticals/legal/intelligence/judges/`
-- Summary worker hook: `services/verticals/legal/matters/summary/worker/legal_specificity.py`
+- Judge job repository: `repositories/verticals/legal/intelligence/legal_intelligence_judge_job_repository.py`
+- Schema recovery: `services/verticals/legal/matters/summary/schema_recovery/`
+- Summary worker observer hook: `services/verticals/legal/matters/summary/worker/legal_intelligence_observer.py`
+- Async judge dispatch: `services/verticals/legal/matters/summary/worker/judge_dispatch.py`
 - MCP judge tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/10_legal_case_intelligence_faithfulness_judge.json`
+- MCP schema repair tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/11_legal_case_intelligence_schema_repair.json`
 
 ## Corpus Reinforcement Framework
 
