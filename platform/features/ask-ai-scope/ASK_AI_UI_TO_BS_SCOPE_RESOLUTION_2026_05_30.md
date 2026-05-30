@@ -1,16 +1,15 @@
 # Ask AI UI To Business Service Scope Resolution
 
-Version: v0.2
+Version: v0.3
 Last updated: 2026-05-30
-Status: UI, BS, and CE selected-record working-memory alignment before implementation design
+Status: current implementation reference for UI, BS, and CE selected-record working memory
 Audience: UI, Business Service, Context Engine, Legal vertical agents
 
 ## Purpose
 
 This note documents the agreed Ask AI scope model from UI selection through
 Business Service scope resolution and the first CE selected-record
-working-memory primitive. It is still a design alignment note, not proof of
-implementation.
+working-memory primitive. It now reflects the implemented v1 runtime.
 
 The goal is simple: the user should be able to select a matter, project,
 document set, workspace, KB entry, or tool without learning our architecture.
@@ -36,15 +35,16 @@ Live code already follows the core direction:
   UI or CE vertical-specific branching.
 - Legal matter scope currently resolves matter details, timeline events,
   verified obligations, and linked document availability.
-- Legal matter scope does not yet include the latest completed intelligence
-  brief as a `record_summary` source block. That is an agreed next improvement,
-  not current runtime.
-- CE currently receives `record_context` from BS when BS sends it. CE does not
-  yet have a first-class "reuse this selected-record snapshot without BS
-  resending it" contract.
-- CE prompt building already has a generic record-context prompt resource path.
-  The next implementation should extend that path carefully, not create a
-  second prompt section that repeats the same selected-record facts.
+- Legal matter scope includes the latest completed intelligence brief as a
+  derived `record_summary` source block when available. It is orientation only;
+  current matter facts, timeline, directions, and linked documents remain fresher
+  source blocks.
+- CE receives `record_context` from BS on first or rebuilt selected-record turns.
+  For ordinary follow-ups, BS can send the same record identity and
+  `record_context_hash` while CE hydrates the exact hot packet it stored earlier.
+- CE prompt building has one generic record-context prompt resource path. It
+  must not add a second prompt section that repeats the same selected-record
+  facts.
 - Existing CE session memory and PostLLM checkpointing are normal conversation
   memory. They are not selected-record product truth and should not become the
   v1 record-context fallback.
@@ -93,7 +93,7 @@ project.
       "kind": "matter",
       "id": "matter_123"
     },
-    "origin": "matter_detail",
+    "origin": "record_route",
     "expected_scope_revision": 2
   }
 }
@@ -345,7 +345,7 @@ For matter scope with extra selected documents:
       "id": "matter_123"
     },
     "record_context_hash": "hash_of_prompt_visible_record_packet",
-    "record_context_version": "record_context_packet_v1",
+    "record_context_version": "ask_ai_record_context_v1",
     "record_scope_context": {
       "label": "A v B",
       "linked_document_count": 3,
@@ -400,14 +400,14 @@ selected-record working-memory primitive described below.
 
 ## Selected-Record Working Memory Alignment
 
-This is the agreed CE direction for v1.
+This is the implemented CE direction for v1.
 
 CE should not introduce a separate Ask AI recipe just to support record context.
-Use the existing `conversational_query` recipe and add a small, plug-compatible
+Use the existing `conversational_query` recipe with a small, plug-compatible
 pre-LLM step for selected-record memory. If record-scoped chat later becomes a
-different product route, we can extract a dedicated recipe after real usage.
+different product route, extract a dedicated recipe after real usage.
 
-The new CE primitive should live under:
+The CE primitive lives under:
 
 ```text
 context_engine/memory/record_context/
@@ -419,7 +419,7 @@ The pure request parsing and prompt-resource helpers should stay under:
 context_engine/scope/record_context.py
 ```
 
-A later implementation can add a recipe step such as:
+The recipe step lives at:
 
 ```text
 context_engine/pipeline/steps/pre_llm/record_context_memory.py
@@ -449,11 +449,10 @@ PostLLM checkpointing remains business as usual for conversation turns. It may
 store response/session metadata the same way it does today, but selected-record
 reuse should come only from the new record-memory primitive.
 
-The v1 storage target is hot session state, likely Redis-backed through the
-existing CE session-memory store patterns. It should be namespaced separately,
-for example conceptually as `active_record_context`. Exact key names are an
-implementation detail, but ownership is not: this is runtime session context,
-not durable product truth.
+The v1 storage target is hot selected-record state, Redis-backed through a
+separate `record_context_memory` store with in-memory fallback. It is namespaced
+separately from conversation memory. Exact Redis keys are implementation detail,
+but ownership is not: this is runtime session context, not durable product truth.
 
 Do not persist active record context into checkpoints as a fallback in v1. If
 Redis misses or TTL expires, BS can resend the bounded packet on a later turn.
@@ -512,7 +511,7 @@ RecordContextMemoryStep
 Prompt builder should receive one effective record context with a trace source:
 
 ```text
-request | hot_session | none
+request_payload | hot_session_memory | none
 ```
 
 Do not also let SessionMemoryLoadingStep convert checkpoint metadata into record
@@ -609,7 +608,8 @@ cache path that cannot prove the selected record boundary.
 
 Trace should include:
 
-- `record_context_source`: `request`, `hot_session`, `none`, or
+- `record_context_source`: `request_payload`, `stored_session_scope`,
+  `hot_session_memory`, `none`, or
   `stale_not_used`.
 - Record domain, kind, id.
 - `record_context_hash`.
@@ -737,11 +737,7 @@ CE failure after session creation:
 
 ## Non-Goals
 
-- This doc does not implement CE selected-record memory.
-- This doc does not choose exact Redis keys, TTLs, config names, or repository
-  helpers.
-- This doc does not fully design CE prompt ordering or token budgeting beyond
-  the one-effective-record-context rule.
+- This doc does not fully design future multi-record primary scope.
 - This doc does not change MCP tools.
 - This doc does not create multi-record primary scope.
 - This doc does not let UI send trusted filters or record facts.
@@ -783,24 +779,30 @@ Context Engine boundary files to inspect next:
 - `context_engine/cache/` or the current response-signature implementation
 - `context_engine/memory/session_checkpoints/`
 
-## Remaining CE Implementation Design Details
+## Implemented V1 Details
 
-The architectural direction is aligned. The next design should still decide the
-small implementation details:
+The architectural direction is implemented with these concrete choices:
 
-1. Exact hot-state shape, TTL, size cap, and Redis/session-store key.
-2. Exact `record_context_hash` canonicalization helper in BS.
-3. Exact `record_context_version` name and when to bump it.
-4. Prompt budget ordering across `record_summary`, details, events, actions,
-   linked document availability, KB, retrieved document snippets, and chat
-   history.
-5. Exact response-cache signature change so cached answers cannot cross records.
-6. Exact trace fields and no-reuse reason codes.
-7. How BS marks freshness-required or no-reuse in the CE request envelope.
-8. How to test that SessionMemoryLoadingStep and PostLLM do not create duplicate
-   prompt-visible record context.
-9. How to keep `record_summary` compact enough to help without overwhelming
-   fresher source blocks.
+1. Hot-state shape: `RecordContextMemoryEntry` stores `business_id`, `user_id`,
+   `session_id`, record identity, `record_context_hash`, version, full bounded
+   `record_context`, and `stored_at`.
+2. Storage: `RedisRecordContextMemoryStore` with in-memory fallback, configured
+   by `record_context_memory.enabled`, `ttl_seconds`, and `max_payload_chars`.
+3. Hash source: BS computes `record_context_hash` from prompt-visible source
+   blocks plus record identity and document ids.
+4. Reuse gates: BS only asks CE to hydrate ordinary follow-ups when the query is
+   not freshness-sensitive, the active-context revision matches, the hash exists,
+   the version matches, and the BS-side cached-at window is still valid.
+5. CE hydrate gates: CE checks business, user, session, record identity, hash,
+   and version before making hot memory prompt-visible.
+6. Prompt rule: `PromptBuilder` adds record source blocks as budgeted
+   `REFERENCE MATERIALS`; `DefaultMessageBuilder` adds one generic
+   record-scoped instruction.
+7. Cache rule: response-cache signatures include record identity plus
+   `record_context_hash` and version, and degraded record-memory turns are not
+   written to response cache.
+8. Non-duplication rule: `SessionMemoryLoadingStep` and PostLLM checkpointing do
+   not produce selected-record prompt resources.
 
 ## Review Checklist Before Implementation
 

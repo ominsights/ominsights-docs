@@ -1,10 +1,10 @@
-# Legal Matter Trust Architecture: Problems 1-6
+# Legal Matter Trust Architecture: Problems 1-6.5
 
 Status: current design reference, not implementation law  
 Date: 2026-05-29  
 Owners: Business Service Legal vertical, Context Engine structured extraction path, MCP Legal tool seed
 
-This document explains the trust architecture built across Problems 1 to 6, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
+This document explains the trust architecture built across Problems 1 to 6.5, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
 
 ## Product Thesis
 
@@ -18,6 +18,7 @@ The Legal product therefore uses a layered trust model:
 4. Meaningful source-ledger deltas for AI brief refresh status.
 5. User-triggered, delta-aware intelligence brief refreshes.
 6. Observe-first Legal intelligence QA with deterministic rules and an LLM faithfulness judge.
+6.5. Matter-scoped Ask AI selected-record working memory that reuses trusted Business Service context without making CE vertical-specific.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -33,6 +34,7 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 4 | `services/verticals/legal/matters/source_context/__init__.py` | Brief-source status belongs to source fingerprints and classifiers, not Angular. |
 | Problem 5 | `services/verticals/legal/matters/summary/__init__.py` and `services/verticals/legal/matters/summary/intelligence_packet/__init__.py` | AI brief refresh is user-triggered, delta-aware, and based on curated source packets. |
 | Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, `services/verticals/legal/intelligence/judges/__init__.py`, and `services/verticals/legal/matters/summary/schema_recovery/__init__.py` | Post-summary QA is observe-first; recoverable schema shape is repaired without turning repair into legal analysis. |
+| Problem 6.5 | `services/ask_ai/record_context.py`, `services/ask_ai/session_scope.py`, `services/verticals/legal/matters/lifecycle/scope.py`, and CE `context_engine/memory/record_context/` | Ask AI can answer from a selected matter or record without UI-authored filters, duplicate prompt context, or cross-record memory leakage. |
 
 ## End-To-End Flow
 
@@ -314,6 +316,45 @@ Where future changes go:
 - Async judge dispatch: `services/verticals/legal/matters/summary/worker/judge_dispatch.py`
 - MCP judge tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/10_legal_case_intelligence_faithfulness_judge.json`
 - MCP schema repair tool seed: `om-insights-mcp-servers/scripts/tool_catalog/tools/11_legal_case_intelligence_schema_repair.json`
+
+## Problem 6.5: Matter-Scoped Ask AI Selected-Record Memory
+
+What changed:
+
+- UI sends only typed `selected_context.record`, `selected_context.documents`, `selected_context.knowledge`, and `selected_tools`.
+- Business Service owns session `active_context`, `scope_revision`, record validation, document validation, and CE request shaping.
+- Business Service builds a bounded generic `record_context` packet for selected records.
+- Legal matter scope contributes current matter details, recent timeline, verified directions, linked document availability, and the latest completed intelligence brief as a derived `record_summary` block when available.
+- Business Service computes `record_context_hash` from prompt-visible source blocks and selected document ids.
+- Context Engine stores the exact BS-provided selected-record packet in a separate hot `record_context_memory` store for same-session follow-ups.
+- Context Engine hydrates hot selected-record memory only when business, user, session, record identity, hash, and version all match.
+- Context Engine keeps selected-record memory separate from normal conversation memory and PostLLM checkpoints.
+- Prompt assembly exposes exactly one effective record context as budgeted `REFERENCE MATERIALS`.
+- Response-cache signatures include record identity, `record_context_hash`, and version so cached answers cannot cross records or stale packets.
+
+Value:
+
+- A lawyer can open Ask AI from a matter and ask "who is respondent 2?", "what happened at the last hearing?", or "what directions are pending?" without relying only on document retrieval.
+- Ordinary follow-ups avoid repeated BS timeline/obligation/document queries.
+- Freshness-sensitive questions such as "latest", "next date", "status", "what changed", or Indian date-language variants rebuild from BS instead of trusting a stale hot packet.
+- The UI remains thin and vertical-neutral. CE remains vertical-agnostic. MCP still receives only executable document scope and does not infer records.
+
+Remaining risks:
+
+- The freshness marker list is deterministic and can miss user wording. Misses are mitigated by a short BS reuse window and record-context invalidation when CE cannot hydrate.
+- The Legal record packet is bounded, so long matters may omit older events. That is intentional for v1, but support complaints should drive packet selection improvements.
+- The latest intelligence brief is derived orientation. If it conflicts with current source blocks, current matter facts/events/actions should win.
+- Redis loss causes a safe rebuild path, not data loss, but the second-turn latency can increase.
+
+Where future changes go:
+
+- Browser contract and active context display: `om-insights-ui/src/app/features/owner/owner-chat/` and `src/app/core/models/tool.model.ts`
+- BS selected-context mutation and CE payload shaping: `services/ask_ai/session_scope.py`
+- BS generic record packet hashing and source-block contract: `services/ask_ai/record_context.py`
+- BS record resolution: `services/ask_ai/record_scope.py` and `services/verticals/dispatch/record_scope.py`
+- Legal matter packet source blocks: `services/verticals/legal/matters/lifecycle/scope.py`
+- CE hot selected-record memory: `context_engine/memory/record_context/` and `context_engine/pipeline/steps/pre_llm/record_context_memory.py`
+- CE prompt and cache boundaries: `context_engine/fusion/prompt/`, `context_engine/scope/record_context.py`, and `context_engine/cache/core/request_execution_signature.py`
 
 ## Corpus Reinforcement Framework
 
