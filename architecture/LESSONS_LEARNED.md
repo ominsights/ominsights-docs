@@ -2,6 +2,25 @@
 
 Durable cross-service engineering lessons observed during OmInsights development. These are active guidance, not a work queue.
 
+## How To Capture A Lesson
+
+Capture only repeatable lessons, not incident diaries. A good entry explains the
+pattern that can happen again, the source-of-truth boundary it protects, and the
+rule future agents should apply.
+
+Use this document for durable cross-service mental models. Use service playbooks
+for binding implementation law, operations docs for release hardening, QA docs
+for historical evidence, and package `__init__.py` docstrings for local package
+breadcrumbs.
+
+Monthly review loop:
+
+- promote repeated incidents from QA notes into this file or a playbook
+- remove stale lessons that no longer match runtime truth
+- check whether recurring low-coverage branches need focused unit tests
+- check whether agents keep asking the same boundary question
+- keep source-of-truth links current after folder or service moves
+
 ## L-001: Don't trust metadata fields — verify with actual data
 - Date: 2026-03-22
 - Context: Assumed chunks were embedded with Titan (1024 dims) because `embedding_model` field said `amazon.titan-embed-text-v2:0`
@@ -176,3 +195,8 @@ Durable cross-service engineering lessons observed during OmInsights development
 - Date: 2026-05-12
 - Context: Legal case-status normalization correctly treated `STAY REJECTED` as active, but a separate disposed-status helper still matched the word `rejected` and could suppress the next hearing date during provider import.
 - Rule: When one semantic rule has multiple helper consumers, test the shared precedence and each side-effect path. Negated phrases must be handled before broad keywords, and a helper that drives persistence side effects needs the same test coverage as the public classifier.
+
+## L-034: Hard bugs should leave durable breadcrumbs
+- Date: 2026-05-31
+- Context: Ask AI session hardening, MCP/CE/BS unit-suite cleanup, and production-readiness reviews repeatedly exposed the same meta-risk: a bug can be fixed locally while the next agent remains confused about ownership, source of truth, or verification expectations.
+- Rule: After a hard review or production-facing bug fix, document the general lesson at the right layer. Use package `__init__.py` breadcrumbs for local ownership, `ominsights-docs/architecture/` for durable mental models, operations docs for release gates, and playbooks for binding implementation law. The document should say what boundary owns the truth and what proof closes the risk.

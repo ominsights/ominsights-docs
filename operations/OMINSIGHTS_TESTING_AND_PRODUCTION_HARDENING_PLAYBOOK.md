@@ -47,16 +47,18 @@ tool execution, caching, auth, external integrations, or release signoff.
 
 ## Post-Implementation Quality Gate
 
-Every non-trivial implementation must pass three distinct checks before signoff:
+Every non-trivial implementation must pass four distinct checks before signoff:
 
 1. Inspect Mode
 2. Review Mode
 3. Verify Mode
+4. Document The Learning
 
 This gate exists because local green tests prove only that the code behaved
 under the paths the tests already imagined. Production punishes gaps around
 async timing, retries, stale state, partial writes, provider drift, and unclear
-ownership.
+ownership. A solved problem should also leave the next developer or agent less
+confused than before.
 
 ### Inspect Mode
 
@@ -136,6 +138,56 @@ Service checks:
 If full verification is blocked, do not call the change release-verified. State
 exactly what was verified, what was not, why it was blocked, and what command or
 environment would close the gap.
+
+### Document The Learning
+
+After Inspect, Review, and Verify, capture the durable mental model. Do this
+only for lessons that will help the next engineer avoid a repeated mistake,
+understand a boundary faster, or know where truth lives. Do not turn every small
+bug into a document.
+
+Document these when they are discovered:
+
+- **Package breadcrumbs:** When a package boundary is easy to misunderstand,
+  add or update a short package `__init__.py` docstring. It should explain what
+  the package owns, what it must not import, and which neighboring package owns
+  the adjacent concern. Keep it side-effect free.
+- **Architecture docs:** Put durable cross-service mental models under
+  `ominsights-docs/architecture/` or the narrower repo-owned doc folder listed
+  in `ominsights-docs/README.md`. Do not create architecture notes in service
+  repo roots.
+- **Risk and future corpus-learning notes:** When the lesson is a recurring
+  production risk, add it to `ominsights-docs/architecture/LESSONS_LEARNED.md`,
+  the relevant playbook debt registry, or a current-state doc. Record the
+  trigger, source-of-truth boundary, future fix condition, and verification
+  command that would prove the lesson.
+- **Monthly review loops:** Once a month, review recent hard bugs, skipped
+  verification, stale docs, low-coverage critical branches, and repeated agent
+  confusion. Promote repeated patterns into playbooks and delete or archive
+  stale notes that no longer reflect runtime truth.
+- **Exact source-of-truth boundaries:** If a change reveals confusion about
+  ownership, explicitly state the boundary. Examples: UI chooses user intent,
+  Business Service owns trusted business state and auth, Context Engine owns
+  orchestration and prompt/tool planning, MCP owns executable tools and
+  retrieval enforcement, File Processing owns parsing/chunking/embedding, and
+  `ominsights-shared` owns only stable domain-neutral primitives.
+
+Use this placement rule:
+
+| Learning type | Put it here |
+|---|---|
+| Binding implementation law | `.ai-playbooks/` after explicit approval |
+| Engineering standards | `.kiro/steering/` when it is a stable standard |
+| Durable cross-service mental model | `ominsights-docs/architecture/` |
+| Production hardening or release lesson | `ominsights-docs/operations/` |
+| CE/MCP runtime or tool lesson | `ominsights-docs/ce-mcp/` |
+| File-processing runtime truth | `ominsights-docs/document-processing/` |
+| Historical evidence | `ominsights-docs/qa/` |
+| Local package orientation | package `__init__.py` docstring |
+
+The unspoken rule: docs are not evidence by themselves. Code and runtime proof
+still win. Documentation exists to preserve the reasoning, ownership, and
+verification path after the fix is merged.
 
 ## Pre-Launch Targeted Stability Sweep
 

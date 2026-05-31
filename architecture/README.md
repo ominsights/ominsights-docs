@@ -2,6 +2,9 @@
 
 Use this folder for cross-service architecture and durable engineering lessons.
 This is reference material; implementation law still lives in `.ai-playbooks/`.
+When a review uncovers a repeatable mental model, source-of-truth boundary, or
+future corpus-learning note, capture it here instead of scattering architecture
+notes through service repo roots.
 
 ## Read First
 
