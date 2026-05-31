@@ -38,6 +38,28 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 6.5 | `services/ask_ai/record_context.py`, `services/ask_ai/session_scope.py`, `services/verticals/legal/matters/lifecycle/scope.py`, and CE `context_engine/memory/record_context/` | Ask AI can answer from a selected matter or record without UI-authored filters, duplicate prompt context, or cross-record memory leakage. |
 | Problem 7 | `scripts/legal/export_legal_raw_payload_corpus.py`, `scripts/legal/cleanup_legal_vertical_test_data.py`, and `ominsights-docs/verticals/legal/LEGAL_MONGO_STATE_AND_CORPUS_POLICY_2026_05_30.md` | Legal Mongo state is optimized by ownership and retention; raw provider payloads are preserved before destructive pre-prod cleanup. |
 
+## Production Support Breadcrumbs
+
+When a lawyer reports that Legal readiness missed something or felt noisy, do
+not start by changing prompts. Inspect the source-backed packet first:
+
+1. Find the latest `vertical_legal_readiness_packets` row for the matter.
+2. Check `warnings`, `staleness_warnings`, `source_coverage`, `source_list`,
+   and section provenance.
+3. Find the matching structured log event with
+   `operation=readiness_packet_created` and the `packet_id`.
+4. Use the log counts to confirm whether the packet had court source state
+   hints, source snapshot metadata, linked documents, obligations, change
+   signals, missing order PDFs, or a latest-hearing source gap.
+5. If the source evidence exists but the rule missed it, add a narrow
+   deterministic readiness rule with a corpus or fixture. If the source evidence
+   does not exist, improve the provider normalizer, source view, source ledger,
+   document-processing callback, or Ask AI record-context packet instead.
+
+The readiness log deliberately records field names and counts, not raw court
+text, notes, document text, or lawyer-entered descriptions. The packet remains
+the audit artifact; the log is the support breadcrumb for live diagnosis.
+
 ## End-To-End Flow
 
 ### Problem 1: Progressive Fresh CNR Import
