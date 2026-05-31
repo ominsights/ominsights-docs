@@ -1,10 +1,10 @@
-# Legal Matter Trust Architecture: Problems 1-6.5
+# Legal Matter Trust Architecture: Problems 1-7
 
 Status: current design reference, not implementation law  
 Date: 2026-05-29  
 Owners: Business Service Legal vertical, Context Engine structured extraction path, MCP Legal tool seed
 
-This document explains the trust architecture built across Problems 1 to 6.5, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
+This document explains the trust architecture built across Problems 1 to 7, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
 
 ## Product Thesis
 
@@ -19,6 +19,7 @@ The Legal product therefore uses a layered trust model:
 5. User-triggered, delta-aware intelligence brief refreshes.
 6. Observe-first Legal intelligence QA with deterministic rules and an LLM faithfulness judge.
 6.5. Matter-scoped Ask AI selected-record working memory that reuses trusted Business Service context without making CE vertical-specific.
+7. Lean, owned, bounded Legal Mongo state with raw provider payload corpus preservation before test-data cleanup.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -28,13 +29,14 @@ Short risk maps are also documented in package `__init__.py` files so future age
 
 | Problem | Inline breadcrumb | Why it exists |
 |---|---|---|
-| Problem 1 | `services/verticals/legal/matters/court_import/__init__.py` | Import freshness and provider refresh orchestration belong here. |
+| Problem 1 | `services/verticals/legal/matters/court_records/__init__.py` | Import freshness and provider refresh orchestration belong here. |
 | Problem 2 | `services/verticals/legal/providers/ecourts_india/__init__.py` | Trusted UI facts must be promoted deliberately from real provider patterns. |
 | Problem 3 | `services/verticals/legal/sync/__init__.py` and `services/verticals/legal/providers/ecourts_india/__init__.py` | Raw-source diffing is split between canonical provider views and sync materiality. |
 | Problem 4 | `services/verticals/legal/matters/source_context/__init__.py` | Brief-source status belongs to source fingerprints and classifiers, not Angular. |
 | Problem 5 | `services/verticals/legal/matters/summary/__init__.py` and `services/verticals/legal/matters/summary/intelligence_packet/__init__.py` | AI brief refresh is user-triggered, delta-aware, and based on curated source packets. |
 | Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, `services/verticals/legal/intelligence/judges/__init__.py`, and `services/verticals/legal/matters/summary/schema_recovery/__init__.py` | Post-summary QA is observe-first; recoverable schema shape is repaired without turning repair into legal analysis. |
 | Problem 6.5 | `services/ask_ai/record_context.py`, `services/ask_ai/session_scope.py`, `services/verticals/legal/matters/lifecycle/scope.py`, and CE `context_engine/memory/record_context/` | Ask AI can answer from a selected matter or record without UI-authored filters, duplicate prompt context, or cross-record memory leakage. |
+| Problem 7 | `scripts/legal/export_legal_raw_payload_corpus.py`, `scripts/legal/cleanup_legal_vertical_test_data.py`, and `ominsights-docs/verticals/legal/LEGAL_MONGO_STATE_AND_CORPUS_POLICY_2026_05_30.md` | Legal Mongo state is optimized by ownership and retention; raw provider payloads are preserved before destructive pre-prod cleanup. |
 
 ## End-To-End Flow
 
@@ -74,7 +76,7 @@ What corpus cannot solve alone:
 
 Where future changes go:
 
-- Import workflow: `services/verticals/legal/matters/court_import/`
+- Import workflow: `services/verticals/legal/matters/court_records/`
 - Provider adapter or refresh/status orchestration: Legal provider adapter and Legal-owned refresh queue/status workflow
 - Do not reintroduce cache-first import.
 

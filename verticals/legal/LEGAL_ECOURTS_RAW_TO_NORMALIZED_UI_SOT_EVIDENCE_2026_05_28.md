@@ -6,6 +6,11 @@ Status: Evidence-backed design input for Problem 2; not implementation law until
 Audience: OmInsights Legal product, Business Service engineers, UI engineers, QA
 Primary repos: `om-insights-business-service`, `om-insights-ui`
 
+Note: this is a historical evidence note. The corpus was originally inspected in
+the legacy `vertical_legal_court_imports` collection. Problem 7 renamed current
+runtime snapshot storage to `vertical_legal_court_snapshots` and exported the
+raw payload learning corpus before dropping disposable pre-prod test rows.
+
 ## What This Is
 
 This document captures the evidence for redesigning eCourts India normalization so the Angular UI treats the normalized payload as its source of truth without showing guessed or weakly inferred facts.
@@ -32,7 +37,7 @@ The UI should not display a field merely because the provider sent a similarly n
 
 | Source | What It Proves | Limit |
 | --- | --- | --- |
-| MongoDB `business-service.vertical_legal_court_imports` aggregate pass on 2026-05-28 | Current corpus shape, field coverage, repeated snapshot behavior, normalized-vs-raw mismatch | 283 snapshots but only 87 unique CNRs; not a representative national corpus |
+| MongoDB `business-service.vertical_legal_court_imports` aggregate pass on 2026-05-28 | Historical corpus shape, field coverage, repeated snapshot behavior, normalized-vs-raw mismatch | 283 snapshots but only 87 unique CNRs; not a representative national corpus; current runtime storage is `vertical_legal_court_snapshots` |
 | Current Business Service normalizer files under `om-insights-business-service/services/verticals/legal/providers/ecourts_india/` | Current extraction behavior, alias breadth, source-index behavior, current risk points | Code behavior may differ from already stored old snapshots |
 | eCourtsIndia partner docs at `https://ecourtsindia.com/api/docs` | Provider-documented Case Detail, Search, Refresh, Enum Reference, date format, order text, acts/sections limitations | Third-party partner API docs, not official e-Committee docs |
 | Official eCourts Services app help/FAQ at `https://services.ecourts.gov.in/App/apphelp.html` and `https://services.ecourts.gov.in/App/appfaq.html` | Official product semantics: case search opens complete case history; saved cases can refresh latest details; Case History includes core court details | Official UI help, not a machine-readable schema |

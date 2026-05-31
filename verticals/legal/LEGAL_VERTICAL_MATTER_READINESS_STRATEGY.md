@@ -999,7 +999,7 @@ Build:
   - `LegalMatterImportDraft`
   - `LegalTimelineEventDraft`
   - `LegalCourtOrderDraft`
-  - `LegalCourtImportSnapshot`
+  - `LegalCourtSnapshot`
 
 Validate:
 
@@ -1092,7 +1092,7 @@ Build:
   - editable confirm form;
   - clear warnings for stale/incomplete provider data.
 - collections:
-  - `vertical_legal_court_imports`
+  - `vertical_legal_court_snapshots`
   - `vertical_legal_matter_timeline`
   - `vertical_legal_action_ledger`
   - `vertical_legal_change_signals`
@@ -1144,7 +1144,7 @@ Locked implementation:
   - `POST /v1/businesses/me/verticals/legal/matters/import-cnr/confirm`
   - confirm returns both `matter_id` and `snapshot_id`;
   - confirm is idempotent for an already-confirmed snapshot;
-  - raw snapshots are stored in `vertical_legal_court_imports` with 90-day TTL;
+  - raw snapshots are stored in `vertical_legal_court_snapshots` with 90-day TTL;
   - timeline rows are stored in `vertical_legal_matter_timeline`;
   - order-review/action-ledger rows are stored in `vertical_legal_action_ledger`;
   - change signals are stored in `vertical_legal_change_signals`;

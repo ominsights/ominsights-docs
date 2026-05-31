@@ -495,7 +495,7 @@ OUTPUT: Matter + Timeline + Orders + PDFs + Project + Change Signals
 │   90-day TTL. If the provider breaks your parser tomorrow,  │
 │   you fix the adapter and replay — no data loss.            │
 │                                                             │
-│   Collection: vertical_legal_court_imports                   │
+│   Collection: vertical_legal_court_snapshots                   │
 │   Status: LOCKED ✓                                          │
 │                                                             │
 ├─────────────────────────────────────────────────────────────┤
