@@ -167,7 +167,7 @@ Provider Refresh ack
 | `provider_transport` | Provider request/status/error/meta separate from court truth. | Transport evidence, never court status. |
 | `procedural_signals`, `monetary_direction_hints` | Regex-detected review hints such as reply/service/compliance/costs/deposit language. | `hint_only_needs_review`; never action ledger items or legal conclusions. |
 | `quality` | Coverage, warnings, parse/count/durable identity checks, and archetype tags. | Diagnostic only; no legal advice. |
-| `source_index` | Compact proof map keyed by `source_ref`, including raw path, raw excerpt, snapshot/request metadata, provider freshness, trust state, and retention metadata. | Embedded in existing `vertical_legal_court_imports` snapshots; no separate collection in this phase. |
+| `source_index` | Compact proof map keyed by `source_ref`, including raw path, raw excerpt, snapshot/request metadata, provider freshness, trust state, and retention metadata. | Embedded in existing `vertical_legal_court_snapshots` snapshots; no separate collection in this phase. |
 
 ### Deliberate Non-Goals In This Checkpoint
 
@@ -202,12 +202,12 @@ make verify -> app loaded, 138 routes
 
 ### Preserve-Sources Checkpoint
 
-The preserve-sources pass uses the existing `vertical_legal_court_imports` collection. It does not add a new collection.
+The preserve-sources pass uses the existing `vertical_legal_court_snapshots` collection. It does not add a new collection.
 
 Current storage shape:
 
 ```text
-vertical_legal_court_imports
+vertical_legal_court_snapshots
   raw_payload              retained under existing snapshot retention
   normalized_payload
     matter
@@ -533,7 +533,7 @@ The normalized payload should remain one provider-neutral import result, but bec
 }
 ```
 
-The implementation can add these families to `LegalMatterImportPreviewResponse` and `LegalCourtImportSnapshot.normalized_payload` first. Persisting every family into separate long-lived collections can be staged. Snapshot provenance must come first.
+The implementation can add these families to `LegalMatterImportPreviewResponse` and `LegalCourtSnapshot.normalized_payload` first. Persisting every family into separate long-lived collections can be staged. Snapshot provenance must come first.
 
 ## Source Precedence
 

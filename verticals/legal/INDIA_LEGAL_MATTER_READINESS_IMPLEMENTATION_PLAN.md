@@ -359,7 +359,7 @@ Add or finish these persistence boundaries:
 
 ```text
 vertical_legal_matters
-vertical_legal_court_imports
+vertical_legal_court_snapshots
 vertical_legal_matter_timeline
 vertical_legal_action_ledger
 vertical_legal_change_signals
@@ -1753,7 +1753,7 @@ Last updated: 2026-05-15
 Core backbone (done):
 - [x] CNR import preview endpoint
 - [x] CNR import confirm endpoint with snapshot traceability
-- [x] Raw snapshot storage with 90-day TTL (vertical_legal_court_imports)
+- [x] Raw snapshot storage with 90-day TTL (vertical_legal_court_snapshots)
 - [x] Timeline collection (vertical_legal_matter_timeline)
 - [x] Obligation/action ledger collection (vertical_legal_action_ledger)
 - [x] Change signals collection (vertical_legal_change_signals)

@@ -2,7 +2,7 @@
 
 Date: 2026-05-28
 
-Status: current reference for Problems 1 through 6. This is not `.ai-playbooks` law unless promoted with explicit approval.
+Status: current reference for Problems 1 through 7. This is not `.ai-playbooks` law unless promoted with explicit approval.
 
 Audience: Legal product, Business Service engineers, UI engineers, QA, and future agents.
 
@@ -14,7 +14,7 @@ Primary repos:
 
 ## Why This Exists
 
-Problems 1 through 6 created the first real trust spine for Legal court data, Legal matter brief sources, and post-summary QA:
+Problems 1 through 7 created the first real trust spine for Legal court data, Legal matter brief sources, post-summary QA, and bounded Mongo state:
 
 ```text
 Problem 1: import preview must refresh before anything can be saved.
@@ -23,6 +23,7 @@ Problem 3: refresh change detection compares canonical raw-source views, not los
 Problem 4: intelligence brief refresh detection tracks meaningful source changes, not every hash churn.
 Problem 5: AI intelligence briefs refresh only when the lawyer asks, using source deltas and curated packets.
 Problem 6: Legal intelligence QA observes deterministic and LLM-judge findings without blocking lawyer access.
+Problem 7: Legal Mongo state stays owned and bounded while raw provider payload corpus is preserved for future pattern learning.
 ```
 
 That is solid architecture, but it is not the end of the work. The current corpus is hundreds of snapshots, not a national corpus across every Indian court, tribunal, registry practice, and provider edge case.
@@ -91,8 +92,8 @@ Where to inspect or change:
 
 | Concern | Code location |
 | --- | --- |
-| Import preview orchestration | `om-insights-business-service/services/verticals/legal/matters/court_import/import_refresh.py` |
-| Confirm freshness guard | `om-insights-business-service/services/verticals/legal/matters/court_import/import_confirm.py` |
+| Import preview orchestration | `om-insights-business-service/services/verticals/legal/matters/court_records/import_refresh.py` |
+| Confirm freshness guard | `om-insights-business-service/services/verticals/legal/matters/court_records/import_confirm.py` |
 | Import response models and snapshot model | `om-insights-business-service/models/verticals/legal/imports.py` |
 | Snapshot storage | `om-insights-business-service/repositories/verticals/legal/matters/court_records/court_snapshot_repository.py` |
 | Angular import DTOs | `om-insights-ui/src/app/verticals/legal/models/legal-matter.model.ts` |
@@ -538,7 +539,7 @@ Use this table before editing. Most future bugs will be caused by changing the w
 
 | If production evidence says... | Change here | Do not change here |
 | --- | --- | --- |
-| Import preview is stale or saveable before refresh | `court_import/import_refresh.py`, `import_confirm.py`, import models/tests | Angular freshness inference |
+| Import preview is stale or saveable before refresh | `court_records/import_refresh.py`, `import_confirm.py`, import models/tests | Angular freshness inference |
 | CNR validation rejects valid observed CNRs | BS import model and Angular validation together | Provider adapter only |
 | A safe UI fact is missing despite stable raw path | `court_record_facts.py`, `source_index.py`, tests | Angular aliases |
 | A UI fact is sometimes wrong | `court_record_facts.py` or `date_policy.py` gate | UI copy masking |
