@@ -38,6 +38,24 @@ The one exception to aggressive pre-prod cleanup is the raw provider payload cor
 - Do not merge judge jobs into observations. Jobs are queue state; observations are QA truth.
 - Do not store duplicate readiness `source_map` when it is identical to `source_list`; derive response aliases at the repository boundary.
 
+## Field Ownership Policy
+
+Problem 7.1 tightened field-level storage without weakening the trust model.
+
+| Field family | Durable home | Rule |
+|---|---|---|
+| Source evidence | `vertical_legal_court_snapshots.raw_payload`, hashes, and embedded `source_index` | Preserve by retention policy. This is the corpus-learning and audit source. |
+| Lawyer surface | Matter rows, timeline rows, action ledger rows, readiness response fields | Store only values the UI, AI packet, source ledger, or service workflow reads. |
+| QA governance | `vertical_legal_intelligence_observations` | Keep observations reviewable; compact low-value reviewed rows later rather than deleting the learning loop. |
+| Workflow state | extraction runs, judge jobs, superseded readiness packets | TTL terminal/generated state when it no longer affects product behavior. |
+| Debug-only raw paths/excerpts | provider draft objects and court snapshot `source_index` | Do not duplicate raw paths, raw keys, or bounded raw excerpts into permanent matter timeline/action rows. |
+
+The important line is source evidence vs debug duplication. Raw provider path data is valuable, but it belongs in the snapshot `source_index`. Timeline rows should keep `source_ref`, `source_snapshot_id`, provenance, and lawyer-visible event fields, then resolve raw-path proof through the snapshot when support or corpus analysis needs it.
+
+Runtime packets may hydrate `source_index` back into an in-memory normalized payload for CE source-ref guidance. That is not a storage contract. Do not reintroduce duplicate `normalized_payload.source_index` persistence just because summary packet builders consume that runtime shape.
+
+When active snapshots are compacted, the raw path/excerpt proof can remain in `source_index`, but metadata must say `raw_payload_retained=false`. Support engineers should not be sent looking for raw blobs that retention already removed.
+
 ## Raw Corpus Preservation
 
 Before dropping legacy `vertical_legal_court_imports` or resetting Legal test data, run:

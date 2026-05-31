@@ -20,6 +20,7 @@ The Legal product therefore uses a layered trust model:
 6. Observe-first Legal intelligence QA with deterministic rules and an LLM faithfulness judge.
 6.5. Matter-scoped Ask AI selected-record working memory that reuses trusted Business Service context without making CE vertical-specific.
 7. Lean, owned, bounded Legal Mongo state with raw provider payload corpus preservation before test-data cleanup.
+7.1. Field-level compaction so source evidence stays in snapshots/source indexes while permanent matter rows avoid duplicated debug payload.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -37,6 +38,7 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 6 | `services/verticals/legal/intelligence/__init__.py`, `services/verticals/legal/intelligence/rules/__init__.py`, `services/verticals/legal/intelligence/judges/__init__.py`, and `services/verticals/legal/matters/summary/schema_recovery/__init__.py` | Post-summary QA is observe-first; recoverable schema shape is repaired without turning repair into legal analysis. |
 | Problem 6.5 | `services/ask_ai/record_context.py`, `services/ask_ai/session_scope.py`, `services/verticals/legal/matters/lifecycle/scope.py`, and CE `context_engine/memory/record_context/` | Ask AI can answer from a selected matter or record without UI-authored filters, duplicate prompt context, or cross-record memory leakage. |
 | Problem 7 | `scripts/legal/export_legal_raw_payload_corpus.py`, `scripts/legal/cleanup_legal_vertical_test_data.py`, and `ominsights-docs/verticals/legal/LEGAL_MONGO_STATE_AND_CORPUS_POLICY_2026_05_30.md` | Legal Mongo state is optimized by ownership and retention; raw provider payloads are preserved before destructive pre-prod cleanup. |
+| Problem 7.1 | `repositories/verticals/legal/matters/timeline/timeline_repository.py`, `services/verticals/legal/matters/ai_extraction/candidates.py`, and `services/verticals/legal/readiness/assembly.py` | Permanent Legal rows store lawyer/product state; raw path/excerpt proof stays in snapshot `source_index`, and duplicate generated metadata is compacted. |
 
 ## Production Support Breadcrumbs
 
