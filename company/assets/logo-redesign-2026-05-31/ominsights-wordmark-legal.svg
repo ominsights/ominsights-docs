@@ -1,0 +1,9 @@
+<svg width="1800" height="520" viewBox="0 0 1800 520" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmInsights Legal wordmark candidate">
+  <rect width="1800" height="520" rx="40" fill="#F8FAFC"/>
+  <text x="92" y="218" fill="#0E1726" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="140" font-weight="800" letter-spacing="-2">Om</text>
+  <text x="293" y="218" fill="#0E1726" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="140" font-weight="800" letter-spacing="-2">Insights</text>
+  <text x="92" y="342" fill="#109871" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="-1">Legal</text>
+  <text x="330" y="340" fill="#475569" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="50" font-weight="500">Matter readiness for Indian litigation teams</text>
+  <path d="M94 390H282" stroke="#109871" stroke-width="16" stroke-linecap="round"/>
+  <path d="M330 390H1040" stroke="#2F80ED" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+</svg>

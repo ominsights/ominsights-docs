@@ -1,0 +1,7 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmInsights Legal wordmark avatar candidate">
+  <rect width="1024" height="1024" rx="224" fill="#08111F"/>
+  <text x="170" y="530" fill="#F8FAFC" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="285" font-weight="800" letter-spacing="-10">Om</text>
+  <text x="180" y="710" fill="#109871" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="118" font-weight="800" letter-spacing="-2">Legal</text>
+  <path d="M184 768H480" stroke="#109871" stroke-width="32" stroke-linecap="round"/>
+  <path d="M184 832H705" stroke="#2F80ED" stroke-width="22" stroke-linecap="round" opacity="0.9"/>
+</svg>

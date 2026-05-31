@@ -1,0 +1,6 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmInsights aperture master mark candidate">
+  <rect width="1024" height="1024" rx="212" fill="#08111F"/>
+  <circle cx="512" cy="512" r="292" stroke="#FFFFFF" stroke-width="72"/>
+  <path d="M681 274C760 331 812 424 812 528C812 584 797 637 771 682" stroke="#109871" stroke-width="78" stroke-linecap="round"/>
+  <path d="M332 682L414 332L512 578L610 332L692 682H610L554 482L512 610L470 482L414 682H332Z" fill="#94A3B8"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmInsights wordmark avatar candidate">
+  <rect width="1024" height="1024" rx="224" fill="#08111F"/>
+  <text x="170" y="580" fill="#F8FAFC" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="300" font-weight="800" letter-spacing="-10">Om</text>
+  <path d="M182 672H545" stroke="#109871" stroke-width="40" stroke-linecap="round"/>
+  <path d="M182 744H700" stroke="#2F80ED" stroke-width="24" stroke-linecap="round" opacity="0.9"/>
+</svg>

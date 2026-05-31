@@ -1,0 +1,17 @@
+<svg width="2400" height="720" viewBox="0 0 2400 720" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmInsights Legal horizontal logo">
+  <rect width="2400" height="720" rx="64" fill="#0B1120"/>
+  <g transform="translate(104 88) scale(0.53125)">
+    <rect width="1024" height="1024" rx="224" fill="#0F172A"/>
+    <path d="M212 198C212 169.281 235.281 146 264 146H760C788.719 146 812 169.281 812 198V758C812 786.719 788.719 810 760 810H264C235.281 810 212 786.719 212 758V198Z" fill="#111827"/>
+    <path d="M812 198C812 169.281 788.719 146 760 146H648L812 310V198Z" fill="#1A2744"/>
+    <path d="M332 298C332 273.699 351.699 254 376 254H624L704 334V690C704 714.301 684.301 734 660 734H376C351.699 734 332 714.301 332 690V298Z" stroke="#CBD5E1" stroke-width="36" stroke-linejoin="round"/>
+    <path d="M624 254V322C624 340.778 639.222 356 658 356H704" stroke="#CBD5E1" stroke-width="36" stroke-linejoin="round"/>
+    <path d="M398 430H588" stroke="#64748B" stroke-width="28" stroke-linecap="round"/>
+    <path d="M398 512H548" stroke="#64748B" stroke-width="28" stroke-linecap="round"/>
+    <path d="M528 332L386 566H500L468 744L660 460H546L528 332Z" fill="#10B981"/>
+    <path d="M296 808H724" stroke="#60A5FA" stroke-width="28" stroke-linecap="round"/>
+  </g>
+  <text x="724" y="318" fill="#F8FAFC" font-family="Arial, Helvetica, sans-serif" font-size="128" font-weight="700">OmInsights</text>
+  <text x="724" y="452" fill="#10B981" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="700">Legal</text>
+  <text x="1012" y="452" fill="#CBD5E1" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="400">Matter readiness for Indian litigation teams</text>
+</svg>
