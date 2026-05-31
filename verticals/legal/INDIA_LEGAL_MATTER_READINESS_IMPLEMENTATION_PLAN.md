@@ -100,7 +100,7 @@ Internal sources already reviewed:
 - `ominsights-docs/features/business-mode/BUSINESS_MODE_READINESS_PLAN.md`
 - `ominsights-docs/features/payments/PAYMENT_ARCHITECTURE_GATE_REQUIREMENTS.md`
 - `ominsights-docs/features/payments/PAYMENT_ARCHITECTURE_GATE_DESIGN.md`
-- Historical payment and CE Phase 2 QA reports reviewed during the original plan are not current implementation law; current QA evidence lives under `ominsights-docs/qa/`.
+- Historical payment and CE Phase 2 QA reports reviewed during the original plan are not current implementation law; current QA lessons live under `ominsights-docs/qa/`.
 - `ominsights-docs/architecture/OMINSIGHTS_PLATFORM_ARCHITECTURE.md`
 - `.ai-playbooks/bs-playbook.md`
 - `.ai-playbooks/bs-vertical-depth-lld.md`
@@ -1813,11 +1813,9 @@ Foundation trust surface (done):
 
 ### Phase 2.5: Business Mode + RBAC-Ready Access — MVP IMPLEMENTED, LIVE MONEY GATED
 
-Reference signoffs:
-
-- `ominsights-docs/QA/QA_WORK_10_BUSINESS_MODE_REVIEW_2026-05-05.md`
-- `ominsights-docs/QA/QA_WORK_10_PAYMENT_GATE_E2E_2026-05-05.md`
-- `ominsights-docs/QA/QA_WORK_11_PLAN_ENFORCEMENT_MATRIX_2026-05-05.md`
+Historical signoffs for this phase were reviewed during the original plan, but
+they are not current implementation law. Current cross-phase QA lessons live in
+`ominsights-docs/qa/INTEGRATION_TEST_DESIGN_LESSONS.md`.
 
 Completed core:
 

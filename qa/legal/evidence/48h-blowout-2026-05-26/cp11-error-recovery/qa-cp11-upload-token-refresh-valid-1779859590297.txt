@@ -1,4 +1,0 @@
-Marker: qa-cp11-upload-token-refresh-valid-1779859590297
-Real browser QA upload proof.
-The file is selected before the access token is expired and reloaded into AuthService.
-The upload must survive the 401 refresh retry path without mocks or intercepted API responses.

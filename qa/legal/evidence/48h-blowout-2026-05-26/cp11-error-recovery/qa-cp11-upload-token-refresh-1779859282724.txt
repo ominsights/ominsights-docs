@@ -1,2 +1,0 @@
-qa-cp11-upload-token-refresh-1779859282724
-Document upload token refresh QA artifact. Safe to delete.

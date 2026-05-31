@@ -18,8 +18,8 @@ planning, custom tools, and query-pipeline docs.
 | [LIVE_QUERY_PIPELINE_TRACE.md](./LIVE_QUERY_PIPELINE_TRACE.md) | Code-validated query pipeline trace. |
 | [CE_MCP_EVIDENCE_GRAPH_DESIGN.md](./CE_MCP_EVIDENCE_GRAPH_DESIGN.md) | Evidence graph design for CE/MCP. |
 | [OMINSIGHTS_CUSTOM_TOOLS_END_TO_END_ARCHITECTURE.md](./OMINSIGHTS_CUSTOM_TOOLS_END_TO_END_ARCHITECTURE.md) | Custom tools architecture across BS, CE, and MCP. |
-| [testing/](./testing/) | Production integration test pack and agent handoff prompt. |
 | [archive/](./archive/) | Historical CE/MCP audits only. |
 
-Related QA evidence lives in [qa/ce-mcp](../qa/ce-mcp/). Do not use QA reports
-as current implementation law.
+Integration-test lessons that affect CE/MCP live in
+[QA lessons](../qa/INTEGRATION_TEST_DESIGN_LESSONS.md). Do not use historical QA
+reports as current implementation law.

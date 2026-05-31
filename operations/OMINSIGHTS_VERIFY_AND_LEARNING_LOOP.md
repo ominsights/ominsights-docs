@@ -21,7 +21,7 @@ only if it prevents a repeat mistake.
 | MCP Server | Executable tool contracts, catalog metadata, retrieval enforcement, template/native execution, provider adapters | CE orchestration, Business Service session state, broad fallback from explicit scoped-empty inputs |
 | File Processing | Upload processing, parsing, chunking, embedding/index publication, processing status truth | Ask AI orchestration, legal matter state, UI presentation truth |
 | Shared Layer | Stable domain-neutral primitives reused by multiple services | Product-specific policy, vertical business rules, one-off request shapes |
-| OmInsights Docs | Durable mental models, QA evidence, operations gates, historical context | Runtime proof by itself, binding implementation law unless promoted to playbooks |
+| OmInsights Docs | Durable mental models, QA lessons, operations gates, historical context | Runtime proof by itself, binding implementation law unless promoted to playbooks |
 
 ## Verify Mode Matrix
 
@@ -71,7 +71,7 @@ bug. Pick the smallest durable home:
 | Cross-service source-of-truth model or release gate | `ominsights-docs/architecture/` or `ominsights-docs/operations/` |
 | CE/MCP tool, retrieval, cache, or provider lesson | `ominsights-docs/ce-mcp/` |
 | File processing current runtime truth | `ominsights-docs/document-processing/` |
-| Historical verification evidence | `ominsights-docs/qa/` |
+| QA lessons and integration-test design inputs | `ominsights-docs/qa/` |
 | Binding implementation law | `.ai-playbooks/`, only after explicit approval |
 
 Good breadcrumbs say what the package owns, what it must not import, and where

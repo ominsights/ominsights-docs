@@ -1,9 +1,0 @@
-{
-  "scenario": "settings/profile update response and follow-up read keep effective billing plan",
-  "business_id": "ominsights_pune_liti_pun_001",
-  "updated_response_plan": "chambers",
-  "profile_plan_after_update": "chambers",
-  "updated_website": "https://ominsights.in",
-  "profile_website": "https://ominsights.in",
-  "passed": true
-}

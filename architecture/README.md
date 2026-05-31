@@ -20,5 +20,5 @@ notes through service repo roots.
 | [SHARED_LAYER_AUDIT.md](./SHARED_LAYER_AUDIT.md) | Shared package boundary audit. |
 | [SHELL_VS_VERTICAL_CLASSIFICATION_AUDIT.md](./SHELL_VS_VERTICAL_CLASSIFICATION_AUDIT.md) | Shell versus vertical ownership classification. |
 
-CE/MCP runtime diagrams belong in [ce-mcp](../ce-mcp/README.md). QA evidence
-belongs in [qa](../qa/README.md).
+CE/MCP runtime diagrams belong in [ce-mcp](../ce-mcp/README.md). QA lessons and
+integration-test design inputs belong in [qa](../qa/README.md).
