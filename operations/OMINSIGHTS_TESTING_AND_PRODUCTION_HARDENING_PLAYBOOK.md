@@ -45,6 +45,98 @@ tool execution, caching, auth, external integrations, or release signoff.
 12. **Use non-reload servers for final verification when possible.**
     Auto-reload is useful while editing, but it can introduce restart noise during integration and chaos tests. Final signoff should use stable service processes or explicitly account for reload behavior.
 
+## Post-Implementation Quality Gate
+
+Every non-trivial implementation must pass three distinct checks before signoff:
+
+1. Inspect Mode
+2. Review Mode
+3. Verify Mode
+
+This gate exists because local green tests prove only that the code behaved
+under the paths the tests already imagined. Production punishes gaps around
+async timing, retries, stale state, partial writes, provider drift, and unclear
+ownership.
+
+### Inspect Mode
+
+After implementation, inspect the changed area as if production will punish the
+weakest assumption. This is a failure-surface read, not a style pass.
+
+Look for:
+
+- hidden P0/P1 bugs
+- async race conditions
+- idempotency gaps
+- stale jobs, locks, sessions, callbacks, or warm-process state
+- wrong timeout budgets across caller, callee, queue, and UI expectations
+- missing metadata that drives routing, selection, persistence, evidence, UI, or cache behavior
+- dead branches, dead folders, stale test paths, and unreachable fallback code
+- god files that hide separate product boundaries
+- cross-service leaks or imports that bypass the intended owner
+- bad fallback behavior that silently turns scoped work into broad work
+- route success without sink proof for async or persistence work
+- stale cache windows without explicit product acceptance, logging, or invalidation
+- schema recovery that loses recovery metadata or masks invalid data as success
+- queue grouping or batching that can drop, reorder, or duplicate work
+- record-context or session cache reuse without safety checks for freshness-sensitive questions
+
+Inspect Mode should produce one of three outcomes:
+
+- **No blocker found:** proceed to Review Mode.
+- **Scoped defect found:** fix it now, add focused tests, and rerun Inspect Mode for the touched path.
+- **Wider debt found:** record the trigger and next-on-touch boundary, then proceed only if it is not a current release risk.
+
+### Review Mode
+
+Review Mode asks whether the implementation is actually production-ready, not
+only locally passing. Use these eight lenses every time a change is broader than
+a trivial typo:
+
+1. **Plan alignment:** Did the code match the locked intent? Look for missing pieces, scope creep, silent deviations, and backwards-compatibility ballast that the product phase does not need.
+2. **Correctness and edge cases:** Check null paths, retries, duplicate submits, deleted resources, partial writes, timeout behavior, stale clients, race conditions, idempotency, and error envelopes.
+3. **Storage and performance:** Check unbounded queries, N+1 paths, index needs, cache bloat, Mongo document growth, queue fanout, large payloads, and repeated expensive provider or LLM calls.
+4. **Playbook compliance:** Check service ownership, folder structure, naming, route -> service -> repository -> adapter flow, timestamp rules, no vertical bleed into core, and no stale docs treated as runtime truth.
+5. **Product quality:** Check what the user sees, especially lawyer trust. No ghost chats, invented legal state, false success, confusing stale context, hidden background magic, or raw provider/internal errors.
+6. **Over-engineering or too tight:** Check whether the fix adds infrastructure, fallback layers, abstractions, or compatibility branches that are not needed yet, and whether it will break on real but messy data.
+7. **Provider reality:** Check real provider response shapes, rate limits, pending states, missing fields, duplicate records, non-deterministic order, and whether the code invents facts not present in provider data.
+8. **Future maintainability:** Check whether the next developer can understand the boundary without reading a god file, whether fakes/builders tell the product story, and whether future service splits remain possible.
+
+Review Mode should lead with actionable production risks. Do not dilute P0/P1
+findings with style commentary. If no actionable issues remain, say so and name
+the residual test or integration gaps honestly.
+
+### Verify Mode
+
+Verify Mode is command and evidence based. Do not sign off from vibes.
+
+Run the narrowest reliable command set that proves the affected product
+boundary, then run the service gate when proportional.
+
+Common checks:
+
+- `git diff --check`
+- grep or `rg` cleanup checks for dead names, old paths, placeholder folders, TODO-only stubs, skipped tests, and stale import roots
+- unit tests for the touched boundary
+- coverage or hygiene gates when the repo has them
+- app/load verification for service entrypoints
+- production build for UI changes
+- `ruff check .` for Python repos
+- `python -m py_compile <entrypoint>` when a repo lacks a stronger app-load gate
+
+Service checks:
+
+- **OmInsights UI:** production build, targeted component/service tests where present, boundary checks, and browser verification for visible UI behavior.
+- **Business Service:** focused unit tests, `make check`, `make test-coverage` when available, `make verify`, and route/service/repository boundary checks.
+- **Context Engine:** focused unit tests for the changed pipeline or adapter boundary, coverage/hygiene gates when available, app/load or documented verify command, and CE-to-MCP contract checks when tools are involved.
+- **MCP Server:** focused unit tests for catalog, resolver, retrieval, template, or tool execution boundaries, tool contract checks, seed parity checks when definitions changed, and no real provider/network calls in unit tests.
+- **File Processing:** parser/chunker/provider focused tests, app/load or compile checks, idempotency and sink-write tests for async processing, and cleanup checks for local/prod path drift.
+- **Shared Layer:** targeted tests for generic primitives, `ruff check .`, and import-boundary checks proving no service-specific behavior leaked into shared code.
+
+If full verification is blocked, do not call the change release-verified. State
+exactly what was verified, what was not, why it was blocked, and what command or
+environment would close the gap.
+
 ## Pre-Launch Targeted Stability Sweep
 
 Use this as the pre-launch QA gate. This is intentionally not a full
