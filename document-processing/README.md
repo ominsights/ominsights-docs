@@ -20,4 +20,5 @@ provider alignment, and production readiness.
 | [DOCUMENT_PROCESSING_PROVIDER_ALIGNMENT.md](./DOCUMENT_PROCESSING_PROVIDER_ALIGNMENT.md) | Provider selection and alignment. |
 | [DOCUMENT_PROCESSING_POA_PROD_READINESS_RUNBOOK.md](./DOCUMENT_PROCESSING_POA_PROD_READINESS_RUNBOOK.md) | Production readiness gates. |
 
-Related QA evidence lives in [qa/document-processing](../qa/document-processing/).
+Integration-test lessons that affect document processing live in
+[QA lessons](../qa/INTEGRATION_TEST_DESIGN_LESSONS.md).

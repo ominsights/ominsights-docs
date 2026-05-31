@@ -182,7 +182,7 @@ Use this placement rule:
 | Production hardening or release lesson | `ominsights-docs/operations/` |
 | CE/MCP runtime or tool lesson | `ominsights-docs/ce-mcp/` |
 | File-processing runtime truth | `ominsights-docs/document-processing/` |
-| Historical evidence | `ominsights-docs/qa/` |
+| QA lessons and integration-test design inputs | `ominsights-docs/qa/` |
 | Local package orientation | package `__init__.py` docstring |
 
 The unspoken rule: docs are not evidence by themselves. Code and runtime proof
@@ -227,24 +227,26 @@ Do not turn this gate into a full pattern-compliance sweep:
 After this sweep passes, ship controlled beta and let Fix-on-Touch handle the
 remaining internal cleanup as Phase 3 work touches those files.
 
-## Confidence Suites
+## Real Workflow QA Suites
 
-Confidence suites are request-triggered deep QA gates, not default test jobs.
-They should run only for a named feature sweep, pre-launch signoff, or an
-explicit user request to prove a product path end to end.
+Real workflow QA suites are request-triggered deep gates, not default test jobs.
+Design them only for a named feature sweep, pre-launch signoff, or an explicit
+user request to prove a product path end to end.
 
 Rules:
 
-- Do not add confidence suites to routine `npm test`, service unit tests, or
+- Do not add real workflow suites to routine `npm test`, service unit tests, or
   fast PR checks unless a human explicitly asks for that release gate.
-- Do not mock, stub, intercept, or fake external calls inside a confidence
-  suite. Unit tests may mock; confidence suites must exercise production code.
-- The reusable framework belongs under `tests/confidence/framework`; feature
-  facts belong under `tests/confidence/suites/<feature>`.
-- Every suite must keep its own cleanup rules, seeds, Mongo proof readers, and
-  run-state config. Framework code must stay feature-neutral.
-- Every suite must write evidence and a checkpoint report so failed runs are
-  inspectable without rerunning the browser flow.
+- Do not mock, stub, intercept, or fake external calls inside a real workflow
+  suite. Unit tests may mock; real workflow suites must exercise production
+  code.
+- Do not create a framework folder before the suite design is approved. First
+  define product path, live dependencies, cost guard, cleanup strategy, storage
+  proofs, and pass/fail assertions.
+- Every suite must keep its own cleanup rules, seeds, proof readers, and
+  run-state config. Shared framework code must stay feature-neutral.
+- Every suite must write one concise report so failed runs are inspectable
+  without rerunning the browser flow.
 
 ## Capability And Tool Release Checks
 

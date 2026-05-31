@@ -15,7 +15,7 @@ area first, then open only the narrow docs needed for that task.
 | Cross-service architecture | `architecture/README.md` | `architecture/OMINSIGHTS_PLATFORM_ARCHITECTURE.md` |
 | Cross-service platform feature | `platform/features/` | Matching feature folder |
 | Production hardening | `operations/README.md` | Environment map, security patterns, deployment runbooks |
-| QA evidence review | `qa/README.md` | Matching `qa/<area>/` folder |
+| QA and integration-test design lessons | `qa/README.md` | `qa/INTEGRATION_TEST_DESIGN_LESSONS.md` |
 | Company/founder setup | `company/README.md` | `company/beta/README.md` |
 | Understanding the product | `../.kiro/steering/product.md` | `architecture/OMINSIGHTS_PLATFORM_ARCHITECTURE.md`, `verticals/` |
 
@@ -38,7 +38,7 @@ area first, then open only the narrow docs needed for that task.
 | `future/` | Aspirational designs not current runtime truth | Planning only |
 | `operations/` | Production hardening, secrets, security, release gates | Infra/deploy/hardening agents |
 | `platform/` | Cross-service platform feature contracts and platform-owned architecture | Feature and architecture agents |
-| `qa/` | Dated QA evidence by work area | QA/release reviewers |
+| `qa/` | Lean QA lessons and integration-test design inputs | QA/release reviewers |
 | `ui/` | UI-specific readiness docs | UI/mobile agents |
 | `verticals/` | Vertical strategy and domain product docs | Vertical feature agents |
 
@@ -47,13 +47,13 @@ area first, then open only the narrow docs needed for that task.
 1. `.ai-playbooks/`: implementation law. Code must match these.
 2. `.kiro/steering/`: engineering standards. Code must follow these.
 3. `ominsights-docs/architecture/`, `ce-mcp/`, `document-processing/`, `features/`, `operations/`, and `verticals/`: reference material. Useful context, not binding unless promoted.
-4. `ominsights-docs/qa/`: historical evidence. Do not treat as current truth.
+4. `ominsights-docs/qa/`: concise QA lessons. Historical raw evidence is not current truth.
 5. `ominsights-docs/future/` and `*/archive/`: planning or historical context only.
 
 ## Placement Rules
 
-- CE/MCP docs live in `ce-mcp/`; CE/MCP QA evidence lives in `qa/ce-mcp/`.
-- QA evidence lives in `qa/<area>/`, not beside architecture or feature docs.
+- CE/MCP docs live in `ce-mcp/`; integration-test lessons live in `qa/INTEGRATION_TEST_DESIGN_LESSONS.md`.
+- Do not add raw QA evidence beside architecture or feature docs. Fold durable lessons into `qa/` or the owning reference doc.
 - Company, founder, incorporation, domain, email, beta, and payment-admin docs live in `company/`.
 - Production hardening, environment, secrets, and security docs live in `operations/`.
 - Cross-service platform feature docs live in `platform/features/<feature>/` unless a domain folder already owns that area.
