@@ -383,6 +383,6 @@ ruff check .
 Required MCP checks:
 
 ```text
-pytest tests/scripts tests/tool_catalog -q
-pytest tests/models/test_legal_order_tool_contract.py -q
+pytest tests/unit/scripts tests/unit/tool_catalog -q
+pytest tests/unit/models/test_legal_order_tool_contract.py -q
 ```
