@@ -451,4 +451,4 @@ Lambda (60s) → BS httpx (55s) → CE request_deadline (24s) → tool_execution
 
 ---
 
-> **OmInsights is architecturally production-ready.** The core intelligence pipeline, document processing, session management, and multi-tenant isolation are all live and validated. The primary gap is UX polish (streaming, analytics, notifications) — not architectural soundness. The platform is designed so that every new vertical, every new tool, and every new capability can be added without touching the core engine.
+> **Current readiness is layer-specific.** The core architecture has the right ownership boundaries for UI, Business Service, Context Engine, MCP, File Processing, and vertical depth, and unit-level guardrails now protect many of those contracts. Full production confidence still requires the next layers: deliberate integration tests, browser E2E, real-world legal workflow simulation, adversarial/failure testing, and release smoke gates.
