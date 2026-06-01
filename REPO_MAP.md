@@ -11,6 +11,18 @@
 | `om-insights-infra` | CDK base infrastructure, CodeArtifact, network, storage, messaging, edge, and observability | - | AWS account |
 | `ominsights-docs` | Developer onboarding and repository map | - | GitHub org access |
 
+## Task-To-Repo Map
+
+| Task | Primary Repos | Secondary Repos |
+|------|---------------|-----------------|
+| Legal matter readiness | `om-insights-business-service`, `om-insights-ui` | `om-insights-context-engine`, `om-insights-mcp-servers` only for AI/tool behavior |
+| AI answer quality | `om-insights-context-engine`, `om-insights-mcp-servers` | `om-insights-business-service` for query proxy or API contract changes |
+| Document upload/search | `om-insights-business-service`, `om-insights-file-processing`, `om-insights-mcp-servers` | `om-insights-ui` for upload/search UX changes |
+| Shared utility | `ominsights-shared` | All importing services for downstream verification |
+| Billing | `om-insights-business-service`, `om-insights-ui` | `om-insights-infra` for AWS/payment integration changes |
+| Infra/deploy | `om-insights-infra` | The affected service repo |
+| UI/UX only | `om-insights-ui` | `om-insights-business-service` only if an API contract changes |
+
 ## Runtime Boundary
 
 ```mermaid
