@@ -86,7 +86,10 @@ Mapping to the existing provenance/review model:
 - `unreviewed + open + no_proof + opponent_side` is context and should not pollute the main task list.
 - `cannot_determine + open + no_proof + unknown` remains visible as a review warning.
 
-Layer 2 V1 must capture who the lawyer represents on the matter before relevance mapping. CE extracts `responsible_party`; Business Service maps that text against matter `client_role` into `relevance`.
+Layer 2 V1 must capture the exact court-listed party or parties represented by
+the lawyer before relevance mapping. CE extracts `responsible_party`; Business
+Service maps that text against matter `representation_context` first and uses
+`client_role` only as a manual-matter fallback.
 
 Proof linking is lawyer-linked evidence, not compliance certification. Packet copy says `proof linked`, not `complied`, unless `lifecycle_status=completed`.
 
@@ -106,7 +109,7 @@ is_obligation
 Rules:
 
 - `lawyer_action` is the short task headline for review cards. Cap it at 80 characters, trim at a word boundary, and keep original court wording in `description`.
-- LLM-provided relevance is advisory. Business Service remains authoritative by mapping `responsible_party` against matter `client_role`.
+- LLM-provided relevance is advisory. Business Service remains authoritative by mapping `responsible_party` against matter `representation_context`; `client_role` is only a fallback when no representation context exists.
 - `is_obligation=false` and pure disposition facts are rejected; mixed disposition/direction candidates are downgraded for careful review.
 - `likely_already_addressed=true` is not auto-hidden. It downgrades the candidate so the lawyer can decide without duplicate noise becoming trusted fact.
 

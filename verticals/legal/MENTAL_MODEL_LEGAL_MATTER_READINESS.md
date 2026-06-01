@@ -974,13 +974,16 @@ Rules:
 
 ### Relevance
 
-Matter setup must capture who the lawyer represents:
+Imported matter setup must capture the exact court-listed party or parties the
+lawyer represents:
 
 ```
-petitioner | respondent | appellant | accused | complainant | other
+representation_context.represented_parties
 ```
 
-CE extracts responsible party as text. BS maps it to:
+CE extracts responsible party as text. BS maps it against
+`representation_context` first, and only falls back to `client_role` for manual
+matters:
 
 ```
 our_side | opponent_side | both | unknown

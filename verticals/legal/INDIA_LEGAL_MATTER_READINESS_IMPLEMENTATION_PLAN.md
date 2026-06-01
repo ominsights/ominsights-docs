@@ -1620,8 +1620,8 @@ relevance:        our_side | opponent_side | both | unknown
 
 Responsibility and relevance:
 
-- Import confirm / matter setup must capture who the lawyer represents: petitioner, respondent, appellant, accused, complainant, or other.
-- CE extracts `responsible_party` as text. BS maps it against matter `client_role` into `relevance`.
+- Import confirm / matter setup must capture the exact court-listed party or parties the lawyer represents.
+- CE extracts `responsible_party` as text. BS maps it against matter `representation_context` first and uses `client_role` only as a manual-matter fallback.
 - UI groups extracted obligations as `Your side`, `Opposite side`, and `Both/unclear`. Opponent obligations should not pollute the main task list.
 
 Proof linking:
@@ -1867,7 +1867,7 @@ Deferred intentionally:
 - [ ] MCP read-only matter-context tool beyond document search (defer until Phase 3 full matter graph; not needed for linked-order extraction)
 - [x] Obligation extraction from linked uploaded order PDFs via CE/MCP document retrieval
 - [x] Obligation Intelligence V1: extraction prompt carries capped timeline descriptions and party-role guidance; MCP tool schema supports lawyer_action, obligation_kind, urgency/risk/repetition/already-addressed/is_obligation advisory fields; BS preserves the advisory fields behind validation/provenance; UI shows lawyer-action headlines and urgency-first card ordering.
-- [x] Matter `client_role` captured during create/import before extraction relevance mapping; `unknown` remains only as a safe legacy/fallback value
+- [x] Imported matter `representation_context` captured during confirm before extraction relevance mapping; `client_role` remains only as a derived display/fallback value
 - [x] Timeline source coverage visible in UI via linked order/document/note indicators
 - [x] Provider purpose strings shown as hints only; no obligation candidates from purpose strings
 - [ ] Observed-provider hearing-purpose aliases for Hindi/regional court data. Defer until real eCourts payload samples justify it; purpose labels are hints only, so unknown regional labels should hide rather than guess.
@@ -1941,7 +1941,7 @@ Deferred intentionally:
 - [x] Prerequisite satisfied locally: Phase 4 matter graph context includes source-backed `case_lifecycle`, so Ask AI can distinguish active, stayed, disposed, abated, transferred, and uncertain lifecycle states before answering
 - [x] Matter-scoped query envelope through BS to CE: UI sends `matter_id`, BS derives exact linked document scope, overrides client document filters, forces `matter_chat_{matter_id}`, and returns a calm no-linked-documents response instead of widening to all business documents
 - [x] Project-scoped query envelope through BS to CE: UI sends `project_id`, BS derives exact linked document scope, overrides client document/KB filters, forces `project_chat_{project_id}`, and returns a calm no-linked-documents response instead of widening to all business documents
-- [x] Prompt-visible matter context: BS prepends capped matter title, court, parties/client role, lifecycle, next date, recent timeline, and verified directions before the lawyer question
+- [x] Prompt-visible matter context: BS prepends capped matter title, court, parties/representation context, lifecycle, next date, recent timeline, and verified directions before the lawyer question
 - [x] Matter session isolation: `matter_chat_` sessions are excluded from generic Ask AI session lists while preserving continuity for the same matter
 - [x] Project session isolation: `project_chat_` sessions are excluded from generic Ask AI session lists while preserving continuity for the same project
 - [x] Scoped chat session uniqueness: `chat_sessions` now has a unique `(business_id, user_id, session_id)` deployment index with duplicate cleanup, and retry paths handle duplicate-key races without splitting history

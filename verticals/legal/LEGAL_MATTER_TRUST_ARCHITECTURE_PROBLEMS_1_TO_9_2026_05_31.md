@@ -1,10 +1,10 @@
-# Legal Matter Trust Architecture: Problems 1-7
+# Legal Matter Trust Architecture: Problems 1-9
 
 Status: current design reference, not implementation law  
-Date: 2026-05-29  
+Date: 2026-05-31
 Owners: Business Service Legal vertical, Context Engine structured extraction path, MCP Legal tool seed
 
-This document explains the trust architecture built across Problems 1 to 7, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
+This document explains the trust architecture built across Problems 1 to 9, the remaining risks, and how future real CNR corpus analysis should deliberately improve the system.
 
 ## Product Thesis
 
@@ -21,6 +21,8 @@ The Legal product therefore uses a layered trust model:
 6.5. Matter-scoped Ask AI selected-record working memory that reuses trusted Business Service context without making CE vertical-specific.
 7. Lean, owned, bounded Legal Mongo state with raw provider payload corpus preservation before test-data cleanup.
 7.1. Field-level compaction so source evidence stays in snapshots/source indexes while permanent matter rows avoid duplicated debug payload.
+8. Lawyer-facing UI presents source-backed information without confident visual assertions it cannot prove.
+9. Court facts and lawyer representation facts are separate: imported matters require exact court-listed party selection before save.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -39,6 +41,7 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 6.5 | `services/ask_ai/record_context.py`, `services/ask_ai/session_scope.py`, `services/verticals/legal/matters/lifecycle/scope.py`, and CE `context_engine/memory/record_context/` | Ask AI can answer from a selected matter or record without UI-authored filters, duplicate prompt context, or cross-record memory leakage. |
 | Problem 7 | `scripts/legal/export_legal_raw_payload_corpus.py`, `scripts/legal/cleanup_legal_vertical_test_data.py`, and `ominsights-docs/verticals/legal/LEGAL_MONGO_STATE_AND_CORPUS_POLICY_2026_05_30.md` | Legal Mongo state is optimized by ownership and retention; raw provider payloads are preserved before destructive pre-prod cleanup. |
 | Problem 7.1 | `repositories/verticals/legal/matters/timeline/timeline_repository.py`, `services/verticals/legal/matters/ai_extraction/candidates.py`, and `services/verticals/legal/readiness/assembly.py` | Permanent Legal rows store lawyer/product state; raw path/excerpt proof stays in snapshot `source_index`, and duplicate generated metadata is compacted. |
+| Problem 9 | `services/verticals/legal/matters/representation/__init__.py`, import confirm models, and UI `import-representation-selector` | Court party arrays are provider truth; `representation_context` is lawyer/workspace truth and is validated by BS before import persistence. |
 
 ## Production Support Breadcrumbs
 
@@ -381,6 +384,42 @@ Where future changes go:
 - Legal matter packet source blocks: `services/verticals/legal/matters/lifecycle/scope.py`
 - CE hot selected-record memory: `context_engine/memory/record_context/` and `context_engine/pipeline/steps/pre_llm/record_context_memory.py`
 - CE prompt and cache boundaries: `context_engine/fusion/prompt/`, `context_engine/scope/record_context.py`, and `context_engine/cache/core/request_execution_signature.py`
+
+## Problem 9: Court Facts Are Not Representation Facts
+
+What changed:
+
+- Import confirm no longer accepts only `client_role`.
+- Ready import previews expose exact `party_selection_options` from checked `court_record_facts.petitioners` and `court_record_facts.respondents`.
+- The lawyer must select one, multiple, or all court-listed parties on one side before save.
+- Business Service validates selected party refs against the retained import snapshot and builds `representation_context`.
+- `representation_context` stores only represented parties. Opponent display is derived from `court_record_facts`, so the model does not duplicate every party on the other side.
+- Imported `client_name`, `client_role`, and `opponent_name` are display projections from `representation_context`, not browser-authored truth.
+- Import UI is side-first: select petitioner/respondent side, use an all-on-side shortcut for the common case, and expand long party lists only when needed.
+- Provider refresh reconciliation never silently remaps representation. If selected indexes disappear or exact party names change, representation moves to `needs_review`.
+- Matter intelligence packets, source-context packets, readiness context, obligation extraction context, and Ask AI record context now receive `representation_context`.
+- Brief source hashes and source manifests include the representation lens separately from court snapshot facts. A representation change can make a brief stale even when the eCourts payload itself did not change.
+- MCP Legal tools are prompted to use `representation_context` when present and treat `client_role` as fallback only.
+
+Value:
+
+- A lawyer importing a matter as respondent 2 no longer gets AI, tasks, or display labels written as if the first petitioner were the client.
+- Multi-party Indian litigation is treated as normal, not an edge case.
+- Court truth and workspace truth stay separate: provider parties remain source facts; representation is a lawyer/workspace declaration.
+
+Remaining risks:
+
+- V1 supports representation on one side only. Cross-side representation, monitoring-only matters, and party-not-listed workflows need a future explicit UX.
+- Party indexes are stable enough for current corpus-backed eCourts arrays, but provider refresh can reorder or correct names. The mitigation is `needs_review`, not auto-remap.
+- Obligation relevance remains text-based. Exact side+ordinal/name matching improves safety, but ambiguous generic phrases such as "respondents" stay `unknown` when only some respondents are represented.
+
+Where future changes go:
+
+- Import preview and confirm contract: `models/verticals/legal/imports.py` and `services/verticals/legal/matters/court_records/`
+- Representation validation/display/reconciliation: `services/verticals/legal/matters/representation/`
+- UI selection: `om-insights-ui/src/app/verticals/legal/components/import-representation-selector/`
+- AI packet lensing: source-context, summary/intelligence packet, readiness context, and Ask AI Legal record scope builders
+- Do not put representation inference in Angular, CE, or MCP Python.
 
 ## Corpus Reinforcement Framework
 
