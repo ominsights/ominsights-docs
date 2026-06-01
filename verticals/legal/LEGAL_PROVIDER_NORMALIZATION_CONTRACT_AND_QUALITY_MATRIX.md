@@ -689,13 +689,13 @@ Capture:
 - Advocate enrollment/bar code if provider supplies it.
 - Advocate-on-record/Vakalatnama/power-of-attorney status if provider supplies it.
 - Hidden/sealed party indicator if provider supplies it.
-- `default_client_role_hint` for import UX, based on archetype and side labels.
+- Optional representation-side hint for import UX, based on archetype and side labels. It is advisory only and cannot become saved representation without lawyer selection.
 
 Quality checks:
 
-- Do not infer client/opponent from provider party names after lawyer has chosen role.
-- On initial import, suggest a default role only as a hint: civil suit plaintiff/defendant, appeal appellant/respondent, criminal FIR complainant-or-State/accused, bail applicant/State, NI complainant/accused.
-- Never auto-assign client role without lawyer confirmation.
+- Do not infer client/opponent from provider party names or party order. Imported matters must keep court parties as `court_record_facts` and store lawyer/workspace truth in `representation_context`.
+- On initial import, expose exact petitioner/respondent party options. A default side hint may be suggested only when source-backed, but the lawyer must still confirm the exact party or parties represented.
+- Never auto-assign represented party or derived display role without lawyer confirmation.
 - If the current user/business appears to be acting as advocate and Vakalatnama/power-of-attorney status is missing or defective, create a readiness prompt, not a provider-quality blocker.
 - Preserve provider names as source evidence.
 - At least one side should be present unless provider indicates hidden/sealed/unknown.
@@ -1449,7 +1449,7 @@ Minimum fixtures:
 | Timeline compliance language | `has_compliance_direction` or related hint set; no confirmed obligation created by regex alone. |
 | Appeal/revision without lower-court context | Medium readiness prompt created; import still succeeds. |
 | Mixed Indian date formats | ISO, `YYYY-MM-DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, and `DD.MM.YYYY` parsed consistently; raw preserved on failure. |
-| Role hint import | Archetype-specific client-role hint suggested for confirmation; no auto-assignment. |
+| Representation selection import | Exact party options exposed for confirmation; optional side hints stay advisory and no party is auto-assigned. |
 | Case-level stay vs order-level stay | Stay of proceedings can affect lifecycle; stay on execution/interim injunction stays as order-level signal. |
 | Vakalatnama prompt | Missing/defective Vakalatnama becomes readiness prompt when relevant, not provider failure. |
 | Cause-list type | Supplementary, urgent, advance, pronouncement, deletion, fresh, after-notice, and regular categories affect priority. |
@@ -1488,7 +1488,7 @@ Also run the broader Business Service test command required by the playbook for 
 - Do not produce limitation conclusions; only produce lawyer-review prompts with source dates.
 - Do not auto-create obligations from timeline compliance hints; use them to prioritize later extraction/review.
 - Do not auto-create obligations, payment tasks, or deadlines from monetary hints; preserve source text for review.
-- Do not auto-assign client role from party position; role hints are suggestions for lawyer confirmation.
+- Do not auto-assign representation from party position; side hints are suggestions only, and exact represented parties must come from Business Service-validated `representation_context`.
 - Do not transliterate, normalize, or fuzzy-dedupe Indian names across scripts; preserve original strings.
 - Do not auto-convert old and new criminal statute families; preserve IPC/BNS, CrPC/BNSS, and Evidence/BSA exactly as sourced unless a reviewed mapping is approved.
 - Do not expand court abbreviations or shorthand into business conclusions unless a reviewed source glossary supports it.
@@ -1532,7 +1532,7 @@ Approve this scope for the first implementation pass:
 - Add quality hints for compliance/steps/deadline language, appearance/absence/personal-appearance signals, adjournment/no-progress reasons, monetary directions, Vakalatnama/power-of-attorney readiness, case-level versus order-level stay, limitation-review prompts, and cause-list category priority.
 - Add structured legal provisions, alternate identifiers, subordinate-court primitive support, lower-court-record status, cause-list pagination metadata, and provider-transport diagnostics.
 - Add Indian date-format parsing and original-script preservation guardrails.
-- Add role-hint suggestions for import confirmation without auto-assigning client/opponent role.
+- Add source-backed party option and side-hint suggestions for import confirmation without auto-assigning client/opponent representation.
 - Add tests for the matrix above.
 - Keep Search/Cause List normalization in the same design, but implement after Case Detail if the diff becomes too large.
 - Keep UI unchanged until backend quality tests pass.

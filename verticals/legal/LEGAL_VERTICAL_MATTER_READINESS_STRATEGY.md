@@ -2347,7 +2347,7 @@ Locked contracts:
    relevance:        our_side | opponent_side | both | unknown
    ```
 
-8. Matter setup must capture the side represented by the lawyer. CE extracts `responsible_party`; BS maps it against matter `client_role` to relevance. UI groups tasks as `Your side`, `Opposite side`, and `Both/unclear`.
+8. Imported matter setup must capture the exact court-listed party or parties represented by the lawyer. CE extracts `responsible_party`; BS maps it against `representation_context` first and uses `client_role` only as a manual-matter fallback. UI groups tasks as `Your side`, `Opposite side`, and `Both/unclear`.
 
 9. Proof linking means lawyer-linked evidence, not automatic compliance. Packet copy must say `proof linked`, not `complied`, unless the lawyer marks lifecycle status as completed.
 
