@@ -1,4 +1,4 @@
-# Legal Matter Trust Architecture: Problems 1-9
+# Legal Matter Trust Architecture: Problems 1-9.1
 
 Status: current design reference, not implementation law  
 Date: 2026-05-31
@@ -23,6 +23,7 @@ The Legal product therefore uses a layered trust model:
 7.1. Field-level compaction so source evidence stays in snapshots/source indexes while permanent matter rows avoid duplicated debug payload.
 8. Lawyer-facing UI presents source-backed information without confident visual assertions it cannot prove.
 9. Court facts and lawyer representation facts are separate: imported matters require exact court-listed party selection before save.
+9.1. Internal diagnostics are not lawyer-facing trust copy: schema repair, parser, CE/MCP, File Processing, and raw exception details stay in metadata/logs, while UI receives allowlisted outcome notices.
 
 Raw provider payloads are retained as evidence memory for audit, diffing, and future pattern learning. They are not dumped directly into UI or Legal brief prompts. New patterns must first become deterministic extractors, source-view identity rules, source-ledger fingerprints, or curated source-linked AI evidence.
 
@@ -42,6 +43,38 @@ Short risk maps are also documented in package `__init__.py` files so future age
 | Problem 7 | `scripts/legal/export_legal_raw_payload_corpus.py`, `scripts/legal/cleanup_legal_vertical_test_data.py`, and `ominsights-docs/verticals/legal/LEGAL_MONGO_STATE_AND_CORPUS_POLICY_2026_05_30.md` | Legal Mongo state is optimized by ownership and retention; raw provider payloads are preserved before destructive pre-prod cleanup. |
 | Problem 7.1 | `repositories/verticals/legal/matters/timeline/timeline_repository.py`, `services/verticals/legal/matters/ai_extraction/candidates.py`, and `services/verticals/legal/readiness/assembly.py` | Permanent Legal rows store lawyer/product state; raw path/excerpt proof stays in snapshot `source_index`, and duplicate generated metadata is compacted. |
 | Problem 9 | `services/verticals/legal/matters/representation/__init__.py`, import confirm models, and UI `import-representation-selector` | Court party arrays are provider truth; `representation_context` is lawyer/workspace truth and is validated by BS before import persistence. |
+| Problem 9.1 | `services/verticals/legal/matters/trust_notices/__init__.py` and UI `src/app/verticals/legal/utils/legal-user-notices.ts` | Internal diagnostics are preserved for support but mapped or dropped before they become lawyer-facing warnings, failures, or preparation copy. |
+
+## Problem 9.1: Diagnostic Copy Boundary
+
+Internal diagnostic state is useful, but it is not product trust copy. A lawyer
+can act on "latest update could not be included" or "order text is not ready."
+They cannot act on "malformed AI response," "Invalid JSON in CE response," or
+"File Processing marks them processed."
+
+Rules:
+
+- Repository rows and metadata may retain raw `failure_reason`,
+  `degraded_reason`, schema recovery metadata, CE/MCP/tool details, and parser
+  diagnostics for production support.
+- Business Service display DTOs must expose only allowlisted
+  outcome-oriented notices for lawyer-facing surfaces.
+- Angular must keep a final allowlist and must not fall back to raw
+  `message`, `detail`, `code`, `failure_reason`, or `degraded_reason` fields.
+- Schema recovery improves availability and is not shown unless source/content
+  fidelity is actually uncertain.
+- Real source/material warnings remain visible: source changed, material not
+  searchable, provider/court data unavailable, order text not ready, and brief
+  update failed.
+- Unknown future warnings stay internal until deliberately mapped with a test.
+
+Monthly support review:
+
+1. Aggregate unmapped Legal warning/error codes and failure reasons from logs.
+2. Classify each as user-actionable, internal diagnostic, or product bug.
+3. Add a public notice mapping only when the lawyer can understand and act on it.
+4. Keep schema, CE/MCP, File Processing, parser, and retry mechanics out of UI
+   copy unless the outcome affects source completeness.
 
 ## Production Support Breadcrumbs
 
