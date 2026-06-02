@@ -464,6 +464,8 @@ Questions:
 - How often does search candidate disagree with ready Case Detail?
 - Did any confirmed matter lack `provider_transport.import_freshness == refreshed_case_detail`?
 
+After Problem 11.1, this audit assumes `refreshed_case_detail` is freshness-proven by `dateModified` advancement or canonical source-view change. A fetch-successful but unproven Case Detail must stay in the refresh-request lifecycle.
+
 If the last answer is non-zero, stop feature work and fix import trust first.
 
 ### Court Facts Coverage Audit

@@ -103,6 +103,8 @@ Confirm accepts only snapshots where:
 - top-level `provider_transport.import_freshness == "refreshed_case_detail"`
 - `normalized_payload.court_record_facts` exists
 
+Problem 11.1 tightened this contract: `refreshed_case_detail` means the post-refresh Case Detail passed freshness proof, not merely that a Case Detail response was fetched.
+
 The persisted matter record is populated from `court_record_facts` only. Stage, purpose, counts, district/state, acts/sections, respondent advocates, and last business text are not imported from weak provider aliases.
 
 Matter schema note: `case_type_full` is the legacy matter-field name for `court_record_facts.case_type_label`. They are the same semantic value and should not be treated as two different provider facts.
