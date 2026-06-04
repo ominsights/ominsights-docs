@@ -370,7 +370,7 @@ The matter intelligence brief refreshes when the brief may now tell a stale or i
 
 Current shape:
 
-- Source ledger source types are intentionally narrow: `court_snapshot`, `uploaded_document`, `lawyer_note`, and `hearing_outcome`.
+- Source ledger source types are intentionally narrow: `court_snapshot`, `uploaded_document`, `lawyer_note`, `hearing_outcome`, and `representation_context`.
 - `source_hash` records full known source state.
 - `change_relevant_hash` excludes display-only noise such as document title churn.
 - Document processing enrichment is based on processing state plus chunk count in v1. Chunk-content hashing is future work.
@@ -379,6 +379,26 @@ Current shape:
 - Linking a document to a matter, timeline event, or obligation proof changes document context and can refresh the brief.
 - Reviewing a change signal is not a source event. The source changed when the court/provider record changed, not when the lawyer read it.
 - `brief_source_status` is backend-owned. Angular renders the status and headline without deciding materiality.
+- One user-facing action exists: `Update brief`. Lawyers do not choose between refresh and research.
+- `Update brief` appears only when Business Service decides the source delta is substantial enough for a full brief rewrite.
+- Substantial refreshes use `research_policy = bounded_research` automatically. Authority lookup may enrich the brief, but authority lookup failure must not fail the material brief update.
+- Court/provider changes update factual surfaces such as Case at a glance, Timeline, and court update panels. In v1 they do not create brief-update pressure by themselves.
+- Same-import provider order text settling or becoming searchable is part of the initial import lifecycle. It should not show as a later source change or user-facing update demand.
+
+Substantial brief-update policy:
+
+| Source movement | V1 decision |
+| --- | --- |
+| Representation context changed | Always eligible |
+| Checked material removed | Always eligible |
+| Later lawyer-linked searchable `order`, `pleading`, or `evidence` document added or changed | Eligible by itself |
+| Other searchable uploaded document | Score 2 |
+| Lawyer hearing outcome | Score 2 |
+| Lawyer note | Score 1 |
+| Score threshold | `brief_update_score >= 7` |
+| Court/provider snapshot/date/status change alone | Not eligible |
+| First-import provider order text settling or ready | Not eligible |
+| Document text still pending | `brief_source_status = source_text_pending`, no update action |
 
 Where to inspect or change:
 
@@ -387,19 +407,21 @@ Where to inspect or change:
 | Source fingerprint rules | `om-insights-business-service/services/verticals/legal/matters/source_context/fingerprint.py` |
 | Active source collection | `om-insights-business-service/services/verticals/legal/matters/source_context/collector.py` |
 | Source delta classification | `om-insights-business-service/services/verticals/legal/matters/source_context/delta_classifier.py` |
+| Brief update eligibility | `om-insights-business-service/services/verticals/legal/matters/source_context/brief_update_policy.py` |
 | Brief-source headline | `om-insights-business-service/services/verticals/legal/matters/source_context/headline.py` |
 | Source packet orchestration | `om-insights-business-service/services/verticals/legal/matters/source_context/packet_builder.py` |
 | Source-ref resolution | `om-insights-business-service/services/verticals/legal/matters/source_context/source_ref_resolver.py` |
 | User-action ledger writes | `om-insights-business-service/services/verticals/legal/matters/lifecycle/source_recording.py` |
 | Ledger persistence | `om-insights-business-service/repositories/verticals/legal/matters/source_ledger/matter_source_ledger_repository.py` |
-| Brief refresh/status API | `om-insights-business-service/services/verticals/legal/matters/summary/enrichment/request_workflow.py` |
+| Brief refresh/status API | `om-insights-business-service/services/verticals/legal/matters/summary/request/workflow.py` and `summary/request/refresh_status.py` |
+| Research enrichment behavior | `om-insights-business-service/services/verticals/legal/matters/summary/worker/research.py` |
 | Angular brief/list/status display | `om-insights-ui/src/app/verticals/legal/components/matter-intelligence-brief/` and `om-insights-ui/src/app/verticals/legal/pages/` |
 
 Production source-ledger review for 1,000 matters:
 
 | Metric | Why it matters | Action if bad |
 | --- | --- | --- |
-| `refresh_available` but lawyer never refreshes | Likely false positives or low-value signals. | Sample by `primary_change_type` and tighten `delta_classifier.py` or `fingerprint.py`. |
+| `brief_update_available` but lawyer never updates | Likely false positives or low-value signals. | Sample by `brief_update_reason_codes`, source type, and score; tighten `brief_update_policy.py`, `delta_classifier.py`, or `fingerprint.py`. |
 | Brief refreshed but output had no meaningful accepted change | Confirmed false positive. | Add deterministic normalization for the repeated noise pattern. |
 | Support says brief was stale while `brief_source_status = clean` | Missed refresh. | Add a source type, context edge, or fingerprint field. |
 | `evidence_pending` never clears | Document processing status or chunk-count reconciliation is incomplete. | Fix source reconciliation or File Processing completion metadata. |
@@ -433,7 +455,7 @@ File Processing completion event expectation:
 - Today, Legal source reconciliation is lazy. Matter detail, brief status, and brief refresh paths can notice that a linked document moved from processing to searchable.
 - Future FP work should add an authenticated completion/failure callback or event to BS after FP updates the document record.
 - The event payload should be document-state only: `business_id`, `document_id`, `status`, `processing_mode`, `chunks_count`, `processed_at`, and safe failure classification.
-- BS should map the document to linked Legal matters and call the existing Legal source-ledger reconciliation path. That is where `evidence_pending`, `processing_enriched`, and `refresh_available` are decided.
+- BS should map the document to linked Legal matters and call the existing Legal source-ledger reconciliation path. That is where `evidence_pending`, `processing_enriched`, and `brief_update_available` are decided.
 - FP must not decide Legal brief materiality, import Legal modules, or mutate `vertical_legal_*` collections.
 
 What not to do:
@@ -442,6 +464,7 @@ What not to do:
 - Do not treat every note typo as quiet. In legal work, one digit or one word can matter.
 - Do not query chunk contents during v1 reconciliation. Use status plus chunk count until File Processing has a durable content fingerprint.
 - Do not let Angular inspect source deltas or decide whether a brief is stale.
+- Do not reintroduce separate `Include research`, `refresh_research`, or `manual_research_refresh` paths. Authority lookup is bounded enrichment inside the one `Update brief` action.
 - Do not label policy reclassification as a court change or new material.
 - Do not add an append-only event ledger unless audit requirements prove the active-source ledger is insufficient.
 
