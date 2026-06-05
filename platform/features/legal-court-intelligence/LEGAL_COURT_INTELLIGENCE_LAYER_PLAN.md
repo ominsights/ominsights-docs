@@ -384,5 +384,5 @@ Required MCP checks:
 
 ```text
 pytest tests/unit/scripts tests/unit/tool_catalog -q
-pytest tests/unit/models/test_legal_order_tool_contract.py -q
+pytest tests/unit/models/test_legal_obligation_tool_contract.py -q
 ```
