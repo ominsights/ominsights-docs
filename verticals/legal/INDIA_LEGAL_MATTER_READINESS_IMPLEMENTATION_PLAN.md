@@ -1,5 +1,10 @@
 # India Legal Vertical Matter Readiness Implementation Plan
 
+> STALE WARNING (2026-06-05): Obligation-extraction sections in this plan are
+> historical. Current runtime uses matter-level `POST /obligations/review` and
+> MCP `legal_matter_obligation_extraction`; the old `/obligations/extract`
+> endpoint and `legal_order_obligation_extraction` seed tool were removed.
+
 Version: 2.13
 Last updated: 2026-05-15
 Status: Pre-paid-beta execution plan. Phase 0, Phase 1, Layer 1 Court Truth hardening, provider status/readiness display hardening, source-backed Legal case lifecycle guardrails, Pre-Phase-3 readiness inputs, and the Layer 2 Legal obligation extraction golden path are built; Phase 2.5 Business Mode and the local/test-mode Payment Architecture Gate foundation are implemented; browser gates for Legal Matter workflows and linked-order obligation extraction have passed. Obligation Intelligence V1 is now implemented: the existing CE/MCP extraction call receives bounded timeline context and party-role guidance, returns optional advisory fields, and BS persists only validated lawyer-action candidates with provenance while rejecting disposition facts. Readiness Augmentation V1 is implemented locally as deterministic-first packet generation plus source-scoped AI sections (`last_order_summary`, `next_hearing_preparation`, `missing_untrusted_inputs`) through BS -> CE -> MCP with BS validation and provenance. The Preparation tab now renders a brief-first confidence page by default, with the full readiness packet preserved as a collapsed audit layer and WhatsApp-ready copy. Pre-Phase-4 trust guardrails now reject pure disposition facts as obligations, keep terminal matters out of active no-date copy, label next-date source, sort visible warnings by severity, surface stale active/past-date states, and let lawyer notes reopen stale stayed/disposed lifecycle when they record restoration, relisting, or stay-vacated evidence. Post-write freshness is hardened so Legal mutation responses return detail-grade matter lifecycle/counts and the UI updates selected/list state without waiting for reload. Local verification passed for the BS legal/business suites, MCP template/tool contracts, configured MCP seed/cache activation, Python compile checks, and Angular production build. The active configured MCP database has been reseeded from `.env` and the local MCP cache invalidated; any separate ECS/remote MCP runtime still needs process/cache refresh and browser QA during release. Live eCourts credential certification, real Razorpay test-mode E2E, async extraction scaling, full team RBAC, target Atlas index/grant seeding, target-environment browser QA for readiness augmentation, and beta operations remain before paid beta.
@@ -73,7 +78,7 @@ Test-proven in backend/MCP/UI verification:
 - Business Service full test suite: 462 passed, including provider normalization, readiness display shaping, source-backed lifecycle guardrails, scoped record Ask, post-write matter freshness, change-signal reviewability policy, plan/payment, legal vertical coverage, extraction idempotency, and Readiness Augmentation V1 contracts.
 - CE full test suite: 160 passed, including scoped record retrieval-query handling, multi-document grounding prompt context, and empty-search evidence guardrails.
 - MCP full test suite: 87 passed for scoped document/template extraction, document search, readiness/obligation tool contracts, and template executor paths.
-- Configured MCP seed activation verified: loading `om-insights-mcp-servers/.env`, `python3 -m scripts.seed_tools` updated `legal_order_obligation_extraction`, `legal_readiness_augmentation`, and the other seeded tools in the active `mcp-server.tools` catalog; `/internal/cache/invalidate-tools?business_id=system-seed` refreshed the running MCP registry cache on the configured local MCP port. Any separate ECS/remote MCP runtime still needs process/cache refresh during that environment's release.
+- Configured MCP seed activation verified: loading `om-insights-mcp-servers/.env`, `python3 -m scripts.seed_tools` updates the current matter-level `legal_matter_obligation_extraction`, `legal_readiness_augmentation`, and the other seeded tools in the active `mcp-server.tools` catalog; `/internal/cache/invalidate-tools?business_id=system-seed` refreshes the running MCP registry cache on the configured local MCP port. Any separate ECS/remote MCP runtime still needs process/cache refresh during that environment's release.
 - Angular production build passes for OmInsights UI; current style-budget warnings remain in existing large stylesheets.
 - All 5 plans enforce their published limits.
 - Best-valid-access-wins resolves correctly across grants and subscriptions.
@@ -455,9 +460,11 @@ Build the first real workflow lock-in: a lawyer-reviewed ledger of what must be 
 Add or keep these endpoints:
 
 ```text
+GET   /v1/businesses/me/verticals/legal/matters/{matter_id}/obligations
 PATCH /v1/businesses/me/verticals/legal/matters/{matter_id}/obligations/{obligation_id}
 PATCH /v1/businesses/me/verticals/legal/matters/{matter_id}/change-signals/{change_id}
-POST  /v1/businesses/me/verticals/legal/matters/{matter_id}/obligations/extract
+POST  /v1/businesses/me/verticals/legal/matters/{matter_id}/obligations/review
+GET   /v1/businesses/me/verticals/legal/matters/{matter_id}/obligations/review-status
 ```
 
 Obligation record fields:
@@ -506,13 +513,16 @@ Persistence rule:
 Add a structured CE workflow for obligation extraction:
 
 ```text
-legal_order_obligation_extraction
+legal_matter_obligation_extraction
 ```
 
 Input from BS:
 
 - matter summary
-- linked uploaded order PDF chunks or document refs
+- court record directions and hearing/order text
+- linked uploaded documents and document refs
+- matter notes and lawyer-authored context
+- existing reviewed obligation state used to avoid duplicate anxiety
 - existing timeline events
 - existing obligations
 - extraction policy
@@ -1859,13 +1869,13 @@ Deferred intentionally:
 - [ ] Dedicated InternalCostEvent collection or analytics sink if plan-cost calibration needs event-level cost history
 - [ ] 90-day pricing review dashboard and funnel analytics
 
-### Phase 2: Obligation Ledger Deep + CE Extraction — GOLDEN PATH BUILT, SCALE HARDENING NEXT
+### Phase 2: Obligation Ledger Deep + CE Extraction — MATTER-LEVEL REVIEW BUILT, SCALE HARDENING NEXT
 
-- [x] CE structured obligation extraction workflow (legal_order_obligation_extraction) wired through BS -> CE generic `/v1/context-engine/extract`
-- [x] Local MCP seed and running tool-cache activation verified for `legal_order_obligation_extraction`
+- [x] CE structured obligation extraction workflow (`legal_matter_obligation_extraction`) wired through BS -> CE generic `/v1/context-engine/extract`
+- [x] Local MCP seed and running tool-cache activation verified for `legal_matter_obligation_extraction`
 - [ ] Remote/ECS release step: if the serving MCP runtime is separate from the locally invalidated process, restart it or invalidate its tool cache before browser QA. The active configured `mcp-server` database has already been reseeded from `.env`.
-- [ ] MCP read-only matter-context tool beyond document search (defer until Phase 3 full matter graph; not needed for linked-order extraction)
-- [x] Obligation extraction from linked uploaded order PDFs via CE/MCP document retrieval
+- [ ] MCP read-only matter-context tool beyond document search (defer until Phase 3 full matter graph; the current source packet is assembled in BS)
+- [x] Obligation review extraction from court record text, linked documents, matter notes, and existing matter context
 - [x] Obligation Intelligence V1: extraction prompt carries capped timeline descriptions and party-role guidance; MCP tool schema supports lawyer_action, obligation_kind, urgency/risk/repetition/already-addressed/is_obligation advisory fields; BS preserves the advisory fields behind validation/provenance; UI shows lawyer-action headlines and urgency-first card ordering.
 - [x] Imported matter `representation_context` captured during confirm before extraction relevance mapping; `client_role` remains only as a derived display/fallback value
 - [x] Timeline source coverage visible in UI via linked order/document/note indicators

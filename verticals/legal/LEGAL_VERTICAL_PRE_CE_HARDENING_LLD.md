@@ -1,6 +1,12 @@
 # Legal Vertical Pre-CE Hardening LLD
 
-Status: current implementation contract
+> STALE WARNING (2026-06-05): Linked-order obligation extraction sections in
+> this LLD are historical. Current runtime uses matter-level
+> `POST /obligations/review` and MCP `legal_matter_obligation_extraction`; the
+> old `/obligations/extract` endpoint and `legal_order_obligation_extraction`
+> seed tool were removed.
+
+Status: historical reference; obligation extraction sections are not current runtime truth
 Last updated: 2026-05-12
 Owner: Business Service Legal vertical
 
