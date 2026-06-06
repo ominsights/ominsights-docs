@@ -16,6 +16,14 @@ Freshness proof comes from either:
 
 If neither proof exists, the product must keep showing the saved court record and say the court record is still updating. It must not mark `no_changes`, create a saveable import preview, update `last_synced_at`, or tell the lawyer the matter is current.
 
+First import has a stricter rule because there is no saved matter baseline yet.
+The first Case Detail response after refresh is only an observation. It becomes
+saveable only when Business Service marks the import preview `source_settled`:
+either a later poll advances `dateModified`, a later poll changes the canonical
+source-view hash, or repeated observations remain stable through the import
+settlement rule. Do not treat `dateModified` being after the refresh request as
+freshness proof for first import.
+
 ## Why This Exists
 
 The eCourtsIndia provider documents refresh as an async re-scrape. A refresh call can be accepted while the next Case Detail GET still returns the old payload. Treating that first successful GET as fresh caused APWG-style failures where OmInsights showed `sync_status=no_changes` even though the public court site had newer rows.
@@ -41,6 +49,7 @@ flowchart TD
     J --> G{"Freshness proven?"}
     G -- "dateModified advanced" --> D["Save or diff as refreshed Case Detail"]
     G -- "source view changed" --> D
+    G -- "first import stable observations" --> D
     G -- "not proven yet" --> H["Keep saved matter visible; save disabled for import"]
     H --> F
     G -- "timeout" --> I["Safe public status: court record is still updating"]
@@ -59,6 +68,15 @@ Refresh observations live on `vertical_legal_court_snapshots.provider_transport.
 - poll attempts
 - elapsed seconds
 - freshness decision and reason
+- first/latest observed timestamps and hashes
+- stable observation count for first-import settlement
+
+Import preview snapshots use `provider_transport.import_freshness == "source_settled"`.
+Older wording such as `refreshed_case_detail` means the provider returned Case
+Detail, not that first-import source settlement has been proven.
+Raw snapshot retention is not import freshness. A source-settled preview can be
+reused only inside the active import window; after that, a new CNR import must
+start a fresh provider refresh even if the old raw snapshot is still retained.
 
 `provider_data_modified_at` is now promoted into `LegalCourtRecordFacts` and persisted on `vertical_legal_matters`. It is freshness evidence, not material court content, so source-view and summary hashes continue to treat it as volatile.
 
@@ -66,10 +84,15 @@ Refresh observations live on `vertical_legal_court_snapshots.provider_transport.
 
 Angular never decides provider freshness. It renders Business Service state:
 
-- Import Save stays disabled while refresh status is `refreshing`.
+- Import Save stays disabled while refresh status is `refreshing` or `observed_case_detail`.
 - Existing matter detail keeps showing the saved matter while refresh is pending.
 - A normal provider settlement window must not show yellow hazard copy.
 - `no_changes` is shown only after BS has proven freshness.
+- Pending import refresh state is resumable by CNR/refresh snapshot id through
+  session-scoped UI cache plus Business Service idempotency.
+- Retry pacing is owned by BS and uses the latest provider observation time,
+  not only the original refresh-request timestamp. Multiple tabs or repeated
+  Check now clicks must not bypass provider backoff.
 
 User-facing copy should be calm:
 
@@ -101,9 +124,14 @@ Every 30 days, or after enough real imports:
 ## Regression Checklist
 
 - A successful post-refresh GET with old or equal `dateModified` stays `refreshing`.
+- A first-import immediate Case Detail with no saved baseline stays `observed_case_detail`.
+- A source-settled first-import preview is the only saveable import preview.
+- Repeating the same CNR import while refresh is pending reuses the active refresh snapshot.
 - A post-refresh GET with advanced `dateModified` can be saved or diffed.
 - A post-refresh GET with missing `dateModified` can be saved only if the source-view hash changed.
-- Repeated existing-matter refreshes inside the 300-second window continue the same refresh snapshot.
+- Repeated first-import refreshes inside the 600-second window continue the same refresh snapshot.
+- Old source-settled previews outside the active import window are not reused as fresh imports.
+- Retry-before checks after `observed_case_detail` preserve the observed state and do not call the provider again.
 - `last_synced_at` is updated only for proven fresh checks.
 - Import confirmation rejects refresh-request snapshots and unproven preview snapshots.
 - Order text/OCR settlement does not create first-import stale-source UX.
